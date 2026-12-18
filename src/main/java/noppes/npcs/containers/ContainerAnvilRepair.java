@@ -105,6 +105,13 @@ public class ContainerAnvilRepair extends Container {
             ItemStack calcItem = input0.copy();
             calcItem.stackSize = 1;
 
+            // Only damageable items can be repaired; lowering another item's damage changes its variant.
+            if (!calcItem.isItemStackDamageable()) {
+                repairCost = 0;
+                anvilResult.setInventorySlotContents(0, null);
+                return;
+            }
+
             // If the item is damageable and already fully repaired, show a message.
             if (calcItem.isItemStackDamageable() && calcItem.getItemDamage() <= 0) {
                 repairCost = 0;
@@ -128,6 +135,8 @@ public class ContainerAnvilRepair extends Container {
             RecipeScriptEvent.Pre pre = null;
             if (matchingRecipe != null) {
                 if (!matchingRecipe.availability.isAvailable(player)) {
+                    repairCost = 0;
+                    anvilResult.setInventorySlotContents(0, null);
                     return;
                 }
 

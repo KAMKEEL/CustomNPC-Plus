@@ -71,6 +71,7 @@ public class GuiRecipes extends GuiNPCInterface {
             return;
         search = getTextField(3).getText().toLowerCase();
         recipes = getSearchList();
+        page = 0;
         updateButton();
     }
 
@@ -143,7 +144,7 @@ public class GuiRecipes extends GuiNPCInterface {
         super.drawScreen(xMouse, yMouse, f);
         mc.renderEngine.bindTexture(resource);
 
-        label.label = page + 1 + "/" + MathHelper.ceiling_float_int(recipes.size() / 4f);
+        label.label = page + 1 + "/" + Math.max(1, MathHelper.ceiling_float_int(recipes.size() / 4f));
         label.x = guiLeft + (256 - Minecraft.getMinecraft().fontRenderer.getStringWidth(label.label)) / 2;
 
         List<ItemOverlayData> itemOverlays = new ArrayList<ItemOverlayData>();

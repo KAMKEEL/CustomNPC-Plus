@@ -67,7 +67,7 @@ public class GuiAnvilRecipes extends GuiNPCInterface {
         int maxPages = MathHelper.ceiling_float_int(recipes.size() / 8.0F);
         btnRight.visible = btnRight.enabled = page > 0;
         btnLeft.visible = btnLeft.enabled = page < maxPages - 1;
-        lblPage.label = (page + 1) + "/" + maxPages;
+        lblPage.label = (page + 1) + "/" + Math.max(1, maxPages);
     }
 
     @Override
@@ -152,7 +152,7 @@ public class GuiAnvilRecipes extends GuiNPCInterface {
         super.drawScreen(mouseX, mouseY, partialTicks);
 
         // Update page label.
-        lblPage.label = (page + 1) + "/" + MathHelper.ceiling_float_int(recipes.size() / 8.0F);
+        lblPage.label = (page + 1) + "/" + Math.max(1, MathHelper.ceiling_float_int(recipes.size() / 8.0F));
         lblPage.x = guiLeft + (xSize - Minecraft.getMinecraft().fontRenderer.getStringWidth(lblPage.label)) / 2;
 
         int recipesPerPage = 8;

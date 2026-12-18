@@ -139,20 +139,14 @@ public class Availability implements ICompatibilty, IAvailability {
             dialog2Available == EnumAvailabilityDialog.Always &&
             dialog3Available == EnumAvailabilityDialog.Always &&
             dialog4Available == EnumAvailabilityDialog.Always &&
-            dialogId == -1 &&
 
             questAvailable == EnumAvailabilityQuest.Always &&
             quest2Available == EnumAvailabilityQuest.Always &&
             quest3Available == EnumAvailabilityQuest.Always &&
             quest4Available == EnumAvailabilityQuest.Always &&
-            questId == -1 &&
 
             factionAvailable == EnumAvailabilityFactionType.Always &&
             faction2Available == EnumAvailabilityFactionType.Always &&
-            factionId == -1 &&
-            faction2Id == -1 &&
-            factionStance == EnumAvailabilityFaction.Friendly &&
-            faction2Stance == EnumAvailabilityFaction.Friendly &&
 
             daytime == EnumDayTime.Always &&
             minPlayerLevel == 0;
