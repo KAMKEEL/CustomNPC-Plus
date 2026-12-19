@@ -1744,7 +1744,7 @@ public class FormatHelper {
                 if (idx >= 0) {
                     String parentTrimmed = out.get(idx).trim();
                     char last = parentTrimmed.isEmpty() ? 0 : parentTrimmed.charAt(parentTrimmed.length() - 1);
-                    if (last != '{' && last != '}' && last != ';') {
+                    if (last != '{' && last != '}' && last != ';' && !endsInComment(parentTrimmed)) {
                         shouldJoin = true;
                         parentIdx = idx;
                     }
@@ -1756,7 +1756,7 @@ public class FormatHelper {
                 while (idx >= 0 && out.get(idx).trim().isEmpty()) idx--;
                 if (idx >= 0) {
                     String parentTrimmed = out.get(idx).trim();
-                    if (!parentTrimmed.isEmpty()) {
+                    if (!parentTrimmed.isEmpty() && !endsInComment(parentTrimmed)) {
                         char last = parentTrimmed.charAt(parentTrimmed.length() - 1);
                         if (last == '&' || last == '|' || last == '<' || last == '+'
                                 || last == '-' || last == '?' || last == ',' || last == '>') {
@@ -2527,4 +2527,10 @@ public class FormatHelper {
         }
         return formatted;
     }
+
+    // Joining code onto a line that ends in a comment would turn that code into comment
+    private static boolean endsInComment(String trimmed) {
+        return trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*") || trimmed.contains("//");
+    }
+
 }
