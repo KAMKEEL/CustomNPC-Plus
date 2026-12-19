@@ -169,6 +169,12 @@ public class CommandKamkeel extends CommandBase {
         return 2;
     }
 
+    // Every command and sub command checks its own permission, so level 0 ones reach players
+    @Override
+    public boolean canCommandSenderUseCommand(ICommandSender sender) {
+        return true;
+    }
+
     public static String getCommandPermission(String command) {
         return "cnpc.kamkeel." + command.toLowerCase();
     }
@@ -178,6 +184,9 @@ public class CommandKamkeel extends CommandBase {
     }
 
     public static boolean canSendCommand(ICommandSender sender, CommandKamkeelBase command) {
+        if (command.getRequiredPermissionLevel() <= 0)
+            return true;
+
         if (sender.canCommandSenderUseCommand(command.getRequiredPermissionLevel(), getUniversalPermission())) {
             return true;
         }

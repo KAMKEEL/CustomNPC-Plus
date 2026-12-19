@@ -117,7 +117,7 @@ public class CommandProfile extends CommandBase {
 
     @Override
     public int getRequiredPermissionLevel() {
-        return 4;
+        return 2;
     }
 
     public static String getCommandPermission(String command) {

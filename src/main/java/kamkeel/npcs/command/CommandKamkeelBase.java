@@ -146,6 +146,9 @@ public abstract class CommandKamkeelBase extends CommandBase {
     }
 
     public boolean canSendCommand(ICommandSender sender, SubCommand command, String subCommand) {
+        if (command.permission() <= 0)
+            return true;
+
         if (sender.canCommandSenderUseCommand(command.permission(), getSubUniversalPermission())) {
             return true;
         }
@@ -164,6 +167,8 @@ public abstract class CommandKamkeelBase extends CommandBase {
     public boolean canSendNestedCommand(ICommandSender sender, CommandKamkeelBase nested) {
         int permission = nested.getRequiredPermissionLevel();
         String subCommand = nested.getCommandName();
+        if (permission <= 0)
+            return true;
 
         if (sender.canCommandSenderUseCommand(permission, getSubUniversalPermission())) {
             return true;
