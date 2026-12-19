@@ -543,16 +543,21 @@ public class AuctionController implements IAuctionHandler {
 
                 // Deduct cancellation penalty from seller
                 if (penalty > 0) {
-                    PlayerData sellerData = PlayerDataController.Instance.getData(listing.sellerUUID);
-                    if (sellerData != null) {
-                        if (!sellerData.tradeData.withdraw(penalty)) {
-                            // Withdraw whatever they have if they can't cover the full penalty
-                            long available = sellerData.tradeData.getBalance();
-                            if (available > 0) {
-                                sellerData.tradeData.withdraw(available);
+                    // A failed charge must not stop the cancel: the refund and item claims are already filed
+                    try {
+                        PlayerData sellerData = PlayerDataController.Instance.getData(listing.sellerUUID);
+                        if (sellerData != null) {
+                            if (!sellerData.tradeData.withdraw(penalty)) {
+                                // Withdraw whatever they have if they can't cover the full penalty
+                                long available = sellerData.tradeData.getBalance();
+                                if (available > 0) {
+                                    sellerData.tradeData.withdraw(available);
+                                }
                             }
+                            sellerData.save();
                         }
-                        sellerData.save();
+                    } catch (Exception e) {
+                        LogWriter.error("Could not charge the auction cancel penalty to " + listing.sellerName, e);
                     }
                 }
 
