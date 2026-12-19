@@ -14,6 +14,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.CustomNpcs;
+import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.constants.EnumGuiType;
 import noppes.npcs.controllers.data.Quest;
@@ -44,6 +45,11 @@ public final class QuestOpenGuiPacket extends AbstractPacket {
         return PacketHandler.REQUEST_PACKET;
     }
 
+    @Override
+    public CustomNpcsPermissions.Permission getPermission() {
+        return CustomNpcsPermissions.GLOBAL_QUEST;
+    }
+
     @SideOnly(Side.CLIENT)
     @Override
     public void sendData(ByteBuf out) throws IOException {
@@ -60,6 +66,8 @@ public final class QuestOpenGuiPacket extends AbstractPacket {
             return;
 
         int gui = in.readInt();
+        if (gui != EnumGuiType.QuestReward.ordinal() && gui != EnumGuiType.QuestItem.ordinal())
+            return;
         NBTTagCompound compound = ByteBufUtils.readNBT(in);
         Quest quest = new Quest();
         quest.readNBT(compound);
