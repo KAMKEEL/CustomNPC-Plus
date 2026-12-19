@@ -62,7 +62,7 @@ public class ItemNpcMovingPath extends Item {
     }
 
     private EntityNPCInterface getNpc(ItemStack item, World world) {
-        if (world.isRemote || item.stackTagCompound == null)
+        if (world.isRemote || item.stackTagCompound == null || !item.stackTagCompound.hasKey("NPCID"))
             return null;
 
         Entity entity = world.getEntityByID(item.stackTagCompound.getInteger("NPCID"));

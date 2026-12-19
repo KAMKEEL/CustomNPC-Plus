@@ -22,6 +22,7 @@ public class GuiNpcPather extends GuiNPCInterface implements IGuiData {
     private GuiCustomScroll scroll;
     private final HashMap<String, Integer> data = new HashMap<String, Integer>();
     private final DataAI ai;
+    private boolean loaded = false;
 
     public GuiNpcPather(EntityNPCInterface npc) {
         super();
@@ -111,6 +112,8 @@ public class GuiNpcPather extends GuiNPCInterface implements IGuiData {
 
     @Override
     public void save() {
+        if (!loaded)
+            return;
         NBTTagCompound compound = new NBTTagCompound();
         compound.setTag("MovingPathNew", NBTTags.nbtIntegerArraySet(ai.getMovingPath()));
         PacketClient.sendClient(new MovingPathSavePacket(compound));
@@ -119,6 +122,7 @@ public class GuiNpcPather extends GuiNPCInterface implements IGuiData {
     @Override
     public void setGuiData(NBTTagCompound compound) {
         ai.readToNBT(compound);
+        loaded = true;
         initGui();
     }
 
