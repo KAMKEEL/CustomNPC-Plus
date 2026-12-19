@@ -174,33 +174,29 @@ public class CommentHandler {
         List<LineData> lines,
         int cursorPosition) {
 
-        for (LineData line : lines) {
-            int lineStart = Math.max(0, Math.min(line.start, text.length()));
-            int lineEnd = Math.max(0, Math.min(line.end, text.length()));
+        // Use the cursor's logical line, not a wrapped visual piece
+        int cursor = Math.max(0, Math.min(cursorPosition, text.length()));
+        int lineStart = text.lastIndexOf('\n', cursor - 1) + 1;
+        int lineEnd = text.indexOf('\n', lineStart);
+        lineEnd = lineEnd == -1 ? text.length() : lineEnd + 1;
 
-            if (cursorPosition >= lineStart && cursorPosition <= lineEnd) {
-                String lineText = text.substring(lineStart, lineEnd);
-                ToggleResult tr = toggleLine(lineText);
-                boolean hadComment = tr.delta < 0;
+        String lineText = text.substring(lineStart, lineEnd);
+        ToggleResult tr = toggleLine(lineText);
+        boolean hadComment = tr.delta < 0;
 
-                String before = text.substring(0, lineStart);
-                String after = lineEnd <= text.length() ? text.substring(lineEnd) : "";
-                String newText = before + tr.text + after;
+        String before = text.substring(0, lineStart);
+        String after = text.substring(lineEnd);
+        String newText = before + tr.text + after;
 
-                // Calculate new cursor position
-                int cursorDelta = hadComment ? -2 : 2;
-                int newCursor = cursorPosition + cursorDelta;
-                if (cursorPosition < lineStart + tr.nonWsIndex + (hadComment ? 2 : 0)) {
-                    newCursor = cursorPosition;
-                }
-                newCursor = Math.max(lineStart, newCursor);
-
-                return new SingleLineToggleResult(newText, newCursor);
-            }
+        // Calculate new cursor position
+        int cursorDelta = hadComment ? -2 : 2;
+        int newCursor = cursorPosition + cursorDelta;
+        if (cursorPosition < lineStart + tr.nonWsIndex + (hadComment ? 2 : 0)) {
+            newCursor = cursorPosition;
         }
+        newCursor = Math.max(lineStart, newCursor);
 
-        // No line found at cursor - return unchanged
-        return new SingleLineToggleResult(text, cursorPosition);
+        return new SingleLineToggleResult(newText, newCursor);
     }
 
     /**

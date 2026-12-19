@@ -1558,20 +1558,14 @@ public class GuiScriptTextArea extends GuiNpcTextField {
                     selection.setCursorPositionDirect(savedEnd);
                 }
             } else {
-                // Duplicate current line
-                for (LineData line : container.lines) {
-                    if (selection.getCursorPosition() >= line.start && selection.getCursorPosition() <= line.end) {
-                        int safeStart = Math.max(0, Math.min(line.start, text.length()));
-                        int safeEnd = Math.max(safeStart, Math.min(line.end, text.length()));
-                        String lineText = text.substring(safeStart, safeEnd);
-                        String insertText = lineText.endsWith("\n") ? lineText : "\n" + lineText;
-                        int insertionPoint = Math.min(line.end, text.length());
-                        setText(text.substring(0, insertionPoint) + insertText + text.substring(insertionPoint));
-                        int newCursor = insertionPoint + insertText.length() - (insertText.endsWith("\n") ? 1 : 0);
-                        selection.reset(Math.max(0, Math.min(newCursor, this.text.length())));
-                        break;
-                    }
-                }
+                // Duplicate current logical line
+                int lineStart = getLogicalLineStart(selection.getCursorPosition());
+                int lineEnd = getLogicalLineEnd(lineStart);
+                String lineText = text.substring(lineStart, lineEnd);
+                String insertText = lineText.endsWith("\n") ? lineText : "\n" + lineText;
+                setText(text.substring(0, lineEnd) + insertText + text.substring(lineEnd));
+                int newCursor = lineEnd + insertText.length() - (insertText.endsWith("\n") ? 1 : 0);
+                selection.reset(Math.max(0, Math.min(newCursor, this.text.length())));
             }
         });
 
@@ -1584,33 +1578,19 @@ public class GuiScriptTextArea extends GuiNpcTextField {
                 return;
 
             int cursor = selection.getCursorPosition();
-            
-            LineData targetLine = null;
-            int targetIndex = -1;
-            for (LineData line : container.lines) {
-                if (cursor >= line.start && cursor <= line.end) {
-                    targetLine = line;
-                    targetIndex = container.lines.indexOf(line);
-                    break;
-                }
-            }
-            
-            if (targetLine == null)
-                return;
-            
-            int start = Math.max(0, Math.min(targetLine.start, text.length()));
-            int end = Math.max(start, Math.min(targetLine.end, text.length()));
-            
+
+            // Delete the cursor's logical line, not a wrapped visual piece
+            int start = getLogicalLineStart(cursor);
+            int end = getLogicalLineEnd(start);
+
             String newText = text.substring(0, start) + text.substring(end);
             setText(newText);
 
             int newCursor = 0;
-            if (targetIndex > 0 && targetIndex <= container.lines.size() - 1) {
-                LineData previousLine = container.lines.get(targetIndex - 1);
-                int prevStart = Math.max(0, Math.min(previousLine.start, newText.length()));
-                int prevEnd = Math.max(prevStart, Math.min(previousLine.end, newText.length()));
-                int prevLen = Math.max(0, prevEnd - prevStart);
-                int offsetInLine = Math.max(0, Math.min(cursor - targetLine.start, prevLen));
+            if (start > 0) {
+                int prevStart = newText.lastIndexOf('\n', start - 2) + 1;
+                int prevLen = start - prevStart;
+                int offsetInLine = Math.max(0, Math.min(cursor - start, prevLen));
                 newCursor = Math.min(prevStart + offsetInLine, newText.length());
             }
 
@@ -2561,25 +2541,22 @@ public class GuiScriptTextArea extends GuiNpcTextField {
                 }
             } else {
                 // Duplicate current line when nothing is selected
-                for (LineData line : container.lines) {
-                    if (selection.getCursorPosition() >= line.start && selection.getCursorPosition() <= line.end) {
-                        int lineStart = line.start, lineEnd = line.end;
-                        String lineText = text.substring(lineStart, lineEnd);
-                        // If the line already ends with a newline, reuse it; otherwise
-                        // prefix a newline so duplicate appears after current line.
-                        String insertText;
-                        if (lineText.endsWith("\n")) {
-                            insertText = lineText;
-                        } else {
-                            insertText = "\n" + lineText;
-                        }
-                        int insertionPoint = lineEnd;
-                        setText(text.substring(0, insertionPoint) + insertText + text.substring(insertionPoint));
-                        int newCursor = insertionPoint + insertText.length() - (insertText.endsWith("\n") ? 1 : 0);
-                        selection.reset(Math.max(0, Math.min(newCursor, this.text.length())));
-                        return true;
-                    }
+                int lineStart = getLogicalLineStart(selection.getCursorPosition());
+                int lineEnd = getLogicalLineEnd(lineStart);
+                String lineText = text.substring(lineStart, lineEnd);
+                // If the line already ends with a newline, reuse it; otherwise
+                // prefix a newline so duplicate appears after current line.
+                String insertText;
+                if (lineText.endsWith("\n")) {
+                    insertText = lineText;
+                } else {
+                    insertText = "\n" + lineText;
                 }
+                int insertionPoint = lineEnd;
+                setText(text.substring(0, insertionPoint) + insertText + text.substring(insertionPoint));
+                int newCursor = insertionPoint + insertText.length() - (insertText.endsWith("\n") ? 1 : 0);
+                selection.reset(Math.max(0, Math.min(newCursor, this.text.length())));
+                return true;
             }
             return true;
         }
@@ -2599,7 +2576,9 @@ public class GuiScriptTextArea extends GuiNpcTextField {
 
             // Diamond/generic angle bracket handling
             if (c == '<') {
-                if (!container.getDocument().isExcludedInclusive(cursorPos) && isGenericContext(before)) {
+                // Only pair '<' in languages with generics; in JavaScript it is always a comparison
+                if (!container.getDocument().isJavaScript() && !container.getDocument().isExcludedInclusive(cursorPos)
+                        && isGenericContext(before)) {
                     if (hasUnmatchedCloserAhead(after, '<', '>')) {
                         // There's already an unmatched '>' ahead — just insert '<'
                         setText(before + "<" + after, true);
@@ -3005,6 +2984,18 @@ public class GuiScriptTextArea extends GuiNpcTextField {
         setText(result.newText);
         selection.setStartSelection(result.newStartSelection);
         selection.setEndSelection(result.newEndSelection);
+    }
+
+    // Start of the logical line holding pos: the character after the previous newline
+    private int getLogicalLineStart(int pos) {
+        int safePos = Math.max(0, Math.min(pos, text.length()));
+        return text.lastIndexOf('\n', safePos - 1) + 1;
+    }
+
+    // End of the logical line starting at lineStart, including its newline
+    private int getLogicalLineEnd(int lineStart) {
+        int end = text.indexOf('\n', lineStart);
+        return end == -1 ? text.length() : end + 1;
     }
 
     private void toggleCommentLineAtCursor() {
