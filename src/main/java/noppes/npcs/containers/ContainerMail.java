@@ -85,6 +85,11 @@ public class ContainerMail extends ContainerNpcInterface {
                     break;
                 }
             }
+        } else if (canSend && !player.worldObj.isRemote) {
+            for (ItemStack item : mail.items) {
+                if (item != null)
+                    player.entityDropItem(item, 0f);
+            }
         }
     }
 

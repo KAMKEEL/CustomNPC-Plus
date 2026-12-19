@@ -19,12 +19,14 @@ import noppes.npcs.controllers.data.PlayerMail;
 public class SubGuiMailmanSendSetup extends SubGuiInterface implements ITextfieldListener, GuiSelectionListener {
 
     private PlayerMail mail;
+    private final NBTTagCompound original;
 
     public SubGuiMailmanSendSetup(PlayerMail mail, GuiScreen parent) {
         this.parent = parent;
         xSize = 256;
         setBackground("menubg.png");
         this.mail = mail;
+        this.original = mail.writeNBT();
     }
 
     @Override
@@ -59,9 +61,11 @@ public class SubGuiMailmanSendSetup extends SubGuiInterface implements ITextfiel
             close();
         }
         if (id == 1) {
-            mail.questId = -1;
-            mail.questTitle = "";
-            mail.message = new NBTTagCompound();
+            mail.subject = original.getString("Subject");
+            mail.sender = original.getString("Sender");
+            mail.questId = original.getInteger("MailQuest");
+            mail.questTitle = original.getString("MailQuestTitle");
+            mail.message = original.getCompoundTag("Message");
             close();
         }
         if (id == 2) {

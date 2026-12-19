@@ -387,7 +387,7 @@ public class SubGuiNpcDialogVisual extends SubGuiInterface implements ISubGuiLis
                     DialogImage selectedImage = (DialogImage) dialog.dialogImages.get(Integer.valueOf(imageScroll.getSelected()));
                     ArrayList<Integer> keys = new ArrayList<>(dialog.dialogImages.keySet());
                     int keyIndex = keys.indexOf(selectedImage.id);
-                    if (keyIndex >= 0 && keyIndex < keys.size() - 1) {
+                    if (keyIndex >= 0 && keyIndex < keys.size()) {
                         do {
                             addId = keys.get(keyIndex) + 1;
                             keyIndex++;
@@ -521,8 +521,8 @@ public class SubGuiNpcDialogVisual extends SubGuiInterface implements ISubGuiLis
     }
 
     private DialogImage getSelectedImage() {
-        if (selected > -1) {
-            return (DialogImage) dialog.dialogImages.get((dialog.dialogImages.keySet().toArray(new Integer[0]))[selected]);
+        if (selected > -1 && selected < imageScroll.getList().size()) {
+            return (DialogImage) dialog.dialogImages.get(Integer.valueOf(imageScroll.getList().get(selected)));
         } else {
             return null;
         }

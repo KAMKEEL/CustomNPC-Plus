@@ -235,7 +235,7 @@ public class NoppesUtilPlayer {
         if (stackSize <= 0)
             currencyInv.setInventorySlotContents(0, null);
         else
-            currency = currency.splitStack(stackSize);
+            currency.stackSize = stackSize;
 
         npc.say(player, new Line(NoppesStringUtils.formatText(role.dialogHire.replace("{days}", days + ""), player, npc)));
         role.setOwner(player);

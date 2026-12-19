@@ -133,7 +133,7 @@ public class JobItemGiver extends JobInterface {
             } else
                 return false;
         } else if (isChainedGiver()) {
-            int itemIndex = data.getItemIndex(this);
+            int itemIndex = data.getItemIndex(this) % inventory.items.size();
             int i = 0;
             for (ItemStack item : inventory.items.values()) {
                 if (i == itemIndex) {
@@ -170,7 +170,7 @@ public class JobItemGiver extends JobInterface {
         if (isOnTimer()) {
             if (!data.hasInteractedBefore(this))
                 return true;
-            return data.getTime(this) + (cooldown * 1000) < System.currentTimeMillis();
+            return data.getTime(this) + (cooldown * 1000L) < System.currentTimeMillis();
         } else if (isGiveOnce()) {
             return !data.hasInteractedBefore(this);
         } else if (isDaily()) {

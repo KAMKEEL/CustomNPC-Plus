@@ -164,11 +164,13 @@ public class ContainerManageRecipes extends Container {
                         row += " ";
                         continue;
                     }
+                    Character letter = null;
                     for (ItemStack mapped : nameMapping.keySet()) {
-                        if (NoppesUtilPlayer.compareItems(mapped, item, false, false)) {
-                            row += nameMapping.get(mapped);
-                        }
+                        if (NoppesUtilPlayer.compareItems(mapped, item, recipe.ignoreDamage, recipe.ignoreNBT))
+                            letter = nameMapping.get(mapped);
                     }
+                    if (letter != null)
+                        row += letter;
                 }
                 recipeList.add(row);
             }

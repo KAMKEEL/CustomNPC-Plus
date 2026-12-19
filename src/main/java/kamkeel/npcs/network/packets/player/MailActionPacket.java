@@ -14,6 +14,7 @@ import kamkeel.npcs.network.packets.data.large.GuiDataPacket;
 import kamkeel.npcs.util.ByteBufUtils;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.CustomNpcs;
 import noppes.npcs.NoppesUtilServer;
@@ -198,6 +199,7 @@ public class MailActionPacket extends AbstractPacket {
                 return;
             }
             PlayerDataController.Instance.addPlayerMessage(mailReceiver, mail);
+            ((ContainerMail) playerMP.openContainer).mail.items = new ItemStack[4];
 
             NBTTagCompound comp = new NBTTagCompound();
             comp.setString("username", mailReceiver);
