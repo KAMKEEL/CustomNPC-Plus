@@ -2,6 +2,7 @@ package noppes.npcs.controllers;
 
 import kamkeel.npcs.controllers.SyncController;
 import kamkeel.npcs.network.enums.SyncType;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
@@ -180,6 +181,14 @@ public class RecipeController implements IRecipeHandler {
     public RecipeCarpentry findMatchingRecipe(InventoryCrafting par1InventoryCrafting) {
         for (RecipeCarpentry recipe : carpentryRecipes.values()) {
             if (recipe.isValid() && recipe.matches(par1InventoryCrafting, null))
+                return recipe;
+        }
+        return null;
+    }
+
+    public RecipeCarpentry findMatchingRecipe(InventoryCrafting par1InventoryCrafting, EntityPlayer player) {
+        for (RecipeCarpentry recipe : carpentryRecipes.values()) {
+            if (recipe.isValid() && recipe.matches(par1InventoryCrafting, null) && recipe.availability.isAvailable(player))
                 return recipe;
         }
         return null;

@@ -72,7 +72,7 @@ public class ContainerCarpentryBench extends Container {
     @Override
     public void onCraftMatrixChanged(IInventory par1IInventory) {
         if (!this.worldObj.isRemote) {
-            RecipeCarpentry recipe = RecipeController.Instance.findMatchingRecipe(this.craftMatrix);
+            RecipeCarpentry recipe = RecipeController.Instance.findMatchingRecipe(this.craftMatrix, player);
             this.currentRecipe = recipe;
 
             ItemStack item = null;

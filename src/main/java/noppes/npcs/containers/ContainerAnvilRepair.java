@@ -122,7 +122,7 @@ public class ContainerAnvilRepair extends Container {
             // Look for a matching recipe.
             RecipeAnvil matchingRecipe = null;
             for (IAnvilRecipe recipe : RecipeController.Instance.getAnvilList()) {
-                if (recipe.matches(input0, input1)) {
+                if (recipe.matches(input0, input1) && ((RecipeAnvil) recipe).availability.isAvailable(player)) {
                     matchingRecipe = (RecipeAnvil) recipe;
                     break;
                 }
