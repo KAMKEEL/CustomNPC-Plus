@@ -90,7 +90,11 @@ public interface IScriptHandler {
         for (IScriptUnit script : getScripts()) {
             ++tab;
             for (Map.Entry<Long, String> entry : script.getConsole().entrySet()) {
-                map.put(entry.getKey(), " tab " + tab + ":\n" + entry.getValue());
+                // Two tabs can log in the same millisecond; keep both lines
+                long key = entry.getKey();
+                while (map.containsKey(key))
+                    key++;
+                map.put(key, " tab " + tab + ":\n" + entry.getValue());
             }
         }
         return map;
