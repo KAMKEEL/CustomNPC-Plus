@@ -268,7 +268,7 @@ public class MagicController implements IMagicHandler {
         } else {
             Magic existing = magics.get(mag.id);
             if (existing != null && !existing.name.equals(mag.name))
-                while (hasName(mag.name))
+                while (!existing.name.equalsIgnoreCase(mag.name) && hasName(mag.name))
                     mag.name += "_";
         }
         magics.put(mag.id, mag);
@@ -338,7 +338,7 @@ public class MagicController implements IMagicHandler {
         } else {
             MagicCycle existing = cycles.get(cycle.id);
             if (existing != null && !existing.name.equals(cycle.name))
-                while (containsCategoryName(cycle.name))
+                while (!existing.name.equalsIgnoreCase(cycle.name) && containsCategoryName(cycle.name))
                     cycle.name += "_";
         }
         cycles.put(cycle.id, cycle);
