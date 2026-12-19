@@ -237,6 +237,7 @@ public class GuiNPCManageBanks extends GuiContainerNPCInterface2 implements IScr
                     bank.maxSlots = bank.startSlots;
 
                 guiNpcTextField.setText(Integer.toString(num));
+                getTextField(2).setText(Integer.toString(bank.maxSlots));
             }
         }
     }

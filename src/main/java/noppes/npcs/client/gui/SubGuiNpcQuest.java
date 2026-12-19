@@ -32,11 +32,14 @@ public class SubGuiNpcQuest extends SubGuiInterface implements ISubGuiListener, 
     public Quest quest;
     private final GuiNPCManageQuest parent;
     private boolean questlogTA = false;
+    private EnumQuestRepeat lastCustom;
 
     public SubGuiNpcQuest(GuiNPCManageQuest parent, Quest quest, int catId) {
         this.parent = parent;
         this.quest = quest;
         this.questCategoryID = catId;
+        if (quest.repeat == EnumQuestRepeat.MCCUSTOM || quest.repeat == EnumQuestRepeat.RLCUSTOM)
+            lastCustom = quest.repeat;
         setBackground("menubg.png");
         xSize = 360;
         ySize = 216;
@@ -140,7 +143,14 @@ public class SubGuiNpcQuest extends SubGuiInterface implements ISubGuiListener, 
                 setSubGui(new GuiNpcQuestTypeManual(npc, quest, this));
         }
         if (button.id == 8) {
-            quest.repeat = EnumQuestRepeat.values()[button.getValue()];
+            EnumQuestRepeat next = EnumQuestRepeat.values()[button.getValue()];
+            if (next == EnumQuestRepeat.RLCUSTOM && lastCustom == EnumQuestRepeat.MCCUSTOM)
+                quest.customCooldown *= 50;
+            if (next == EnumQuestRepeat.MCCUSTOM && lastCustom == EnumQuestRepeat.RLCUSTOM)
+                quest.customCooldown /= 50;
+            if (next == EnumQuestRepeat.MCCUSTOM || next == EnumQuestRepeat.RLCUSTOM)
+                lastCustom = next;
+            quest.repeat = next;
             initGui();
         }
         if (button.id == 9) {

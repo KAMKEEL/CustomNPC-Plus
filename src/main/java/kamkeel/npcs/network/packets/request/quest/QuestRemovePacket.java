@@ -44,7 +44,7 @@ public final class QuestRemovePacket extends AbstractPacket {
 
     @Override
     public CustomNpcsPermissions.Permission getPermission() {
-        return CustomNpcsPermissions.GLOBAL_DIALOG;
+        return CustomNpcsPermissions.GLOBAL_QUEST;
     }
 
     @SideOnly(Side.CLIENT)

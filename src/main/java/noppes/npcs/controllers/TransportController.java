@@ -193,7 +193,7 @@ public class TransportController implements ITransportHandler {
         if (categories.containsKey(id)) {
             TransportCategory category = categories.get(id);
             if (!category.title.equals(name)) {
-                while (containsCategoryName(name))
+                while (!category.title.equalsIgnoreCase(name) && containsCategoryName(name))
                     name += "_";
                 categories.get(id).title = name;
             }

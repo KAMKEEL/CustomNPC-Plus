@@ -24,6 +24,7 @@ import java.util.List;
 public class GuiNpcCompanion extends GuiNPCInterface2 implements ITextfieldListener, ISliderListener {
     private RoleCompanion role;
     private List<GuiTalent> talents = new ArrayList<GuiTalent>();
+    private boolean building;
 
     public GuiNpcCompanion(EntityNPCInterface npc) {
         super(npc);
@@ -48,6 +49,7 @@ public class GuiNpcCompanion extends GuiNPCInterface2 implements ITextfieldListe
             getTextField(2).setMinMaxDefault(0, Integer.MAX_VALUE, 0);
         }
 
+        building = true;
         talents.add(new GuiTalent(role, EnumCompanionTalent.INVENTORY, guiLeft + 4, y += 26));
         addSlider(new GuiNpcSlider(this, 10, guiLeft + 30, y + 2, 100, 20, role.getExp(EnumCompanionTalent.INVENTORY) / 5000f));
 
@@ -56,6 +58,7 @@ public class GuiNpcCompanion extends GuiNPCInterface2 implements ITextfieldListe
 
         talents.add(new GuiTalent(role, EnumCompanionTalent.SWORD, guiLeft + 4, y += 26));
         addSlider(new GuiNpcSlider(this, 12, guiLeft + 30, y + 2, 100, 20, role.getExp(EnumCompanionTalent.SWORD) / 5000f));
+        building = false;
 
 //    	talents.add(new GuiTalent(role, EnumCompanionTalent.RANGED, guiLeft + 4, y+=26));
 //    	addSlider(new GuiNpcSlider(this, 13, guiLeft + 30, y + 2, 100, 20, role.getExp(EnumCompanionTalent.RANGED)/5000f));
@@ -110,10 +113,12 @@ public class GuiNpcCompanion extends GuiNPCInterface2 implements ITextfieldListe
     public void mouseDragged(GuiNpcSlider slider) {
         if (slider.sliderValue <= 0) {
             slider.setString("gui.disabled");
-            role.talents.remove(EnumCompanionTalent.values()[slider.id - 10]);
+            if (!building)
+                role.talents.remove(EnumCompanionTalent.values()[slider.id - 10]);
         } else {
             slider.displayString = (int) (slider.sliderValue * 50) * 100 + " exp";
-            role.setExp(EnumCompanionTalent.values()[slider.id - 10], (int) (slider.sliderValue * 50) * 100);
+            if (!building)
+                role.setExp(EnumCompanionTalent.values()[slider.id - 10], (int) (slider.sliderValue * 50) * 100);
         }
     }
 

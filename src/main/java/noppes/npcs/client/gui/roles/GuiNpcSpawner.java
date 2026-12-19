@@ -64,7 +64,7 @@ public class GuiNpcSpawner extends GuiNPCInterface2 implements ITextfieldListene
         this.addButton(new GuiNpcButton(2, guiLeft + 45, y, 140, 20, title3));
 
         addLabel(new GuiNpcLabel(27, "spawner.despawnsummon", guiLeft + 4 + 190, y + 5));
-        this.addButton(new GuiNpcButton(27, guiLeft + 370, y, 40, 20, new String[]{"gui.no", "gui.yes"}, job.despawnOnSummonerDeath ? 0 : 1));
+        this.addButton(new GuiNpcButton(27, guiLeft + 370, y, 40, 20, new String[]{"gui.no", "gui.yes"}, job.despawnOnSummonerDeath ? 1 : 0));
 
         y += 23;
         this.addButton(new GuiNpcButton(23, guiLeft + 20, y, 20, 20, "X"));
