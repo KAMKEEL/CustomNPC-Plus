@@ -61,8 +61,9 @@ public final class ChatBubblePacket extends AbstractPacket {
         EntityNPCInterface npc = (EntityNPCInterface) entity;
         if (npc.messages == null)
             npc.messages = new RenderChatMessages();
-        String text = NoppesStringUtils.formatText(ByteBufUtils.readString(in), player, npc);
-        npc.messages.addMessage(text, npc);
+        String raw = ByteBufUtils.readString(in);
+        String text = NoppesStringUtils.formatText(raw, player, npc);
+        npc.messages.addMessage(raw, npc);
 
         if (in.readBoolean())
             player.addChatMessage(new ChatComponentTranslation(npc.getCommandSenderName() + ": " + text));

@@ -40,6 +40,7 @@ public class TextBlockClient extends TextBlock {
     public TextBlockClient(String text, int lineWidth, boolean mcFont, Object... obs) {
         style = new ChatStyle();
         text = NoppesStringUtils.formatText(text, obs);
+        text = text.replace("%%", "%");
 
         String line = "";
         text = text.replace("\n", " \n ");
