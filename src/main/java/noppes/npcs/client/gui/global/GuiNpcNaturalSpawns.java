@@ -281,7 +281,9 @@ public class GuiNpcNaturalSpawns extends GuiNPCInterface2 implements IGuiData, I
         if (gui instanceof GuiNpcMobSpawnerSelector && this.spawnEntryScroll.hasSelected()) {
             GuiNpcMobSpawnerSelector selector = (GuiNpcMobSpawnerSelector) gui;
             int selected = Integer.parseInt(this.spawnEntryScroll.getSelected());
-            this.spawn.spawnCompounds.put(selected, selector.getCompound());
+            NBTTagCompound compound = selector.getCompound();
+            if (compound != null)
+                this.spawn.spawnCompounds.put(selected, compound);
             initGui();
         }
         if (gui instanceof SubGuiNpcBiomes || gui instanceof SubGuiNpcDimensions || gui instanceof SubGuiSpawningOptions) {
