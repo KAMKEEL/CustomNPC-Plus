@@ -1,5 +1,7 @@
 package noppes.npcs.client.model.part;
 
+import net.minecraft.client.model.ModelRenderer;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
@@ -32,6 +34,14 @@ public class ModelSkirt extends ModelPartInterface {
 
         Shape1.setRotationPoint(2.4F, 8.8F, 0F);
         setRotation(Shape1, 0.3F, -0.2f, -0.2F);
+
+        // Drawn as a child so the skirt gets the part's texture and tint
+        addChild(new ModelRenderer(base) {
+            @Override
+            public void render(float par1) {
+                renderParts(par1);
+            }
+        });
     }
 
     public void render(float par1) {
