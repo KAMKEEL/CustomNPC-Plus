@@ -209,7 +209,7 @@ public class RenderNPCInterface extends RenderLiving {
         if (npc.isKilled() && npc.stats.hideKilledBody && npc.deathTime > 20) {
             return;
         }
-        if ((npc.display.showBossBar == 1 || npc.display.showBossBar == 2 && npc.isAttacking()) && !npc.isKilled() && npc.deathTime <= 20 && npc.canSee(Minecraft.getMinecraft().thePlayer))
+        if ((npc.display.showBossBar == 1 || npc.display.showBossBar == 2 && npc.isAttacking()) && !npc.isKilled() && npc.deathTime <= 20 && npc.canEntityBeSeen(Minecraft.getMinecraft().thePlayer))
             BossStatus.setBossStatus(npc, true);
 
         if (npc.ais.standingType == EnumStandingType.HeadRotation && !npc.isWalking() && !npc.isInteracting()) {
