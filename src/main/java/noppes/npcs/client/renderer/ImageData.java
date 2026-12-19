@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.ITextureObject;
+import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.SkinManager;
@@ -41,6 +43,7 @@ public class ImageData {
             this.isUrl = true;
             TextureManager texturemanager = Minecraft.getMinecraft().getTextureManager();
             this.imageDownloadAlt = new ImageDownloadAlt(null, directory, new ResourceLocation("customnpcs:textures/gui/invisible.png"), new ImageBufferDownloadAlt(true, false));
+            releaseTexture(texturemanager, this.location);
             texturemanager.loadTexture(this.location, this.imageDownloadAlt);
         } else {
             this.isUrl = false;
@@ -53,7 +56,15 @@ public class ImageData {
         this.isUrl = true;
         TextureManager texturemanager = Minecraft.getMinecraft().getTextureManager();
         this.imageDownloadAlt = new ImageDownloadAlt(null, directory, SkinManager.field_152793_a, new ImageBufferDownloadAlt(x64));
+        releaseTexture(texturemanager, this.location);
         texturemanager.loadTexture(this.location, this.imageDownloadAlt);
+    }
+
+    // loadTexture replaces the old texture without freeing it, so free it first
+    private static void releaseTexture(TextureManager texturemanager, ResourceLocation location) {
+        ITextureObject old = texturemanager.getTexture(location);
+        if (old != null)
+            TextureUtil.deleteTexture(old.getGlTextureId());
     }
 
     public boolean imageLoaded() {
