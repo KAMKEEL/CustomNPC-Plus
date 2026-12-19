@@ -1,6 +1,6 @@
 {
-  "releases": [{"id":"1.11.1","version":"1.11.1","path":"releases/1.11.1","date":"2026-03-13T17:28:33-04:00","isLatest":true},{"id":"1.11","version":"1.11","path":"releases/1.11","date":"2026-03-11T17:24:50-04:00","isLatest":false},{"id":"1.10","version":"1.10","path":"releases/1.10","date":"2026-12-19T11:29:24Z","isLatest":false}],
-  "experimental": [{"id":"dev","branch":"dev","path":"experimental/dev","hash":"528634f0f","date":"2026-12-19T06:27:26-05:00"}],
-  "generated": "2026-12-19T11:29:36Z",
+  "releases": [{"id":"1.11.1","version":"1.11.1","path":"releases/1.11.1","date":"2026-03-13T17:28:33-04:00","isLatest":true},{"id":"1.11","version":"1.11","path":"releases/1.11","date":"2026-03-11T17:24:50-04:00","isLatest":false},{"id":"1.10","version":"1.10","path":"releases/1.10","date":"2026-12-19T11:34:10Z","isLatest":false}],
+  "experimental": [{"id":"dev","branch":"dev","path":"experimental/dev","hash":"e34b8d417","date":"2026-12-19T06:32:29-05:00"}],
+  "generated": "2026-12-19T11:34:23Z",
   "source": "manifest"
 }
