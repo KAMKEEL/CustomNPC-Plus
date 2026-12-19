@@ -48,7 +48,7 @@ public class ModelDataShared implements IModelData {
         NBTTagCompound compound = new NBTTagCompound();
 
         if (entityClass != null)
-            compound.setString("EntityClass", entityClass.getCanonicalName());
+            compound.setString("EntityClass", entityClass.getName());
 
         compound = this.modelScale.writeToNBT(compound);
 
