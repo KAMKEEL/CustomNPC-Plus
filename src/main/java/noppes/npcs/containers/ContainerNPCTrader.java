@@ -125,7 +125,7 @@ public class ContainerNPCTrader extends ContainerNpcInterface {
 
         ItemStack soldItem = item.copy();
         givePlayer(soldItem, entityplayer);
-        role.addPurchase(i, entityplayer.getDisplayName());
+        role.addPurchase(i, entityplayer.getCommandSenderName());
 
         // Always sync the purchasing player's data (balance + stock) after trade.
         // For shared stocks, consumeStock() syncs stock to other viewers,
@@ -138,7 +138,7 @@ public class ContainerNPCTrader extends ContainerNpcInterface {
     }
 
     public boolean isSlotEnabled(int slot, EntityPlayer player) {
-        return role.isSlotEnabled(slot, player.getDisplayName());
+        return role.isSlotEnabled(slot, player.getCommandSenderName());
     }
 
     public boolean canBuy(int slot, EntityPlayer player) {

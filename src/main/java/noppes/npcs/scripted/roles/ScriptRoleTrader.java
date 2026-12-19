@@ -81,7 +81,7 @@ public class ScriptRoleTrader extends ScriptRoleInterface implements IRoleTrader
 
     public int getPurchaseNum(int slot, IPlayer player) {
         if (slot >= 18 || slot < 0) return -1;
-        return role.getArrayByName(player.getDisplayName(), role.playerPurchases)[slot];
+        return role.getArrayByName(player.getName(), role.playerPurchases)[slot];
     }
 
     public void resetPurchaseNum() {
@@ -95,7 +95,7 @@ public class ScriptRoleTrader extends ScriptRoleInterface implements IRoleTrader
 
     public void resetPurchaseNum(int slot, IPlayer player) {
         if (slot >= 18 || slot < 0) return;
-        role.getArrayByName(player.getDisplayName(), role.playerPurchases)[slot] = 0;
+        role.getArrayByName(player.getName(), role.playerPurchases)[slot] = 0;
     }
 
     public boolean isSlotEnabled(int slot) {
@@ -105,7 +105,7 @@ public class ScriptRoleTrader extends ScriptRoleInterface implements IRoleTrader
 
     public boolean isSlotEnabled(int slot, IPlayer player) {
         if (slot >= 18 || slot < 0) return false;
-        return role.isSlotEnabled(slot, player.getDisplayName());
+        return role.isSlotEnabled(slot, player.getName());
     }
 
     public void disableSlot(int slot) {
@@ -115,7 +115,7 @@ public class ScriptRoleTrader extends ScriptRoleInterface implements IRoleTrader
 
     public void disableSlot(int slot, IPlayer player) {
         if (slot >= 18 || slot < 0) return;
-        role.getArrayByName(player.getDisplayName(), role.playerDisableSlot)[slot] = 1;
+        role.getArrayByName(player.getName(), role.playerDisableSlot)[slot] = 1;
     }
 
     public void enableSlot(int slot) {
@@ -125,7 +125,7 @@ public class ScriptRoleTrader extends ScriptRoleInterface implements IRoleTrader
 
     public void enableSlot(int slot, IPlayer player) {
         if (slot >= 18 || slot < 0) return;
-        role.getArrayByName(player.getDisplayName(), role.playerDisableSlot)[slot] = 0;
+        role.getArrayByName(player.getName(), role.playerDisableSlot)[slot] = 0;
     }
 
     // ==================== Stock System ====================
@@ -183,7 +183,7 @@ public class ScriptRoleTrader extends ScriptRoleInterface implements IRoleTrader
 
     public int getAvailableStock(int slot, IPlayer player) {
         if (slot < 0 || slot >= 18) return 0;
-        return role.stock.getAvailableStock(slot, player.getDisplayName());
+        return role.stock.getAvailableStock(slot, player.getName());
     }
 
     public void resetStock() {
@@ -214,7 +214,7 @@ public class ScriptRoleTrader extends ScriptRoleInterface implements IRoleTrader
     public int getPlayerPurchased(int slot, IPlayer player) {
         if (slot < 0 || slot >= 18) return 0;
         noppes.npcs.controllers.data.TraderStock.PlayerTraderStock pStock =
-            role.stock.playerStock.get(player.getDisplayName());
+            role.stock.playerStock.get(player.getName());
         if (pStock == null) return 0;
         return pStock.purchasedAmounts[slot];
     }
@@ -223,7 +223,7 @@ public class ScriptRoleTrader extends ScriptRoleInterface implements IRoleTrader
         if (slot < 0 || slot >= 18) return;
         noppes.npcs.controllers.data.TraderStock.PlayerTraderStock pStock =
             role.stock.playerStock.computeIfAbsent(
-                player.getDisplayName(),
+                player.getName(),
                 k -> new noppes.npcs.controllers.data.TraderStock.PlayerTraderStock()
             );
         pStock.purchasedAmounts[slot] = Math.max(0, amount);
