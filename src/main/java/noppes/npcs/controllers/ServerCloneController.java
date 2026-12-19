@@ -418,6 +418,8 @@ public class ServerCloneController implements ICloneHandler {
     }
 
     public boolean moveClone(String cloneName, String fromFolder, String toFolder) {
+        if (fromFolder.equals(toFolder))
+            return getCloneData(null, cloneName, fromFolder) != null;
         NBTTagCompound data = getCloneData(null, cloneName, fromFolder);
         if (data == null) return false;
 
@@ -431,6 +433,8 @@ public class ServerCloneController implements ICloneHandler {
     }
 
     public boolean moveClone(String cloneName, int fromTab, int toTab) {
+        if (fromTab == toTab)
+            return getCloneData(null, cloneName, fromTab) != null;
         NBTTagCompound data = getCloneData(null, cloneName, fromTab);
         if (data == null) return false;
 

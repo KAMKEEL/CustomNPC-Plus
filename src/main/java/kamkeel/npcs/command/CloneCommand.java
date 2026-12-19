@@ -90,13 +90,13 @@ public class CloneCommand extends CommandKamkeelBase {
         int tab = -1;
         String folder = null;
         try {
-            tab = Integer.parseInt(args[1]);
+            tab = Integer.parseInt(args[0]);
             if (tab < 1 || tab > 15) {
                 sendError(sender, "Tab must be within 1-15");
                 return;
             }
         } catch (NumberFormatException ex) {
-            folder = args[1];
+            folder = args[0];
             if (ServerCloneController.Instance == null || !ServerCloneController.Instance.hasFolder(folder)) {
                 sendError(sender, String.format("Unknown folder: %s", folder));
                 return;
@@ -303,6 +303,7 @@ public class CloneCommand extends CommandKamkeelBase {
                 world = Utils.getWorld(par[0]);
                 if (world == null) {
                     sendError(sender, String.format("'%s' is an unknown world", par[0]));
+                    return;
                 }
             }
 
