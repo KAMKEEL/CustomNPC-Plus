@@ -22,6 +22,7 @@ import noppes.npcs.entity.data.ModelData;
 import org.lwjgl.opengl.GL11;
 
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Vector;
 
 public class GuiEntitySelection extends GuiNPCInterface {
@@ -114,7 +115,7 @@ public class GuiEntitySelection extends GuiNPCInterface {
     }
 
     public void elementClicked() {
-        if (playerdata.getEntityClass() != null && playerdata.getEntityClass().equals(parent.data.get(slot.selected))) {
+        if (Objects.equals(playerdata.getEntityClass(), parent.data.get(slot.selected))) {
             return;
         }
 

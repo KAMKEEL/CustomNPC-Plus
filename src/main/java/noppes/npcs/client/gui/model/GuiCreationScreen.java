@@ -353,9 +353,6 @@ public class GuiCreationScreen extends GuiModelInterface implements ICustomScrol
     private void updateTexture() {
         try {
             EntityLivingBase entity = playerdata.getEntity(npc);
-            if (entity != null && entity.equals(npc.modelData.entity)) {
-                return;
-            }
 
             if (entity instanceof EntityNpcDragon) {
                 npc.display.texture = "customnpcs:textures/entity/dragon/BlackDragon.png";
