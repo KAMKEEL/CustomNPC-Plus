@@ -195,6 +195,10 @@ public class NpcCommand extends CommandKamkeelBase {
         usage = "[name]"
     )
     public void create(ICommandSender sender, String[] args) {
+        if (!(sender instanceof EntityPlayerMP)) {
+            sendError(sender, "Only a player can create an NPC");
+            return;
+        }
         EntityPlayerMP player = (EntityPlayerMP) sender;
         World pw = player.getEntityWorld();
         EntityCustomNpc npc = new EntityCustomNpc(pw);
