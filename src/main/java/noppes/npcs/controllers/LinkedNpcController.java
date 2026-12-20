@@ -111,8 +111,11 @@ public class LinkedNpcController {
     }
 
     public void loadNpcData(EntityNPCInterface npc) {
-        if (npc.linkedName.isEmpty())
+        if (npc.linkedName.isEmpty()) {
+            npc.linkedLast = 0;
+            npc.linkedData = null;
             return;
+        }
         LinkedData data = getData(npc.linkedName);
         if (data == null) {
             npc.linkedLast = 0;
