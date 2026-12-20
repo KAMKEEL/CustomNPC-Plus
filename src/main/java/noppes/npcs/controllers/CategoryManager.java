@@ -105,7 +105,7 @@ public class CategoryManager {
         Category existing = categories.get(cat.id);
         if (existing != null && !existing.title.equals(cat.title)) {
             String newTitle = cat.title;
-            while (hasCategoryName(newTitle)) newTitle += "_";
+            while (!newTitle.equalsIgnoreCase(existing.title) && hasCategoryName(newTitle)) newTitle += "_";
             File oldDir = new File(baseDir, existing.title);
             File newDir = new File(baseDir, newTitle);
             if (oldDir.exists() && !newDir.exists()) {
