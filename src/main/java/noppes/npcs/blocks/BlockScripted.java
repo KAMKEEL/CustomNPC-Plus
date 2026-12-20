@@ -235,7 +235,7 @@ public class BlockScripted extends BlockContainer {
         int power = 0;
         for (EnumFacing enumfacing : EnumFacing.values()) {
             int p = world.getIndirectPowerLevelTo(x + enumfacing.getFrontOffsetX(),
-                y + enumfacing.getFrontOffsetZ(), z + enumfacing.getFrontOffsetZ(), enumfacing.ordinal());
+                y + enumfacing.getFrontOffsetY(), z + enumfacing.getFrontOffsetZ(), enumfacing.ordinal());
             if (p > power)
                 power = p;
         }
