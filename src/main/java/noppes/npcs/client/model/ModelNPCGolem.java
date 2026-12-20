@@ -79,6 +79,7 @@ public class ModelNPCGolem extends ModelNPCMale {
         float f6 = MathHelper.sin(this.onGround * (float) Math.PI);
         float f7 = MathHelper.sin((16.0F - (1.0F - this.onGround) * (1.0F - this.onGround)) * (float) Math.PI);
         if (this.onGround > 0.0) {
+            bipedBody.rotateAngleY = 0.0F;
             this.bipedRightArm.rotateAngleZ = 0.0F;
             this.bipedLeftArm.rotateAngleZ = 0.0F;
             this.bipedRightArm.rotateAngleY = -(0.1F - f6 * 0.6F);
