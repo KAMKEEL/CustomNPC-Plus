@@ -555,6 +555,8 @@ public class NoppesUtilServer {
             playerdata = PlayerDataController.Instance.getDataFromUsername(name);
         else
             playerdata = PlayerData.get(pl);
+        if (playerdata == null)
+            return;
 
         if (type == EnumPlayerData.Players) {
             String fileType = ".json";
@@ -1180,6 +1182,8 @@ public class NoppesUtilServer {
             playerdata = PlayerDataController.Instance.getDataFromUsername(playerName);
         else
             playerdata = PlayerData.get(pl);
+        if (playerdata == null)
+            return;
 
         if (enumPlayerData == EnumPlayerData.Quest) { // Quest removal
             playerdata.questData.activeQuests.remove(value);
@@ -1228,6 +1232,8 @@ public class NoppesUtilServer {
             playerdata = PlayerDataController.Instance.getDataFromUsername(playerName);
         else
             playerdata = PlayerData.get(pl);
+        if (playerdata == null)
+            return;
 
         if (enumPlayerData == EnumPlayerData.Magic) { // Quest removal
             playerdata.magicData.readToNBT(compound);
