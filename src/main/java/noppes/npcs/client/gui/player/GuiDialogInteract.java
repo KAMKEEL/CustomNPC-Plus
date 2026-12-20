@@ -512,7 +512,7 @@ public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
             }
             GL11.glPopMatrix();
 
-            drawString(fontRendererObj, NoppesStringUtils.formatText(option.title, player, npc), guiLeft - 30 + dialog.optionSpaceX * k, y, option.optionColor);
+            drawString(fontRendererObj, NoppesStringUtils.formatText(option.title, player, npc).replace("%%", "%"), guiLeft - 30 + dialog.optionSpaceX * k, y, option.optionColor);
             GL11.glPopMatrix();
         }
     }
