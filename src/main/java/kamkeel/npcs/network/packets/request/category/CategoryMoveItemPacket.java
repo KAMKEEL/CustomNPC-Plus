@@ -66,6 +66,9 @@ public final class CategoryMoveItemPacket extends AbstractPacket {
         int item = in.readInt();
         int cat = in.readInt();
 
+        if (!CategorySavePacket.hasPermission(player, type))
+            return;
+
         // Validate target category exists (0 = Uncategorized is always valid)
         CategoryManager cm = CategorySavePacket.getManager(type);
         if (cm == null) return;

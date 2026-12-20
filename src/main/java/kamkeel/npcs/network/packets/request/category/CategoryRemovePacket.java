@@ -59,6 +59,9 @@ public final class CategoryRemovePacket extends AbstractPacket {
         int type = in.readInt();
         int catId = in.readInt();
 
+        if (!CategorySavePacket.hasPermission(player, type))
+            return;
+
         CategoryManager cm = CategorySavePacket.getManager(type);
         if (cm == null)
             return;

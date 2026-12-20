@@ -14,6 +14,7 @@ import kamkeel.npcs.util.ByteBufUtils;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
+import noppes.npcs.CustomNpcsPermissions;
 import kamkeel.npcs.controllers.AbilityController;
 import noppes.npcs.constants.EnumCategoryType;
 import noppes.npcs.constants.EnumScrollData;
@@ -67,6 +68,9 @@ public final class CategorySavePacket extends AbstractPacket {
         int type = in.readInt();
         NBTTagCompound compound = ByteBufUtils.readNBT(in);
 
+        if (!hasPermission(player, type))
+            return;
+
         CategoryManager cm = getManager(type);
         if (cm == null)
             return;
@@ -93,6 +97,18 @@ public final class CategorySavePacket extends AbstractPacket {
             case EnumCategoryType.CHAINED_ABILITY: return AbilityController.Instance.chainedAbilityCategories;
         }
         return null;
+    }
+
+    public static boolean hasPermission(EntityPlayer player, int type) {
+        CustomNpcsPermissions.Permission permission = null;
+        switch (type) {
+            case EnumCategoryType.EFFECT: permission = CustomNpcsPermissions.GLOBAL_EFFECT; break;
+            case EnumCategoryType.ANIMATION: permission = CustomNpcsPermissions.GLOBAL_ANIMATION; break;
+            case EnumCategoryType.LINKED_ITEM: permission = CustomNpcsPermissions.GLOBAL_LINKED; break;
+            case EnumCategoryType.ABILITY: permission = CustomNpcsPermissions.GLOBAL_ABILITY; break;
+            case EnumCategoryType.CHAINED_ABILITY: permission = CustomNpcsPermissions.GLOBAL_ABILITY; break;
+        }
+        return permission != null && CustomNpcsPermissions.hasPermission(player, permission);
     }
 
     public static void saveController(int type) {
