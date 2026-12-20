@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.ITextureObject;
 import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -60,10 +61,13 @@ public class ImageData {
         texturemanager.loadTexture(this.location, this.imageDownloadAlt);
     }
 
-    // loadTexture replaces the old texture without freeing it, so free it first
+    // loadTexture replaces the old texture without freeing it, so free it first.
+    // deleteGlTexture also clears the old object's id, so a download still running cannot upload into a reused id
     private static void releaseTexture(TextureManager texturemanager, ResourceLocation location) {
         ITextureObject old = texturemanager.getTexture(location);
-        if (old != null)
+        if (old instanceof AbstractTexture)
+            ((AbstractTexture) old).deleteGlTexture();
+        else if (old != null)
             TextureUtil.deleteTexture(old.getGlTextureId());
     }
 
