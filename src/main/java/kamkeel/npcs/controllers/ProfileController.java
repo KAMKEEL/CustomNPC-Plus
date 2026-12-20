@@ -63,6 +63,7 @@ public class ProfileController implements IProfileHandler {
     private static final String MSG_CANNOT_CLONE_CURRENT = "Cannot clone to the current active slot.";
     private static final String MSG_INVALID_DEST_SLOT = "Invalid destination slot id.";
     private static final String MSG_CLONE_SUCCESS = "Slot cloned successfully.";
+    private static final String MSG_TEMPORARY_OFFLINE = "Cannot clone to a temporary slot of an offline player.";
     private static final String MSG_PROFILE_LOCKED_REMOVE = "Profile is locked; cannot remove slot.";
     private static final String MSG_CANNOT_REMOVE_ACTIVE = "Cannot remove the currently active slot.";
     private static final String MSG_SLOT_NOT_EXIST = "Slot does not exist.";
@@ -596,6 +597,8 @@ public class ProfileController implements IProfileHandler {
         Profile profile = getProfile(destinationUsername);
         if (sourceProfile == null || profile == null)
             return ProfileOperation.error(MSG_PLAYER_NOT_FOUND);
+        if (temporary && profile.player == null)
+            return ProfileOperation.error(MSG_TEMPORARY_OFFLINE);
         ProfileOperation result = cloneSlotInternal(sourceProfile, profile, sourceSlotId, destinationSlotId, temporary);
         if (result.getResult() == EnumProfileOperation.SUCCESS) {
             if (profile.player != null)
