@@ -394,33 +394,29 @@ public class GuiNpcMobSpawner extends GuiNPCInterface implements IGuiData, ICust
         if (tagMap == null) {
             return true;
         }
-        boolean conditionMet = true;
-        boolean allRequirement = filterCondition == 1 || filterCondition == 3;
-
+        int filtered = 0;
+        int matched = 0;
         for (String tagName : tagFilters) {
             UUID tagUUID = tagNames.get(tagName);
             if (tagUUID != null) {
-                boolean hasTag = tagMap.hasTag(name, tagUUID);
-                if (!allRequirement) {
-                    if (!hasTag && filterCondition == 0) {
-                        conditionMet = false;
-                        break;
-                    } else if (hasTag && filterCondition == 2) {
-                        conditionMet = false;
-                        break;
-                    }
-                } else {
-                    if (!hasTag && filterCondition == 1) {
-                        conditionMet = false;
-                        break;
-                    } else if (hasTag && filterCondition == 3) {
-                        conditionMet = false;
-                        break;
-                    }
-                }
+                filtered++;
+                if (tagMap.hasTag(name, tagUUID))
+                    matched++;
             }
         }
-        return conditionMet;
+        if (filtered == 0)
+            return true;
+
+        switch (filterCondition) {
+            case 1:
+                return matched == filtered;
+            case 2:
+                return matched == 0;
+            case 3:
+                return matched < filtered;
+            default:
+                return matched > 0;
+        }
     }
 
     private List<String> getTagList() {

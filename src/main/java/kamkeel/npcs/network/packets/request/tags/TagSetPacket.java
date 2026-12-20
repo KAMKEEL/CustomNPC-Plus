@@ -16,9 +16,13 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.controllers.TagController;
+import noppes.npcs.controllers.data.Tag;
 import noppes.npcs.entity.EntityNPCInterface;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 public final class TagSetPacket extends AbstractPacket {
     public static String packetName = "Request|TagSet";
@@ -69,12 +73,15 @@ public final class TagSetPacket extends AbstractPacket {
     }
 
     private void setTags(EntityNPCInterface npc, ByteBuf buffer) throws IOException {
-        npc.advanced.tagUUIDs.removeIf(uuid -> TagController.getInstance().getTagFromUUID(uuid) != null);
         NBTTagCompound compound = ByteBufUtils.readNBT(buffer);
         NBTTagList list = compound.getTagList("TagNames", 8);
+        List<UUID> tagUUIDs = new ArrayList<>();
         for (int i = 0; i < list.tagCount(); i++) {
-            String tagName = list.getStringTagAt(i);
-            npc.advanced.tagUUIDs.add(TagController.getInstance().getTagFromName(tagName).uuid);
+            Tag tag = TagController.getInstance().getTagFromName(list.getStringTagAt(i));
+            if (tag != null)
+                tagUUIDs.add(tag.uuid);
         }
+        npc.advanced.tagUUIDs.removeIf(uuid -> TagController.getInstance().getTagFromUUID(uuid) != null);
+        npc.advanced.tagUUIDs.addAll(tagUUIDs);
     }
 }

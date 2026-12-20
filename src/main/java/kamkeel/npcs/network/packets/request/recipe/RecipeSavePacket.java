@@ -62,6 +62,8 @@ public final class RecipeSavePacket extends AbstractPacket {
             return;
 
         NBTTagCompound compound = ByteBufUtils.readNBT(in);
+        // Scripts are saved through RecipeScriptPacket; the client holds none, so keep the stored script
+        compound.removeTag("ScriptData");
         if (compound.hasKey("IsAnvil")) {
             RecipeAnvil recipe = RecipeController.Instance.saveAnvilRecipe(compound);
             NoppesUtilServer.sendRecipeData((EntityPlayerMP) player, 1);

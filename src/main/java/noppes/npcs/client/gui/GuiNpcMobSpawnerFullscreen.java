@@ -610,33 +610,29 @@ public class GuiNpcMobSpawnerFullscreen extends GuiDirectory implements IGuiData
         if (tagMap == null) {
             return true;
         }
-        boolean conditionMet = true;
-        boolean allRequirement = GuiNpcMobSpawner.filterCondition == 1 || GuiNpcMobSpawner.filterCondition == 3;
-
+        int filtered = 0;
+        int matched = 0;
         for (String tagName : GuiNpcMobSpawner.tagFilters) {
             UUID tagUUID = GuiNpcMobSpawner.tagNames.get(tagName);
             if (tagUUID != null) {
-                boolean hasTag = tagMap.hasTag(name, tagUUID);
-                if (!allRequirement) {
-                    if (!hasTag && GuiNpcMobSpawner.filterCondition == 0) {
-                        conditionMet = false;
-                        break;
-                    } else if (hasTag && GuiNpcMobSpawner.filterCondition == 2) {
-                        conditionMet = false;
-                        break;
-                    }
-                } else {
-                    if (!hasTag && GuiNpcMobSpawner.filterCondition == 1) {
-                        conditionMet = false;
-                        break;
-                    } else if (hasTag && GuiNpcMobSpawner.filterCondition == 3) {
-                        conditionMet = false;
-                        break;
-                    }
-                }
+                filtered++;
+                if (tagMap.hasTag(name, tagUUID))
+                    matched++;
             }
         }
-        return conditionMet;
+        if (filtered == 0)
+            return true;
+
+        switch (GuiNpcMobSpawner.filterCondition) {
+            case 1:
+                return matched == filtered;
+            case 2:
+                return matched == 0;
+            case 3:
+                return matched < filtered;
+            default:
+                return matched > 0;
+        }
     }
 
     private List<String> getTagList() {

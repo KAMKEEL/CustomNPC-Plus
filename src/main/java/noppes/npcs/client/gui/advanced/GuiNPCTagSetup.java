@@ -31,6 +31,7 @@ public class GuiNPCTagSetup extends GuiNPCInterface2 implements IScrollData, ICu
     private final ArrayList<String> allTags = new ArrayList<>();
     private ArrayList<String> tagNames = new ArrayList<>();
     private String search = "";
+    private boolean loaded = false;
 
     public GuiNPCTagSetup(EntityNPCInterface npc) {
         super(npc);
@@ -101,6 +102,7 @@ public class GuiNPCTagSetup extends GuiNPCInterface2 implements IScrollData, ICu
         for (int i = 0; i < tagList.tagCount(); i++) {
             tagNames.add(tagList.getStringTagAt(i));
         }
+        loaded = true;
     }
 
     public void mouseClicked(int i, int j, int k) {
@@ -119,6 +121,8 @@ public class GuiNPCTagSetup extends GuiNPCInterface2 implements IScrollData, ICu
     }
 
     public void save() {
+        if (!loaded)
+            return;
         NBTTagCompound tagCompound = new NBTTagCompound();
         NBTTagList tagList = new NBTTagList();
         for (String string : this.tagNames) {

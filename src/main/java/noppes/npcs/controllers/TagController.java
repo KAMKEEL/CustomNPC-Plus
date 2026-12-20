@@ -211,12 +211,17 @@ public class TagController implements ITagHandler {
     }
 
     public Tag getTagFromName(String tagname) {
+        Tag ignoreCase = null;
         for (Map.Entry<Integer, Tag> entryTag : TagController.getInstance().tags.entrySet()) {
-            if (entryTag.getValue().name.equalsIgnoreCase(tagname)) {
-                return entryTag.getValue();
+            Tag tag = entryTag.getValue();
+            if (tag.name.equals(tagname)) {
+                return tag;
+            }
+            if (ignoreCase == null && tag.name.equalsIgnoreCase(tagname)) {
+                ignoreCase = tag;
             }
         }
-        return null;
+        return ignoreCase;
     }
 
     public Tag getTagFromUUID(UUID uuid) {
