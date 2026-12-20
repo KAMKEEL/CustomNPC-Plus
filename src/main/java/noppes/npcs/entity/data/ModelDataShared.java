@@ -399,12 +399,22 @@ public class ModelDataShared implements IModelData {
     public void setEntity(String string) {
         entityClass = null;
         entity = null;
-        try {
-            Class<?> cls = Class.forName(string);
-            if (EntityLivingBase.class.isAssignableFrom(cls))
-                entityClass = cls.asSubclass(EntityLivingBase.class);
+        Class<?> cls = findClass(string);
+        if (cls == null) {
+            // Older saves wrote a nested class as Outer.Inner, which Class.forName cannot find
+            int dot = string.lastIndexOf('.');
+            if (dot > 0)
+                cls = findClass(string.substring(0, dot) + "$" + string.substring(dot + 1));
+        }
+        if (cls != null && EntityLivingBase.class.isAssignableFrom(cls))
+            entityClass = cls.asSubclass(EntityLivingBase.class);
+    }
 
+    private static Class<?> findClass(String name) {
+        try {
+            return Class.forName(name);
         } catch (ClassNotFoundException ignored) {
+            return null;
         }
     }
 
