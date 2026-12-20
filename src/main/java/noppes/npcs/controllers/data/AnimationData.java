@@ -165,7 +165,12 @@ public class AnimationData implements IAnimationData {
         if (this.animation != null && this.isActive(this.animation.parent.currentClientAnimation)) {
             updateAnimation = this.currentClientAnimation;
         } else {
-            this.isClientAnimating = false;
+            // An animation only held by its standing, moving or attacking rule is still playing for new viewers
+            Animation clientAnimation = this.currentClientAnimation;
+            if (this.animation == null || !this.allowAnimation || clientAnimation == null
+                || clientAnimation.currentFrame == clientAnimation.frames.size() || clientAnimation.currentFrame() == null) {
+                this.isClientAnimating = false;
+            }
             if (this.isActive()) {
                 updateAnimation = this.animation;
             }
