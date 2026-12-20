@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import noppes.npcs.constants.EnumAnimation;
 import noppes.npcs.entity.EntityNPCInterface;
+import noppes.npcs.entity.EntityNpcPony;
 import org.lwjgl.opengl.GL11;
 
 public class ModelPonyArmor extends ModelBase {
@@ -358,6 +359,12 @@ public class ModelPonyArmor extends ModelBase {
     }
 
     public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
+        EntityNpcPony pony = (EntityNpcPony) entity;
+        isSleeping = pony.isPlayerSleeping();
+        isUnicorn = pony.isUnicorn;
+        isPegasus = pony.isPegasus;
+        isSneak = pony.isSneaking();
+        heldItemRight = pony.getHeldItem() == null ? 0 : 1;
         float scale = f5;
         setRotationAngles(f, f1, f2, f3, f4, f5, entity);
         GL11.glPushMatrix();
