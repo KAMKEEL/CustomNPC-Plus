@@ -1074,6 +1074,8 @@ public class NoppesUtilServer {
             playerdata = PlayerDataController.Instance.getDataFromUsername(playerName);
         else
             playerdata = PlayerData.get(pl);
+        if (playerdata == null)
+            return;
 
         // Assemble quest maps:
         Map<String, Integer> questActiveMap = new HashMap<>();
