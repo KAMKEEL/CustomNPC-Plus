@@ -341,7 +341,7 @@ public class GuiNpcMobSpawnerAdd extends GuiNPCInterface implements GuiYesNoCall
     public NBTTagCompound setTempTags() {
         NBTTagCompound nbtTagCompound = new NBTTagCompound();
         NBTTagList nbtTagList = new NBTTagList();
-        for (String name : addTags) {
+        for (String name : new ArrayList<>(addTags)) {
             if (tagMap.containsKey(name)) {
                 nbtTagList.appendTag(new NBTTagString(tagMap.get(name).toString()));
             } else {
