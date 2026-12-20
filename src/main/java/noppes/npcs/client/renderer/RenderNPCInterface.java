@@ -517,9 +517,8 @@ public class RenderNPCInterface extends RenderLiving {
                 } catch (Exception ignored) {
                 }
             }
-            // A stand-in's model already counts this frame
-            if (!(mainModel instanceof ModelMPM) || ((ModelMPM) mainModel).entityModel == null)
-                npc.display.overlayRenderTicks++;
+            // Counted here once per frame, also for a stand-in whose model was not drawn
+            npc.display.overlayRenderTicks++;
         }
     }
 

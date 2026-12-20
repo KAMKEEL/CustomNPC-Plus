@@ -452,7 +452,6 @@ public class ModelMPM extends ModelNPCMale {
                         } catch (Exception ignored) {
                         }
                     }
-                    npc.display.overlayRenderTicks++;
                 }
             }
             GL11.glPopMatrix();
