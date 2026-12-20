@@ -379,7 +379,7 @@ public class GuiNPCEditAnimation extends GuiModelInterface implements ITextfield
             int label = Math.round(rotations[i]);
             this.rotationSliders[i].setString(label + "");
 
-            this.pivotSliders[i].sliderValue = ValueUtil.clamp(((((ValueUtil.clamp(pivots[i], -100, 100)) / 100.0F) + 1) / 2.0F), 0.0F, 1.0F);
+            this.pivotSliders[i].sliderValue = ValueUtil.clamp(((((ValueUtil.clamp(pivots[i], -50, 50)) / 50.0F) + 1) / 2.0F), 0.0F, 1.0F);
             int pivotVal = Math.round(pivots[i]);
             this.pivotSliders[i].setString(pivotVal + "");
         }

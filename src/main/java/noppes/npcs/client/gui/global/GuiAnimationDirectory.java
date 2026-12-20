@@ -508,7 +508,7 @@ public class GuiAnimationDirectory extends GuiDirectoryCategorized {
         y += 12;
         fontRendererObj.drawString(StatCollector.translateToLocal("stats.speed") + ": " + animation.speed, x, y, 0xB5B5B5, false);
         y += 12;
-        String loopStr = animation.loop == 0 ? StatCollector.translateToLocal("gui.none") : animation.loop == 1 ? StatCollector.translateToLocal("animation.loop") : StatCollector.translateToLocal("animation.mirror");
+        String loopStr = animation.loop >= 0 && animation.loop < animation.frames.size() ? "Frame " + animation.loop : StatCollector.translateToLocal("gui.none");
         fontRendererObj.drawString(StatCollector.translateToLocal("animation.loop") + ": " + loopStr, x, y, 0xB5B5B5, false);
         if (currentIsBuiltIn) {
             y += 12;

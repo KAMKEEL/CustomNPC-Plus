@@ -192,6 +192,7 @@ public class Frame implements IFrame {
         frame.speed = this.speed;
         frame.smooth = this.smooth;
         frame.colorMarker = this.colorMarker;
+        frame.comment = this.comment;
         return frame;
     }
 }
