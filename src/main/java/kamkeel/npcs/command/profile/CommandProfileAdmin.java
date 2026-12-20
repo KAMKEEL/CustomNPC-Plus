@@ -53,7 +53,7 @@ public class CommandProfileAdmin extends CommandProfileBase {
             return;
         }
         boolean temporary = (args.length >= 5 && args[4].equalsIgnoreCase("temp"));
-        ProfileOperation result = ProfileController.Instance.cloneSlot(sourcePlayer, sourceSlot, destinationSlot, temporary);
+        ProfileOperation result = ProfileController.Instance.cloneSlot(sourcePlayer, destinationPlayer, sourceSlot, destinationSlot, temporary);
         if (result.getResult() == EnumProfileOperation.SUCCESS) {
             sendResult(sender, "Successfully cloned slot %d from %s to slot %d for %s.", sourceSlot, sourcePlayer, destinationSlot, destinationPlayer);
         } else if (result.getResult() == EnumProfileOperation.LOCKED) {

@@ -356,6 +356,10 @@ public class ProfileController implements IProfileHandler {
     }
 
     private ProfileOperation cloneSlotInternal(Profile profile, int sourceSlotId, int destinationSlotId, boolean temporary) {
+        return cloneSlotInternal(profile, profile, sourceSlotId, destinationSlotId, temporary);
+    }
+
+    private ProfileOperation cloneSlotInternal(Profile sourceProfile, Profile profile, int sourceSlotId, int destinationSlotId, boolean temporary) {
         if (profile.isLocked()) {
             return ProfileOperation.locked(MSG_PROFILE_LOCKED_CLONE);
         }
@@ -368,7 +372,7 @@ public class ProfileController implements IProfileHandler {
                 }
             }
         }
-        if (!profile.getSlots().containsKey(sourceSlotId)) {
+        if (!sourceProfile.getSlots().containsKey(sourceSlotId)) {
             return ProfileOperation.error(MSG_SOURCE_SLOT_NOT_EXIST);
         }
         if (destinationSlotId == profile.getCurrentSlotId()) {
@@ -381,7 +385,7 @@ public class ProfileController implements IProfileHandler {
                 return ProfileOperation.error(MSG_INVALID_DEST_SLOT);
             }
         }
-        ISlot sourceSlot = profile.getSlots().get(sourceSlotId);
+        ISlot sourceSlot = sourceProfile.getSlots().get(sourceSlotId);
         Map<String, NBTTagCompound> newComponents = new HashMap<>();
         for (String key : sourceSlot.getComponents().keySet()) {
             newComponents.put(key, (NBTTagCompound) sourceSlot.getComponentData(key).copy());
@@ -575,6 +579,24 @@ public class ProfileController implements IProfileHandler {
                 save(profile.player, profile);
             else {
                 UUID uuid = getUUIDFromUsername(username);
+                if (uuid != null)
+                    saveOffline(profile, uuid);
+            }
+        }
+        return result;
+    }
+
+    public ProfileOperation cloneSlot(String sourceUsername, String destinationUsername, int sourceSlotId, int destinationSlotId, boolean temporary) {
+        Profile sourceProfile = getProfile(sourceUsername);
+        Profile profile = getProfile(destinationUsername);
+        if (sourceProfile == null || profile == null)
+            return ProfileOperation.error(MSG_PLAYER_NOT_FOUND);
+        ProfileOperation result = cloneSlotInternal(sourceProfile, profile, sourceSlotId, destinationSlotId, temporary);
+        if (result.getResult() == EnumProfileOperation.SUCCESS) {
+            if (profile.player != null)
+                save(profile.player, profile);
+            else {
+                UUID uuid = getUUIDFromUsername(destinationUsername);
                 if (uuid != null)
                     saveOffline(profile, uuid);
             }
