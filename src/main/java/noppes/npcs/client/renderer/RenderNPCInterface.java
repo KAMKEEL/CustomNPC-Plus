@@ -225,6 +225,7 @@ public class RenderNPCInterface extends RenderLiving {
         if (MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Pre(p_76986_1_, this, p_76986_2_, p_76986_4_, p_76986_6_)))
             return;
         GL11.glPushMatrix();
+        boolean modelMatrixPushed = false;
         GL11.glDisable(GL11.GL_CULL_FACE);
         this.mainModel.onGround = this.renderSwingProgress(p_76986_1_, p_76986_9_);
 
@@ -291,6 +292,9 @@ public class RenderNPCInterface extends RenderLiving {
 
             GL11.glEnable(GL11.GL_ALPHA_TEST);
             this.mainModel.setLivingAnimations(p_76986_1_, f7, f6, p_76986_9_);
+            // The model leaves its whole-model animation move applied; keep the matrix before it to re-render from
+            GL11.glPushMatrix();
+            modelMatrixPushed = true;
             this.renderModel(p_76986_1_, f7, f6, f4, f3 - f2, f13, f5);
             int j;
             float f8;
@@ -376,6 +380,8 @@ public class RenderNPCInterface extends RenderLiving {
                         b = 0;
                     }
                     GL11.glColor4f(r, g, b, 0.4F);
+                    GL11.glPopMatrix();
+                    GL11.glPushMatrix();
                     this.mainModel.render(p_76986_1_, f7, f6, f4, f3 - f2, f13, f5);
 
                     for (int l = 0; l < 4; ++l) {
@@ -392,6 +398,8 @@ public class RenderNPCInterface extends RenderLiving {
                     float f15 = (float) (j & 255) / 255.0F;
                     f10 = (float) (j >> 24 & 255) / 255.0F;
                     GL11.glColor4f(f8, f9, f15, f10);
+                    GL11.glPopMatrix();
+                    GL11.glPushMatrix();
                     this.mainModel.render(p_76986_1_, f7, f6, f4, f3 - f2, f13, f5);
 
                     for (int i1 = 0; i1 < 4; ++i1) {
@@ -413,6 +421,8 @@ public class RenderNPCInterface extends RenderLiving {
 
         }
 
+        if (modelMatrixPushed)
+            GL11.glPopMatrix();
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
