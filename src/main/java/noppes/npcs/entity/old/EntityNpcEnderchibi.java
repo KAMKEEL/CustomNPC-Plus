@@ -25,7 +25,7 @@ public class EntityNpcEnderchibi extends EntityNPCInterface {
     public void onUpdate() {
         isDead = true;
 
-        if (!worldObj.isRemote) {
+        if (!worldObj.isRemote && getClass() == EntityNpcEnderchibi.class) {
             NBTTagCompound compound = new NBTTagCompound();
 
             writeToNBT(compound);
