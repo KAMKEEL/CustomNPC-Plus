@@ -9,6 +9,7 @@ import noppes.npcs.config.ConfigMarket;
 import noppes.npcs.constants.EnumGuiType;
 import noppes.npcs.controllers.AuctionController;
 import noppes.npcs.controllers.PlayerDataController;
+import noppes.npcs.controllers.data.AuctionFilter;
 import noppes.npcs.controllers.data.AuctionListing;
 import noppes.npcs.controllers.data.PlayerData;
 
@@ -64,8 +65,8 @@ public class AuctionCommand extends CommandKamkeelBase {
         }
 
         page = Math.max(1, page);
-        List<AuctionListing> listings = controller.getActiveListings(null, page - 1, COMMAND_PAGE_SIZE);
-        int total = controller.getTotalActiveListings(null);
+        List<AuctionListing> listings = controller.getActiveListings(new AuctionFilter(), page - 1, COMMAND_PAGE_SIZE);
+        int total = controller.getTotalActiveListings(new AuctionFilter());
         int totalPages = Math.max(1, (int) Math.ceil((double) total / COMMAND_PAGE_SIZE));
 
         if (listings.isEmpty()) {
