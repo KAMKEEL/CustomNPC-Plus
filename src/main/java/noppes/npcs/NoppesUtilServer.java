@@ -564,11 +564,10 @@ public class NoppesUtilServer {
             File file = new File(PlayerDataController.Instance.getSaveDir(), playerdata.uuid + fileType);
             if (file.exists())
                 file.delete();
+            PlayerDataController.Instance.nameUUIDs.remove(name);
+            PlayerDataController.Instance.savePlayerDataMap();
             if (pl != null) {
                 PlayerDataController.Instance.removePlayerDataCache(pl.getUniqueID().toString());
-
-                PlayerDataController.Instance.nameUUIDs.remove(name);
-                PlayerDataController.Instance.savePlayerDataMap();
 
                 int currentSlot = playerdata.profileSlot;
 
