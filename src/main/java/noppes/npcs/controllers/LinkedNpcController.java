@@ -182,8 +182,11 @@ public class LinkedNpcController {
     public void removeData(String name) {
         Iterator<LinkedData> ita = list.iterator();
         while (ita.hasNext()) {
-            if (ita.next().name.equalsIgnoreCase(name))
+            LinkedData data = ita.next();
+            if (data.name.equalsIgnoreCase(name)) {
                 ita.remove();
+                new File(getDir(), data.name + ".json").delete();
+            }
         }
         save();
     }
