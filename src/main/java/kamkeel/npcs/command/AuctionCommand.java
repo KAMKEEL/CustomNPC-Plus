@@ -171,7 +171,7 @@ public class AuctionCommand extends CommandKamkeelBase {
     @Override
     public List addTabCompletionOptions(ICommandSender sender, String[] args) {
         if (args.length == 1) {
-            return getListOfStringsMatchingLastWord(args, getAllSubCommandNames());
+            return getListOfStringsMatchingLastWord(args, getSubCommandNames(sender));
         }
 
         // Delegate to nested commands for deeper tab completion

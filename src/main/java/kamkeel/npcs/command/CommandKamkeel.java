@@ -108,12 +108,19 @@ public class CommandKamkeel extends CommandBase {
     @Override
     public List addTabCompletionOptions(ICommandSender sender, String[] args) {
         if (args.length == 1)
-            return CommandBase.getListOfStringsMatchingLastWord(args, map.keySet().toArray(new String[map.size()]));
+            return CommandBase.getListOfStringsMatchingLastWord(args, getCommandNames(sender));
         CommandKamkeelBase command = getCommand(args);
         if (command == null)
             return null;
-        if (args.length == 2 && command.runSubCommands())
-            return CommandBase.getListOfStringsMatchingLastWord(args, command.subcommands.keySet().toArray(new String[command.subcommands.keySet().size()]));
+        // Offer only what the sender may run
+        if (command.runSubCommands()) {
+            if (args.length == 2)
+                return CommandBase.getListOfStringsMatchingLastWord(args, command.getSubCommandNames(sender));
+            if (!command.canUseSubCommand(sender, args[1], Arrays.copyOfRange(args, 2, args.length)))
+                return null;
+        } else if (!canSendCommand(sender, command)) {
+            return null;
+        }
         String[] useArgs = command.getUsage().split(" ");
         if (command.runSubCommands()) {
             Method m = command.subcommands.get(args[1].toLowerCase());
@@ -156,6 +163,17 @@ public class CommandKamkeel extends CommandBase {
             result.add(s.replaceAll("\u00A7[0-9a-fk-or]", ""));
         }
         return result;
+    }
+
+    public String[] getCommandNames(ICommandSender sender) {
+        List<String> names = new ArrayList<>();
+        for (Map.Entry<String, CommandKamkeelBase> entry : map.entrySet()) {
+            CommandKamkeelBase command = entry.getValue();
+            boolean usable = command.runSubCommands() ? command.getSubCommandNames(sender).length > 0 : canSendCommand(sender, command);
+            if (usable)
+                names.add(entry.getKey());
+        }
+        return names.toArray(new String[0]);
     }
 
     public CommandKamkeelBase getCommand(String[] args) {

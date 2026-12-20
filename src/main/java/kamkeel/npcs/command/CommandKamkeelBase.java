@@ -86,7 +86,7 @@ public abstract class CommandKamkeelBase extends CommandBase {
         // Check nested commands first
         CommandKamkeelBase nested = nestedCommands.get(command.toLowerCase());
         if (nested != null) {
-            if (!canSendNestedCommand(sender, nested)) {
+            if (!canSendNestedCommand(sender, nested) && !nested.leadsToOpenCommand(args)) {
                 throw new CommandException("You are not allowed to use this command: " + command);
             }
 
@@ -183,6 +183,57 @@ public abstract class CommandKamkeelBase extends CommandBase {
         }
 
         return false;
+    }
+
+    // A level 0 command below a nested command reaches players, as it checks its own permission
+    public boolean leadsToOpenCommand(String[] args) {
+        if (args.length == 0)
+            return false;
+        CommandKamkeelBase nested = nestedCommands.get(args[0].toLowerCase());
+        if (nested != null)
+            return nested.getRequiredPermissionLevel() <= 0 || nested.leadsToOpenCommand(Arrays.copyOfRange(args, 1, args.length));
+        Method m = subcommands.get(args[0].toLowerCase());
+        return m != null && m.getAnnotation(SubCommand.class).permission() <= 0;
+    }
+
+    public boolean hasOpenSubCommand() {
+        for (Method m : subcommands.values()) {
+            if (m.getAnnotation(SubCommand.class).permission() <= 0)
+                return true;
+        }
+        for (CommandKamkeelBase nested : nestedCommands.values()) {
+            if (nested.getRequiredPermissionLevel() <= 0 || nested.hasOpenSubCommand())
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether the sender may run this sub command, or reach a level 0 command below it
+     */
+    public boolean canUseSubCommand(ICommandSender sender, String name, String[] args) {
+        CommandKamkeelBase nested = nestedCommands.get(name.toLowerCase());
+        if (nested != null)
+            return canSendNestedCommand(sender, nested) || nested.leadsToOpenCommand(args);
+        Method m = subcommands.get(name.toLowerCase());
+        return m != null && canSendCommand(sender, m.getAnnotation(SubCommand.class), name);
+    }
+
+    /**
+     * The sub command names the sender may use, for tab completion
+     */
+    public String[] getSubCommandNames(ICommandSender sender) {
+        List<String> names = new ArrayList<>();
+        for (Map.Entry<String, Method> entry : subcommands.entrySet()) {
+            if (canSendCommand(sender, entry.getValue().getAnnotation(SubCommand.class), entry.getKey()))
+                names.add(entry.getKey());
+        }
+        for (Map.Entry<String, CommandKamkeelBase> entry : nestedCommands.entrySet()) {
+            CommandKamkeelBase nested = entry.getValue();
+            if (canSendNestedCommand(sender, nested) || nested.hasOpenSubCommand())
+                names.add(entry.getKey());
+        }
+        return names.toArray(new String[0]);
     }
 
     // =========================================

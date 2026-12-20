@@ -213,7 +213,7 @@ public class BlacklistSubCommand extends CommandKamkeelBase {
     @Override
     public List addTabCompletionOptions(ICommandSender sender, String[] args) {
         if (args.length == 1) {
-            return getListOfStringsMatchingLastWord(args, getAllSubCommandNames());
+            return getListOfStringsMatchingLastWord(args, getSubCommandNames(sender));
         }
         if (args.length == 2) {
             String subCmd = args[0].toLowerCase();
