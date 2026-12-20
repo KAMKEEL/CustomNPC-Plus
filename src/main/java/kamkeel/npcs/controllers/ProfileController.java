@@ -136,7 +136,8 @@ public class ProfileController implements IProfileHandler {
                 profile.currentSlotId = 0;
                 saveSlotData(player);
             }
-            if (!profile.getSlots().containsKey(profile.currentSlotId)) {
+            boolean slotMissing = !profile.getSlots().containsKey(profile.currentSlotId);
+            if (slotMissing) {
                 profile.currentSlotId = 0;
             }
 
@@ -148,7 +149,11 @@ public class ProfileController implements IProfileHandler {
                 profile.currentSlotId = pdata.profileSlot;
             }
 
-            saveSlotData(player);
+            // A missing slot was temporary: restore the saved slot instead of overwriting it.
+            if (slotMissing && profile.getSlots().containsKey(profile.currentSlotId))
+                loadSlotData(player, profile, profile.currentSlotId);
+            else
+                saveSlotData(player);
             verifySlotQuests(profile.player);
         }
     }
