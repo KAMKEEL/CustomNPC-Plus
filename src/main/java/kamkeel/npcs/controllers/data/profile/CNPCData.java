@@ -11,6 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CNPCData implements IProfileData {
+    private static final String COMPANION_KEY = "PlayerCompanion";
+    private static final String COMPANION_ID_KEY = "PlayerCompanionId";
+
+    /** A slot saved before companions were shared still holds one; reading it would spawn a copy. */
+    private static NBTTagCompound withoutCompanion(NBTTagCompound slot) {
+        NBTTagCompound copy = (NBTTagCompound) slot.copy();
+        copy.removeTag(COMPANION_KEY);
+        return copy;
+    }
 
     @Override
     public String getTagName() {
@@ -22,6 +31,9 @@ public class CNPCData implements IProfileData {
         PlayerData customNPCData = PlayerData.get(player);
         NBTTagCompound compound = customNPCData.getNBT();
         compound.removeTag(PlayerTradeData.NBT_KEY);
+        // The companion is a live entity and belongs to the player, not to one profile
+        compound.removeTag(COMPANION_KEY);
+        compound.removeTag(COMPANION_ID_KEY);
 
         return compound;
     }
@@ -39,16 +51,18 @@ public class CNPCData implements IProfileData {
 
         NBTTagCompound sharedData = new NBTTagCompound();
         customNPCData.tradeData.writeToNBT(sharedData);
+        int companionID = customNPCData.companionID;
 
         if (replace.hasNoTags()) {
             PlayerData newData = new PlayerData();
             newData.player = player;
             customNPCData.setNBT((NBTTagCompound) newData.getNBT().copy());
         } else {
-            customNPCData.setNBT(replace);
+            customNPCData.setNBT(withoutCompanion(replace));
         }
 
         customNPCData.tradeData.readFromNBT(sharedData);
+        customNPCData.companionID = companionID;
         customNPCData.updateClient = true;
     }
 
@@ -73,7 +87,7 @@ public class CNPCData implements IProfileData {
     public List<ProfileInfoEntry> getInfo(EntityPlayer player, NBTTagCompound compound) {
         PlayerData playerData = new PlayerData();
         playerData.player = player;
-        playerData.setNBT(compound);
+        playerData.setNBT(withoutCompanion(compound));
 
         List<ProfileInfoEntry> info = new ArrayList<>();
         info.add(new ProfileInfoEntry("profile.info.quest.finished", 0x60fa57, playerData.questData.finishedQuests.size(), 0xFFFFFF));
