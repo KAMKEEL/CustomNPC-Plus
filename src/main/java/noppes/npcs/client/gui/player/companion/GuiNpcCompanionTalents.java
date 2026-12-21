@@ -85,10 +85,14 @@ public class GuiNpcCompanionTalents extends GuiNPCInterface {
 
     private void addExperience(int exp) {
         EnumCompanionTalent talent = talents.get(selected.id - 10).talent;
+        if (role.getTalentLevel(talent) >= 5)
+            return;
         if (!role.canAddExp(-exp) && role.currentExp <= 0)
             return;
         if (exp > role.currentExp)
             exp = role.currentExp;
+        if (exp > RoleCompanion.MAX_TALENT_EXP - role.talents.get(talent))
+            exp = RoleCompanion.MAX_TALENT_EXP - role.talents.get(talent);
         CompanionActionPacket.TalentExp(talent, exp);
         role.talents.put(talent, role.talents.get(talent) + exp);
         role.addExp(-exp);

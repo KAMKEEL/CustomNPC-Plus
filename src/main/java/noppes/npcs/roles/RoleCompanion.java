@@ -46,6 +46,9 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 public class RoleCompanion extends RoleInterface {
+    /** The experience at which a talent reaches its top level. */
+    public static final int MAX_TALENT_EXP = 5000;
+
     public NpcMiscInventory inventory;
     public String uuid = "";
     public String ownerName = "";

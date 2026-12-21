@@ -79,9 +79,15 @@ public class CompanionActionPacket extends AbstractPacket {
         int id = in.readInt();
         int exp = in.readInt();
         RoleCompanion role = (RoleCompanion) npc.roleInterface;
-        if (exp <= 0 || !role.canAddExp(-exp) || id < 0 || id >= EnumCompanionTalent.values().length) //should never happen unless hacking
+        if (id < 0 || id >= EnumCompanionTalent.values().length) //should never happen unless hacking
             return;
         EnumCompanionTalent talent = EnumCompanionTalent.values()[id];
+        // Only a talent the companion has, and never past the top level, so no points are wasted
+        if (!role.talents.containsKey(talent) || role.getTalentLevel(talent) >= 5)
+            return;
+        exp = Math.min(exp, RoleCompanion.MAX_TALENT_EXP - role.talents.get(talent));
+        if (exp <= 0 || !role.canAddExp(-exp))
+            return;
         role.addExp(-exp);
         role.addTalentExp(talent, exp);
     }
