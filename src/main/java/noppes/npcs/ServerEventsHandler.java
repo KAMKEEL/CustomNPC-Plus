@@ -72,11 +72,13 @@ import noppes.npcs.roles.RoleFollower;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class ServerEventsHandler {
 
     public static EntityVillager Merchant;
-    public static Entity mounted;
+    public static final Map<UUID, Entity> mounted = new HashMap<>();
 
     @SubscribeEvent
     public void invoke(EntityInteractEvent event) {
@@ -135,9 +137,10 @@ public class ServerEventsHandler {
             if (!CustomNpcsPermissions.hasPermission(event.entityPlayer, CustomNpcsPermissions.TOOL_MOUNTER))
                 return;
             event.setCanceled(true);
-            mounted = event.target;
             if (isRemote)
-                CustomNpcs.proxy.openGui(MathHelper.floor_double(mounted.posX), MathHelper.floor_double(mounted.posY), MathHelper.floor_double(mounted.posZ), EnumGuiType.MobSpawnerMounter, event.entityPlayer);
+                CustomNpcs.proxy.openGui(MathHelper.floor_double(event.target.posX), MathHelper.floor_double(event.target.posY), MathHelper.floor_double(event.target.posZ), EnumGuiType.MobSpawnerMounter, event.entityPlayer);
+            else
+                mounted.put(event.entityPlayer.getUniqueID(), event.target);
         } else if (item.getItem() == CustomItems.wand && event.target instanceof EntityVillager) {
             if (!CustomNpcsPermissions.hasPermission(event.entityPlayer, CustomNpcsPermissions.EDIT_VILLAGER))
                 return;

@@ -16,8 +16,11 @@ import net.minecraft.entity.EntityList;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.MathHelper;
 import noppes.npcs.CustomNpcsPermissions;
+import noppes.npcs.NBTTags;
 import noppes.npcs.ServerEventsHandler;
+import noppes.npcs.controllers.ServerCloneController;
 
 import java.io.IOException;
 
@@ -26,6 +29,8 @@ public final class MountPacket extends AbstractPacket {
 
     private Action action;
     private NBTTagCompound compound;
+    private String cloneName;
+    private int cloneTab;
 
     public MountPacket() {
     }
@@ -58,6 +63,10 @@ public final class MountPacket extends AbstractPacket {
         out.writeInt(action.ordinal());
         if (action == Action.Spawn)
             ByteBufUtils.writeNBT(out, this.compound);
+        if (action == Action.ServerClone) {
+            ByteBufUtils.writeString(out, this.cloneName);
+            out.writeInt(this.cloneTab);
+        }
     }
 
     @Override
@@ -68,15 +77,30 @@ public final class MountPacket extends AbstractPacket {
         if (!PacketUtil.verifyItemPacket(packetName, EnumItemPacketType.MOUNTER, player))
             return;
 
+        Entity mounted = ServerEventsHandler.mounted.get(player.getUniqueID());
+        if (mounted == null)
+            return;
+
         MountPacket.Action requestedAction = MountPacket.Action.values()[in.readInt()];
         switch (requestedAction) {
             case Player:
-                player.mountEntity(ServerEventsHandler.mounted);
+                player.mountEntity(mounted);
                 break;
             case Spawn:
                 Entity entity = EntityList.createEntityFromNBT(ByteBufUtils.readNBT(in), player.worldObj);
                 player.worldObj.spawnEntityInWorld(entity);
-                entity.mountEntity(ServerEventsHandler.mounted);
+                entity.mountEntity(mounted);
+                break;
+            case ServerClone:
+                NBTTagCompound clone = ServerCloneController.Instance.getCloneData(player, ByteBufUtils.readString(in), in.readInt());
+                if (clone == null)
+                    return;
+                clone.setTag("Pos", NBTTags.nbtDoubleList(MathHelper.floor_double(mounted.posX) + 0.5, MathHelper.floor_double(mounted.posY) + 1, MathHelper.floor_double(mounted.posZ) + 0.5));
+                Entity cloned = EntityList.createEntityFromNBT(clone, player.worldObj);
+                if (cloned == null)
+                    return;
+                player.worldObj.spawnEntityInWorld(cloned);
+                cloned.mountEntity(mounted);
                 break;
         }
     }
@@ -89,8 +113,16 @@ public final class MountPacket extends AbstractPacket {
         PacketClient.sendClient(new MountPacket(Action.Spawn, compound));
     }
 
+    public static void ServerClone(String name, int tab) {
+        MountPacket packet = new MountPacket(Action.ServerClone, new NBTTagCompound());
+        packet.cloneName = name;
+        packet.cloneTab = tab;
+        PacketClient.sendClient(packet);
+    }
+
     private enum Action {
         Player,
         Spawn,
+        ServerClone,
     }
 }
