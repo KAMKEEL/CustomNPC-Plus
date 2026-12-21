@@ -230,7 +230,8 @@ public class SpawnController implements INaturalSpawnsHandler {
     }
 
     public void addSpawn(INaturalSpawn spawn) {
-        ((SpawnData) spawn).id = -1;
+        if (!this.data.contains(spawn))
+            ((SpawnData) spawn).id = -1;
         this.saveSpawnData((SpawnData) spawn);
     }
 
