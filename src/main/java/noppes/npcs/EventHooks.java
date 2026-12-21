@@ -251,7 +251,7 @@ public class EventHooks {
             script.callScript(RecipeScript.ScriptType.POST.function, event);
         }
         NpcAPI.EVENT_BUS.post(event);
-        return event.getResult() == null ? null : ((ScriptItemStack) event.getCraft()).getMCItemStack();
+        return event.getCraft() == null ? null : ((ScriptItemStack) event.getCraft()).getMCItemStack();
     }
 
 
