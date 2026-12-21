@@ -83,9 +83,9 @@ public class RoleTransporter extends RoleInterface {
 
     public void unlock(EntityPlayer player, ITransportLocation loc) {
         PlayerTransportData data = PlayerData.get(player).transportData;
-        if (data.transports.contains(transportId))
+        if (data.transports.contains(loc.getId()))
             return;
-        data.transports.add(transportId);
+        data.transports.add(loc.getId());
         player.addChatMessage(new ChatComponentTranslation("transporter.unlock", loc.getName()));
     }
 

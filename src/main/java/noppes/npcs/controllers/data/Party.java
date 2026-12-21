@@ -205,11 +205,7 @@ public class Party implements IParty {
 
     @Override
     public boolean hasPlayer(String playerName) {
-        UUID uuid = getUUID(playerName);
-        if (uuid == null) {
-            return false;
-        }
-        return partyMembers.containsKey(uuid);
+        return playerName != null && partyMembers.containsValue(playerName);
     }
 
     public EntityPlayer getPartyLeader() {
