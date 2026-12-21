@@ -608,7 +608,7 @@ public class GuiScriptInterface extends GuiNPCInterface implements GuiYesNoCallb
     public void confirmClicked(boolean flag, int i) {
         if (flag) {
             if (i == 0) {
-                this.openLink("https://www.curseforge.com/minecraft/mc-mods/customnpc-plus");
+                this.openLink("https://kamkeel.github.io/CustomNPC-Plus/");
             }
 
             if (i == 10) {
