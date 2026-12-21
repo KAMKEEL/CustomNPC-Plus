@@ -321,10 +321,18 @@ public class GuiHudEditor extends GuiScreen {
     }
 
     public void close() {
+        mc.displayGuiScreen(parent);
+    }
+
+    /**
+     * Every way out, so a screen opened over the editor does not leave the HUD hidden for the
+     * rest of the session.
+     */
+    @Override
+    public void onGuiClosed() {
         for (HudComponent hud : ClientHudManager.getInstance().getHudComponents().values()) {
             hud.isEditting = false;
             hud.save();
         }
-        mc.displayGuiScreen(parent);
     }
 }
