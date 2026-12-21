@@ -59,7 +59,9 @@ public class Frame implements IFrame {
 
     public IFrame removePart(int partId) {
         for (EnumAnimationPart part : EnumAnimationPart.values()) {
-            this.frameParts.remove(part);
+            if (part.ordinal() == partId) {
+                this.frameParts.remove(part);
+            }
         }
         return this;
     }
