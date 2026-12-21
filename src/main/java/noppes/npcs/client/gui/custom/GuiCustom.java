@@ -519,7 +519,8 @@ public class GuiCustom extends GuiScreen implements ICustomScrollListener, IGuiD
             listener.keyTyped(typedChar, keyCode);
         }
 
-        if (this.mc.gameSettings.keyBindInventory.getKeyCode() != keyCode && !this.mc.gameSettings.keyBindInventory.getIsKeyPressed()) {
+        // Escape is answered above; the screen's own handling would close a gui set not to.
+        if (keyCode != 1 && this.mc.gameSettings.keyBindInventory.getKeyCode() != keyCode && !this.mc.gameSettings.keyBindInventory.getIsKeyPressed()) {
             super.keyTyped(typedChar, keyCode);
         }
     }
