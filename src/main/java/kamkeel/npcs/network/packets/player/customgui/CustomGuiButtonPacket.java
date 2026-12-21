@@ -57,7 +57,7 @@ public final class CustomGuiButtonPacket extends AbstractPacket {
         int id = in.readInt();
         NBTTagCompound comp = ByteBufUtils.readNBT(in);
 
-        ((ContainerCustomGui) player.openContainer).customGui.fromNBT(comp);
+        ((ContainerCustomGui) player.openContainer).customGui.applyClientInput(comp);
         EventHooks.onCustomGuiButton((IPlayer) NpcAPI.Instance().getIEntity(player), ((ContainerCustomGui) player.openContainer).customGui, id);
     }
 }

@@ -10,6 +10,7 @@ import noppes.npcs.EventHooks;
 import noppes.npcs.api.entity.IPlayer;
 import noppes.npcs.api.gui.IItemSlot;
 import noppes.npcs.client.gui.custom.components.CustomGuiSlot;
+import noppes.npcs.controllers.CustomGuiController;
 import noppes.npcs.scripted.NpcAPI;
 import noppes.npcs.scripted.gui.ScriptGui;
 
@@ -50,11 +51,13 @@ public class ContainerCustomGui extends Container {
         if (slot != null && slot.getHasStack()) {
             ItemStack itemstack1 = slot.getStack();
             itemstack = itemstack1.copy();
-            if (index < this.guiInventory.getSizeInventory()) {
-                if (!this.mergeItemStack(itemstack1, this.guiInventory.getSizeInventory(), this.inventorySlots.size(), true)) {
+            // The player's squares come first when shown, so the gui's own follow them.
+            int playerSlots = this.customGui != null && this.customGui.getShowPlayerInv() ? 36 : 0;
+            if (index >= playerSlots) {
+                if (playerSlots == 0 || !this.mergeItemStack(itemstack1, 0, playerSlots, true)) {
                     return null;
                 }
-            } else if (!this.mergeItemStack(itemstack1, 0, this.guiInventory.getSizeInventory(), false)) {
+            } else if (!this.mergeItemStack(itemstack1, playerSlots, this.inventorySlots.size(), false)) {
                 return null;
             }
 
@@ -90,6 +93,14 @@ public class ContainerCustomGui extends Container {
 
         for (row = 0; row < 9; ++row) {
             this.addSlotToContainer(new Slot(player.inventory, row, x + row * 18, y + 58));
+        }
+    }
+
+    @Override
+    public void onContainerClosed(EntityPlayer player) {
+        super.onContainerClosed(player);
+        if (!player.worldObj.isRemote) {
+            CustomGuiController.guiClosed(player, this.customGui);
         }
     }
 

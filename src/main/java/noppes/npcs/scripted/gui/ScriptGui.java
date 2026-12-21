@@ -295,6 +295,24 @@ public class ScriptGui implements ICustomGui {
         return this;
     }
 
+    /**
+     * Takes from a client's copy only what the player typed: the text of each text field this gui
+     * already has. Everything else stays as the server built it.
+     */
+    public void applyClientInput(NBTTagCompound tag) {
+        NBTTagList list = tag.getTagList("components", 10);
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound nbt = list.getCompoundTagAt(i);
+            if (nbt.getInteger("type") != 3) {
+                continue;
+            }
+            ICustomGuiComponent component = this.components.get(nbt.getInteger("id"));
+            if (component instanceof ScriptGuiTextField) {
+                ((ScriptGuiTextField) component).setText(nbt.hasKey("default") ? nbt.getString("default") : null);
+            }
+        }
+    }
+
     public NBTTagCompound toNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setInteger("id", this.id);

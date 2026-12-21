@@ -70,7 +70,7 @@ public final class CustomScrollClickPacket extends AbstractPacket {
         String[] list = CustomGuiController.readScrollSelection(in);
         boolean doubleClick = in.readBoolean();
 
-        ((ContainerCustomGui) player.openContainer).customGui.fromNBT(comp);
+        ((ContainerCustomGui) player.openContainer).customGui.applyClientInput(comp);
         EventHooks.onCustomGuiScrollClick((IPlayer) NpcAPI.Instance().getIEntity(player), ((ContainerCustomGui) player.openContainer).customGui, scrollId, scrollIndex, list, doubleClick);
     }
 }

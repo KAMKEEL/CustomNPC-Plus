@@ -21,9 +21,33 @@ import noppes.npcs.scripted.gui.ScriptGui;
 import noppes.npcs.scripted.overlay.ScriptOverlay;
 
 import java.io.IOException;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class CustomGuiController {
+    /** The gui each player's window held when the server shut it, until its close packet arrives. */
+    private static final Map<UUID, ScriptGui> closedGuis = new ConcurrentHashMap<>();
+
     public CustomGuiController() {
+    }
+
+    public static void guiClosed(EntityPlayer player, ScriptGui gui) {
+        if (gui != null) {
+            closedGuis.put(player.getUniqueID(), gui);
+        }
+    }
+
+    /**
+     * The gui a close packet is about: the one the server shut for this player, or the one still
+     * open when the client closed its screen alone. Null when the player had no custom gui.
+     */
+    public static ScriptGui takeClosedGui(EntityPlayer player) {
+        ScriptGui closed = closedGuis.remove(player.getUniqueID());
+        if (closed != null) {
+            return closed;
+        }
+        return getOpenGui(player);
     }
 
     public static void openGui(IPlayer player, ScriptGui gui) {

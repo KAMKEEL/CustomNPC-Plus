@@ -12,6 +12,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.EventHooks;
 import noppes.npcs.api.entity.IPlayer;
+import noppes.npcs.controllers.CustomGuiController;
 import noppes.npcs.scripted.NpcAPI;
 import noppes.npcs.scripted.gui.ScriptGui;
 
@@ -49,6 +50,11 @@ public final class CustomGuiClosePacket extends AbstractPacket {
     @Override
     public void receiveData(ByteBuf in, EntityPlayer player) throws IOException {
         NBTTagCompound comp = ByteBufUtils.readNBT(in);
-        EventHooks.onCustomGuiClose((IPlayer) NpcAPI.Instance().getIEntity(player), (new ScriptGui()).fromNBT(comp));
+        ScriptGui gui = CustomGuiController.takeClosedGui(player);
+        if (gui == null)
+            return;
+
+        gui.applyClientInput(comp);
+        EventHooks.onCustomGuiClose((IPlayer) NpcAPI.Instance().getIEntity(player), gui);
     }
 }

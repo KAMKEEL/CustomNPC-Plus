@@ -57,7 +57,7 @@ public final class CustomGuiUnfocusedPacket extends AbstractPacket {
         int id = in.readInt();
         NBTTagCompound comp = ByteBufUtils.readNBT(in);
 
-        ((ContainerCustomGui) player.openContainer).customGui.fromNBT(comp);
+        ((ContainerCustomGui) player.openContainer).customGui.applyClientInput(comp);
         EventHooks.onCustomGuiUnfocused((IPlayer) NpcAPI.Instance().getIEntity(player), ((ContainerCustomGui) player.openContainer).customGui, id);
     }
 }
