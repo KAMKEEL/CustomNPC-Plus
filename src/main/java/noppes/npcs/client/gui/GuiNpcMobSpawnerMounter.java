@@ -174,6 +174,14 @@ public class GuiNpcMobSpawnerMounter extends GuiNPCInterface implements IGuiData
         if (id == 0) {
             close();
         }
+        if (id == 1 && showingClones == 2) {
+            String sel = scroll.getSelected();
+            if (sel != null) {
+                MountPacket.ServerClone(sel, activeTab);
+                close();
+            }
+            return;
+        }
         if (id == 1) {
             NBTTagCompound compound = getCompound();
             if (compound != null) {
