@@ -3,7 +3,6 @@ package noppes.npcs.client.gui.model;
 import kamkeel.npcs.addon.client.GeckoAddonClient;
 import kamkeel.npcs.network.PacketClient;
 import kamkeel.npcs.network.packets.request.npc.ModelDataSavePacket;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.entity.NPCRendererHelper;
@@ -151,8 +150,6 @@ public class GuiCreationScreen extends GuiModelInterface implements ICustomScrol
 
         scroll.setList(PixelmonHelper.getPixelmonList());
         scroll.setSelected(PixelmonHelper.getName(entity));
-
-        Minecraft.getMinecraft().thePlayer.sendChatMessage(PixelmonHelper.getName(entity));
     }
 
     private void showEntityButtons(EntityLivingBase entity) {
