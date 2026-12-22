@@ -502,9 +502,13 @@ public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
                 GL11.glDisable(GL11.GL_ALPHA_TEST);
 
                 GL11.glTranslatef(guiLeft - 30 + dialog.optionSpaceX * k, y, 0.0F);
-                image.color = selected == k ? image.selectedColor : image.color;
+                int color = image.color;
+                if (selected == k) {
+                    image.color = image.selectedColor;
+                }
                 GL11.glTranslatef(image.x, image.y, 0.0f);
                 image.onRender(mc);
+                image.color = color;
 
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glDisable(GL11.GL_LIGHTING);
