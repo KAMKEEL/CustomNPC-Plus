@@ -57,10 +57,12 @@ public final class TileEntityGetPacket extends AbstractPacket {
         if (!(player instanceof EntityPlayerMP))
             return;
 
-        if (!PacketUtil.verifyItemPacket(packetName, player, EnumItemPacketType.WAND, EnumItemPacketType.BLOCK))
+        if (!PacketUtil.verifyItemPacket(packetName, player, EnumItemPacketType.WAND))
             return;
 
         TileEntity tile = player.worldObj.getTileEntity(in.readInt(), in.readInt(), in.readInt());
+        if (!TileEntitySavePacket.mayEdit(player, tile))
+            return;
         NBTTagCompound compound = new NBTTagCompound();
         tile.writeToNBT(compound);
         GuiDataPacket.sendGuiData((EntityPlayerMP) player, compound);
