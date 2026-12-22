@@ -226,10 +226,16 @@ public class AbilityCutter extends Ability implements IAbilityCutter {
                     return;
                 }
                 float prevSpin = currentRotation;
-                currentRotation = (currentRotation + sweepSpeed) % 360.0f;
+                currentRotation = (float) normalizeAngle(currentRotation + sweepSpeed);
                 if (!isPreview()) {
                     hitEntities.clear();
-                    performSweepDamageRange(caster, caster.worldObj, innerRadius, range, prevSpin, currentRotation);
+                    if (currentRotation < prevSpin) {
+                        // Crossed behind the caster: sweep both sides of the seam
+                        performSweepDamageRange(caster, caster.worldObj, innerRadius, range, prevSpin, 180.0f);
+                        performSweepDamageRange(caster, caster.worldObj, innerRadius, range, -180.0f, currentRotation);
+                    } else {
+                        performSweepDamageRange(caster, caster.worldObj, innerRadius, range, prevSpin, currentRotation);
+                    }
                 }
                 break;
         }
