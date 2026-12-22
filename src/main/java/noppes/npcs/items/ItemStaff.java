@@ -163,6 +163,7 @@ public class ItemStaff extends ItemNpcInterface implements IProjectileCallback {
                 chargeTime
             );
 
+            orb.setImpactCallback(this, stack.copy());
             player.worldObj.spawnEntityInWorld(orb);
             stack.stackTagCompound.setInteger("MagicProjectile", orb.getEntityId());
         }
@@ -257,12 +258,12 @@ public class ItemStaff extends ItemNpcInterface implements IProjectileCallback {
     public boolean onImpact(EntityProjectile entityProjectile, EntityLivingBase entity, ItemStack itemstack) {
         int confusion = EnchantInterface.getLevel(EnchantInterface.Confusion, itemstack);
         if (confusion > 0) {
-            if (entity.getRNG().nextInt(4) > confusion)
+            if (entity.getRNG().nextInt(4) <= confusion)
                 entity.addPotionEffect(new PotionEffect(Potion.confusion.id, 100));
         }
         int poison = EnchantInterface.getLevel(EnchantInterface.Poison, itemstack);
         if (poison > 0) {
-            if (entity.getRNG().nextInt(4) > poison)
+            if (entity.getRNG().nextInt(4) <= poison)
                 entity.addPotionEffect(new PotionEffect(Potion.poison.id, 100));
         }
         return false;

@@ -29,6 +29,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
@@ -47,6 +48,7 @@ import noppes.npcs.controllers.data.Party;
 import noppes.npcs.controllers.data.PlayerData;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.scripted.NpcAPI;
+import noppes.npcs.util.IProjectileCallback;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -110,6 +112,10 @@ public abstract class EntityEnergyProjectile extends EntityEnergyAbility {
 
     // ==================== EFFECT PROPERTIES ====================
     protected List<AbilityPotionEffect> effects = new ArrayList<>();
+
+    // Item that fired this projectile and wants its on-hit effects, such as a staff's enchantments
+    protected IProjectileCallback impactCallback;
+    protected ItemStack impactStack;
 
     // ==================== ANCHOR PROPERTIES ====================
     protected EnergyAnchorData anchorData = new EnergyAnchorData(AnchorPoint.FRONT);
@@ -1049,6 +1055,17 @@ public abstract class EntityEnergyProjectile extends EntityEnergyAbility {
         for (AbilityPotionEffect effect : effects) {
             effect.apply(target);
         }
+        if (impactCallback != null && !worldObj.isRemote) {
+            impactCallback.onImpact(null, target, impactStack);
+        }
+    }
+
+    /**
+     * Calls the item that fired this projectile back on each entity it hits.
+     */
+    public void setImpactCallback(IProjectileCallback callback, ItemStack stack) {
+        this.impactCallback = callback;
+        this.impactStack = stack;
     }
 
     /**
