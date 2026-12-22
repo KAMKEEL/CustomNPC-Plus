@@ -49,12 +49,12 @@ public class AbilityDash extends AbilityMovement implements IAbilityDash {
      */
     public enum DashDirection {
         FORWARD(0),
-        DIAGONAL_FORWARD_LEFT(45),
-        DIAGONAL_FORWARD_RIGHT(-45),
-        LEFT(90),
-        RIGHT(-90),
-        DIAGONAL_BACK_LEFT(135),
-        DIAGONAL_BACK_RIGHT(-135),
+        DIAGONAL_FORWARD_LEFT(-45),
+        DIAGONAL_FORWARD_RIGHT(45),
+        LEFT(-90),
+        RIGHT(90),
+        DIAGONAL_BACK_LEFT(-135),
+        DIAGONAL_BACK_RIGHT(135),
         BACK(180),
         CUSTOM(0);
 
