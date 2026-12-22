@@ -730,6 +730,15 @@ public class PlayerAbilityData extends AbstractDataAbilities implements IPlayerA
      *                       false to keep them (dimension change)
      */
     public void onEntityReconstructed(boolean clearCooldowns, boolean clearToggles) {
+        // What was running still owes its cooldown, so a dimension change or a logout cannot skip it
+        if (!clearCooldowns && !interruptCooldownRolled) {
+            if (currentChain != null) {
+                rollChainCooldown(currentChain);
+            } else if (currentAbility != null && currentAbility.isExecuting()) {
+                rollCooldown(currentAbility);
+            }
+        }
+
         // Clean up any executing ability silently (no script events — already fired on old entity)
         if (currentAbility != null && currentAbility.isExecuting()) {
             removeTelegraph(currentAbility);
