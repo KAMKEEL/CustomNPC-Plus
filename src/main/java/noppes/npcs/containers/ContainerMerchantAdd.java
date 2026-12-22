@@ -131,6 +131,12 @@ public class ContainerMerchantAdd extends ContainerNpcInterface {
             if (itemstack != null) {
                 par1EntityPlayer.dropPlayerItemWithRandomChoice(itemstack, false);
             }
+
+            itemstack = this.merchantInventory.getStackInSlotOnClosing(2);
+
+            if (itemstack != null) {
+                par1EntityPlayer.dropPlayerItemWithRandomChoice(itemstack, false);
+            }
         }
     }
 }
