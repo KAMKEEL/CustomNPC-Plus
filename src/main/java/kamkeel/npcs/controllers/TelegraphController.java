@@ -21,6 +21,7 @@ import noppes.npcs.util.NBTJsonUtil;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -161,6 +162,20 @@ public class TelegraphController implements ITelegraphHandler {
     public void removeFromPlayer(String instanceId, EntityPlayerMP player) {
         activeInstances.remove(instanceId);
         TelegraphRemovePacket.send(instanceId, player);
+    }
+
+    /**
+     * Count every active telegraph down on the server, as each client does, and forget the expired.
+     * Call once per server tick.
+     */
+    public void tick() {
+        Iterator<TelegraphInstance> iterator = activeInstances.values().iterator();
+        while (iterator.hasNext()) {
+            TelegraphInstance instance = iterator.next();
+            if (!instance.tick(instance.getWorld())) {
+                iterator.remove();
+            }
+        }
     }
 
     /**

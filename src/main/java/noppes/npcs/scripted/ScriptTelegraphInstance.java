@@ -2,6 +2,7 @@ package noppes.npcs.scripted;
 
 import kamkeel.npcs.controllers.TelegraphController;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphInstance;
+import kamkeel.npcs.network.packets.data.telegraph.TelegraphUpdatePacket;
 import net.minecraft.entity.Entity;
 import noppes.npcs.api.ITelegraphInstance;
 import noppes.npcs.api.entity.IEntity;
@@ -59,6 +60,7 @@ public class ScriptTelegraphInstance implements ITelegraphInstance {
         instance.setX(x);
         instance.setY(y);
         instance.setZ(z);
+        TelegraphUpdatePacket.sendToDimension(instance);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -70,11 +72,13 @@ public class ScriptTelegraphInstance implements ITelegraphInstance {
         if (entity == null || entity.getMCEntity() == null) return;
         Entity mcEntity = (Entity) entity.getMCEntity();
         instance.setEntityIdToFollow(mcEntity.getEntityId());
+        TelegraphUpdatePacket.sendToDimension(instance);
     }
 
     @Override
     public void stopFollowing() {
         instance.lockPosition();
+        TelegraphUpdatePacket.sendToDimension(instance);
     }
 
     @Override
@@ -118,5 +122,6 @@ public class ScriptTelegraphInstance implements ITelegraphInstance {
     @Override
     public void lockPosition() {
         instance.lockPosition();
+        TelegraphUpdatePacket.sendToDimension(instance);
     }
 }

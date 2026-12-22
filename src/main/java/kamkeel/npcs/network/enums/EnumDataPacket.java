@@ -92,4 +92,7 @@ public enum EnumDataPacket {
 
     // Telegraph lock at the active phase
     TELEGRAPH_LOCK,
+
+    // Telegraph moved, followed or locked by a script
+    TELEGRAPH_UPDATE,
 }

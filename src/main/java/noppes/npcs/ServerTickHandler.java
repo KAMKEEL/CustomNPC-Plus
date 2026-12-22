@@ -6,6 +6,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
 import kamkeel.npcs.controllers.ProfileController;
 import kamkeel.npcs.controllers.SyncController;
+import kamkeel.npcs.controllers.TelegraphController;
 import kamkeel.npcs.controllers.sync.handlers.PlayerAbilitySyncHelper;
 import kamkeel.npcs.controllers.sync.handlers.PlayerEffectSyncHelper;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -22,6 +23,10 @@ public class ServerTickHandler {
     public void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == Phase.END) {
             ActionManager.GLOBAL.tick();
+
+            if (TelegraphController.Instance != null) {
+                TelegraphController.Instance.tick();
+            }
 
             // Process auction system tick
             if (AuctionController.Instance != null) {
