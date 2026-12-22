@@ -360,6 +360,8 @@ public class GuiModernQuestDialog extends GuiNPCInterface implements IGuiClose {
             if (optionId != -2) {
                 PacketClient.sendClient(new DialogSelectPacket(prevDialog.id, optionId));
             } else {
+                // The dialog window answers for this dialog now, so closing this one must not end it
+                sentClosePacket = true;
                 if (ConfigExperimental.ModernGuiSystem) {
                     CustomNpcs.proxy.openGui(player, new GuiModernDialogInteract(npc, prevDialog));
                 } else {

@@ -575,19 +575,12 @@ public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
 
     @Override
     public void keyTyped(char c, int i) {
+        // Both the wheel and the list put option 0 at the top, so up lights the one above
         if (i == mc.gameSettings.keyBindForward.getKeyCode() || i == Keyboard.KEY_UP) {
-            if (dialog.showWheel) {
-                selected--;
-            } else {
-                selected++;
-            }
+            selected--;
         }
         if (i == mc.gameSettings.keyBindBack.getKeyCode() || i == Keyboard.KEY_DOWN) {
-            if (dialog.showWheel) {
-                selected++;
-            } else {
-                selected--;
-            }
+            selected++;
         }
 
         if (dialog.alignment == 1 && totalRows * ClientProxy.Font.height() > dialog.textHeight) {

@@ -69,6 +69,10 @@ public class GuiModernDialogInteract extends GuiNPCInterface implements IGuiClos
      */
     private String dialogSound = null;
 
+    // Where the mouse was last frame; the lit option follows it only when it moves
+    private int lastMouseX = -1;
+    private int lastMouseY = -1;
+
     public GuiModernDialogInteract(EntityNPCInterface npc, Dialog dialog) {
         super(npc);
         this.dialog = dialog;
@@ -189,14 +193,15 @@ public class GuiModernDialogInteract extends GuiNPCInterface implements IGuiClos
         drawString(fontRendererObj, npc.getCommandSenderName(), (int) (47 / 1.5), (int) ((height - textPartHeight + 5) / 1.5), dialog.titleColor);
         GL11.glScalef(1 / 1.5f, 1 / 1.5f, 1);
         drawTextBlock(dialog.text, (width - textBlockWidth) / 2, height - textPartHeight + 23 + 3 + gap, textBlockWidth);
-        selected = -1;
+        if (mouseX != lastMouseX || mouseY != lastMouseY) {
+            lastMouseX = mouseX;
+            lastMouseY = mouseY;
+            selected = optionAt(mouseX, mouseY);
+        }
         for (int i = 0; i < this.options.size(); i++) {
             int optionHeight = height / 2 - 30 + i * (13 + 6);
             int optionNum = options.get(i);
             DialogOption option = dialog.options.get(optionNum);
-            if (mouseX >= width - 237 && mouseX <= width - 14 && mouseY >= optionHeight && mouseY <= optionHeight + 13) {
-                selected = i;
-            }
             GL11.glEnable(GL11.GL_BLEND);
             Minecraft.getMinecraft().getTextureManager().bindTexture(decomposed);
             drawTexturedModalRect(width - 233, optionHeight, 0, i == selected ? 13 : 0, 223, 13);
@@ -210,6 +215,16 @@ public class GuiModernDialogInteract extends GuiNPCInterface implements IGuiClos
         }
         GL11.glPopMatrix();
         GL11.glPopMatrix();
+    }
+
+    private int optionAt(int mouseX, int mouseY) {
+        for (int i = 0; i < this.options.size(); i++) {
+            int optionHeight = height / 2 - 30 + i * (13 + 6);
+            if (mouseX >= width - 237 && mouseX <= width - 14 && mouseY >= optionHeight && mouseY <= optionHeight + 13) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public Quest getQuestByOptionId(int id) {
@@ -279,19 +294,12 @@ public class GuiModernDialogInteract extends GuiNPCInterface implements IGuiClos
 
     @Override
     public void keyTyped(char c, int i) {
-        if (i == mc.gameSettings.keyBindForward.getKeyCode() || i == Keyboard.KEY_UP) {
-            if (dialog.showWheel) {
-                selected--;
-            } else {
-                selected++;
-            }
+        // The options are listed top down, so up lights the one above
+        if (!options.isEmpty() && (i == mc.gameSettings.keyBindForward.getKeyCode() || i == Keyboard.KEY_UP)) {
+            selected = Math.max(0, selected - 1);
         }
-        if (i == mc.gameSettings.keyBindBack.getKeyCode() || i == Keyboard.KEY_DOWN) {
-            if (dialog.showWheel) {
-                selected++;
-            } else {
-                selected--;
-            }
+        if (!options.isEmpty() && (i == mc.gameSettings.keyBindBack.getKeyCode() || i == Keyboard.KEY_DOWN)) {
+            selected = Math.min(options.size() - 1, selected + 1);
         }
 
         if (i == mc.gameSettings.keyBindForward.getKeyCode() || i == Keyboard.KEY_LEFT) {
@@ -328,7 +336,9 @@ public class GuiModernDialogInteract extends GuiNPCInterface implements IGuiClos
 
     @Override
     public void mouseClicked(int i, int j, int k) {
-        if (selected == -1 && options.isEmpty() || selected >= 0) {
+        int clicked = optionAt(i, j);
+        if (options.isEmpty() || clicked >= 0) {
+            selected = clicked;
             scrollY = 0;
             handleDialogSelection();
         }
@@ -336,14 +346,18 @@ public class GuiModernDialogInteract extends GuiNPCInterface implements IGuiClos
 
     private void handleDialogSelection() {
         int optionId = -1;
-        if (dialog.showWheel)
-            optionId = selected;
-        else if (!options.isEmpty())
+        if (!options.isEmpty()) {
+            if (selected < 0 || selected >= options.size())
+                return;
             optionId = options.get(selected);
+        }
         if (getQuestByOptionId(optionId) == null) {
             PacketClient.sendClient(new DialogSelectPacket(dialog.id, optionId));
         } else {
+            // The quest window answers for this dialog now, so closing this one must not end it
+            sentClosePacket = true;
             CustomNpcs.proxy.openGui(player, new GuiModernQuestDialog(npc, getQuestByOptionId(optionId), dialog, optionId));
+            return;
         }
 
         if (dialog == null || !dialog.hasOtherOptions() || options.isEmpty()) {
