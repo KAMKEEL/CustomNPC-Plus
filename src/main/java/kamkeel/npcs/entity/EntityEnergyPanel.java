@@ -161,7 +161,7 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         float frontDist = 1.5f;
         float yawRad = (float) Math.toRadians(panelYaw);
         double newX = owner.posX + (-Math.sin(yawRad) * frontDist) + panelData.offsetX;
-        double newY = owner.posY + panelData.heightOffset + (owner.height * 0.5f);
+        double newY = owner.posY - owner.yOffset + panelData.heightOffset + (owner.height * 0.5f);
         double newZ = owner.posZ + (Math.cos(yawRad) * frontDist) + panelData.offsetZ;
 
         this.setPosition(newX, newY, newZ);
@@ -169,7 +169,7 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         // Sync prevPos with owner's prevPos for smooth interpolation
         float prevYawRad = (float) Math.toRadians(owner.prevRotationYaw);
         this.prevPosX = owner.prevPosX + (-Math.sin(prevYawRad) * frontDist) + panelData.offsetX;
-        this.prevPosY = owner.prevPosY + panelData.heightOffset + (owner.height * 0.5f);
+        this.prevPosY = owner.prevPosY - owner.yOffset + panelData.heightOffset + (owner.height * 0.5f);
         this.prevPosZ = owner.prevPosZ + (Math.cos(prevYawRad) * frontDist) + panelData.offsetZ;
     }
 
@@ -753,5 +753,8 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         panelData.panelHeight = sanitize(panelData.panelHeight, 3.0f, MAX_ENTITY_SIZE);
         this.targetPanelWidth = sanitize(nbt.hasKey("TargetPanelWidth") ? nbt.getFloat("TargetPanelWidth") : panelData.panelWidth, 3.0f, MAX_ENTITY_SIZE);
         this.targetPanelHeight = sanitize(nbt.hasKey("TargetPanelHeight") ? nbt.getFloat("TargetPanelHeight") : panelData.panelHeight, 3.0f, MAX_ENTITY_SIZE);
+        // Start without a turn from yaw 0, and with the box of the size just read
+        this.prevPanelYaw = this.panelYaw;
+        this.setPosition(posX, posY, posZ);
     }
 }

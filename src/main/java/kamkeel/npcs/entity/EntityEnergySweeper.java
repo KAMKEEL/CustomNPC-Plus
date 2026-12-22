@@ -105,7 +105,7 @@ public class EntityEnergySweeper extends EntityEnergyAbility {
 
         // Position at beam center (bottom at feet, top at feet + beamHeight)
         if (owner != null) {
-            this.setPosition(owner.posX, owner.posY + beamHeight / 2.0, owner.posZ);
+            this.setPosition(owner.posX, owner.posY - owner.yOffset + beamHeight / 2.0, owner.posZ);
         }
 
         // Ready to deal damage immediately
@@ -154,7 +154,7 @@ public class EntityEnergySweeper extends EntityEnergyAbility {
         }
 
         if (owner != null) {
-            this.setPosition(owner.posX, owner.posY + beamHeight / 2.0, owner.posZ);
+            this.setPosition(owner.posX, owner.posY - owner.yOffset + beamHeight / 2.0, owner.posZ);
         }
 
         // Check if sweep is done
@@ -470,5 +470,16 @@ public class EntityEnergySweeper extends EntityEnergyAbility {
         if (damageInterval <= 0) damageInterval = 1;
         this.piercing = !nbt.hasKey("Piercing") || nbt.getBoolean("Piercing");
         this.lockOnTarget = nbt.getBoolean("LockOnTarget");
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void setPositionAndRotation2(double x, double y, double z, float yaw, float pitch, int increments) {
+        // The sweeper is placed on its caster each tick; a tracker update would pull it back
+        if (getOwnerEntity() != null) {
+            return;
+        }
+        this.setPosition(x, y, z);
+        this.setRotation(yaw, pitch);
     }
 }

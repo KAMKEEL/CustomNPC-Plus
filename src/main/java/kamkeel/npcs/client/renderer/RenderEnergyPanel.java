@@ -72,9 +72,12 @@ public class RenderEnergyPanel extends RenderEnergyBarrier {
             GL11.glDepthMask(true);
         }
 
-        // Render inner panel (uses configurable innerAlpha for semi-transparency)
+        // Render inner panel (uses configurable innerAlpha for semi-transparency);
+        // a see-through one writes no depth, or its front face hides patches of its back
+        GL11.glDepthMask(panel.getInnerAlpha() >= 1.0f);
         renderPanel(panel.getInnerColor(), panel.getInnerAlpha(),
             width * 0.5f * innerScale, height * 0.5f * innerScale, panelThickness);
+        GL11.glDepthMask(true);
 
         GL11.glPopMatrix();
         GL11.glPopMatrix();

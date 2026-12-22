@@ -93,23 +93,23 @@ public class RenderSweeper extends Render {
         // Render from origin (0,0,0) to (0,0,length) in local coords
         // After rotation this extends in the correct world direction
 
+        // Inner core (solid) first, so the see-through layers around it blend over it
+        renderBeamSegment(0, 0, 0, 0, 0, length, innerWidth, innerHeight, innerR, innerG, innerB, 1.0f);
+
         // Outer glow (wider, translucent) - only if enabled
         // outerColorWidth is additive offset from inner size
         if (outerColorEnabled) {
             float outerWidth = innerWidth + outerColorWidth * width;
             float outerHeight = innerHeight + outerColorWidth * height;
+            // Neither see-through layer writes depth, or it hides the core and its own far side
             GL11.glDepthMask(false);
-            renderBeamSegment(0, 0, 0, 0, 0, length, outerWidth, outerHeight, outerR, outerG, outerB, 0.3f);
-            GL11.glDepthMask(true);
-
             // Middle layer (halfway between inner and outer)
             float midWidth = innerWidth + (outerWidth - innerWidth) * 0.5f;
             float midHeight = innerHeight + (outerHeight - innerHeight) * 0.5f;
             renderBeamSegment(0, 0, 0, 0, 0, length, midWidth, midHeight, outerR, outerG, outerB, 0.6f);
+            renderBeamSegment(0, 0, 0, 0, 0, length, outerWidth, outerHeight, outerR, outerG, outerB, 0.3f);
+            GL11.glDepthMask(true);
         }
-
-        // Inner core (solid)
-        renderBeamSegment(0, 0, 0, 0, 0, length, innerWidth, innerHeight, innerR, innerG, innerB, 1.0f);
     }
 
     /**

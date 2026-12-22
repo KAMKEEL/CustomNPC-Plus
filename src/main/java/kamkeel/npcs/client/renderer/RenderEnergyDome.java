@@ -46,9 +46,11 @@ public class RenderEnergyDome extends RenderEnergyBarrier {
             renderSphere(dome.getOuterColor(), outerAlpha + (dome.getOuterColorAlpha() > 0 ? flashAlpha : 0), radius * outerScale, 8);
         }
 
+        // A see-through inner dome writes no depth, or its near faces hide patches of its far side
+        float innerAlpha = dome.getInnerAlpha() * healthPercent;
+        GL11.glDepthMask(innerAlpha >= 1.0f);
+        renderSphere(dome.getInnerColor(), innerAlpha, radius * innerScale, 8);
         GL11.glDepthMask(true);
-        // Render inner dome (depth write enabled so inner sphere properly occludes)
-        renderSphere(dome.getInnerColor(), dome.getInnerAlpha() * healthPercent, radius * innerScale, 8);
         GL11.glPopMatrix();
 
         restoreRenderState();

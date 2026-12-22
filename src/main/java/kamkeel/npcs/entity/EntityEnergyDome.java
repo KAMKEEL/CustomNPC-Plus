@@ -84,10 +84,11 @@ public class EntityEnergyDome extends EntityEnergyBarrier {
         if (followCaster) {
             Entity owner = ownerEntityId >= 0 ? worldObj.getEntityByID(ownerEntityId) : null;
             if (owner != null) {
-                this.setPosition(owner.posX + offsetX, owner.posY + offsetY, owner.posZ + offsetZ);
+                // The local player's posY is its eyes (yOffset); every other caster's is its feet
+                this.setPosition(owner.posX + offsetX, owner.posY - owner.yOffset + offsetY, owner.posZ + offsetZ);
                 // Sync prevPos with owner's prevPos for smooth interpolation
                 this.prevPosX = owner.prevPosX + offsetX;
-                this.prevPosY = owner.prevPosY + offsetY;
+                this.prevPosY = owner.prevPosY - owner.yOffset + offsetY;
                 this.prevPosZ = owner.prevPosZ + offsetZ;
             }
         }
@@ -326,7 +327,7 @@ public class EntityEnergyDome extends EntityEnergyBarrier {
 
             // Current position relative to dome center
             double dx = ent.posX - posX;
-            double dy = (ent.posY + ent.height * 0.5) - posY;
+            double dy = (ent.boundingBox.minY + ent.height * 0.5) - posY;
             double dz = ent.posZ - posZ;
             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (dist < 0.01) continue;
@@ -666,6 +667,10 @@ public class EntityEnergyDome extends EntityEnergyBarrier {
     @Override
     @SideOnly(Side.CLIENT)
     public void setPositionAndRotation2(double x, double y, double z, float yaw, float pitch, int increments) {
+        // A following dome is placed on its caster each tick; a tracker update would pull it back
+        if (followCaster && getOwnerEntity() != null) {
+            return;
+        }
         // Don't do the vanilla "push up out of blocks" logic.
         this.setPosition(x, y, z);
         this.setRotation(yaw, pitch);
