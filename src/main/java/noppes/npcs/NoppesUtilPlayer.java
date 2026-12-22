@@ -302,12 +302,18 @@ public class NoppesUtilPlayer {
     }
 
     public static void dialogSelected(int dialogId, int optionId, EntityPlayerMP player, EntityNPCInterface npc) {
+        PlayerData playerData = PlayerData.get(player);
+        if (playerData.dialogShown != dialogId)
+            return;
+        playerData.dialogShown = -1;
         Dialog dialog = DialogController.Instance.dialogs.get(dialogId);
         if (dialog == null)
             return;
         DialogOption option = dialog.options.get(optionId);
-        if (EventHooks.onDialogOption(player, new DialogEvent.DialogOption((IPlayer) NpcAPI.Instance().getIEntity(player), dialogId, optionId, dialog)))
+        if (EventHooks.onDialogOption(player, new DialogEvent.DialogOption((IPlayer) NpcAPI.Instance().getIEntity(player), dialogId, optionId, dialog))) {
+            playerData.dialogShown = dialogId;
             return;
+        }
 
         if (!npc.isRemote()) {
             EventHooks.onNPCDialogClosed(npc, player, dialogId, optionId + 1, dialog);

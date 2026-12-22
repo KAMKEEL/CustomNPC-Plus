@@ -70,6 +70,8 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
     public PlayerDataScript scriptData;
 
     public EntityNPCInterface editingNpc;
+    // The dialog last shown to this player; only an option in it may be chosen, once
+    public int dialogShown = -1;
     public NBTTagCompound cloned;
 
     public UUID partyUUID = null;

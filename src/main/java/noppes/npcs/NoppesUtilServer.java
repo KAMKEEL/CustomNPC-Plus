@@ -257,6 +257,7 @@ public class NoppesUtilServer {
             }
         }
 
+        playerdata.dialogShown = dialog.id;
         if (npc instanceof EntityDialogNpc || dia.id < 0) {
             dialog.hideNPC = true;
             PacketHandler.Instance.sendToPlayer(new DialogPacket(npc.getCommandSenderName(), -1, dialog.writeToNBT(new NBTTagCompound())), (EntityPlayerMP) player);
