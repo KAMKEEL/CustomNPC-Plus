@@ -235,16 +235,23 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
             airSlamStartY = 0;
             wasFlying = false;
 
-            // Calculate target position along player's look direction (horizontal only)
-            float yawRad = (float) Math.toRadians(caster.rotationYaw);
-            double dirX = -Math.sin(yawRad);
-            double dirZ = Math.cos(yawRad);
+            if (targetingMode == TargetingMode.AOE_SELF) {
+                // Self-targeted: jump in place, where the windup telegraph was drawn
+                targetX = caster.posX;
+                targetY = caster.posY;
+                targetZ = caster.posZ;
+            } else {
+                // Calculate target position along player's look direction (horizontal only)
+                float yawRad = (float) Math.toRadians(caster.rotationYaw);
+                double dirX = -Math.sin(yawRad);
+                double dirZ = Math.cos(yawRad);
 
-            double launchDist = Math.max(4.0, maxRange * 0.5);
+                double launchDist = Math.max(4.0, maxRange * 0.5);
 
-            targetX = caster.posX + dirX * launchDist;
-            targetY = caster.posY;
-            targetZ = caster.posZ + dirZ * launchDist;
+                targetX = caster.posX + dirX * launchDist;
+                targetY = caster.posY;
+                targetZ = caster.posZ + dirZ * launchDist;
+            }
 
             launchTowardTarget(caster);
         }

@@ -461,7 +461,8 @@ public class EntityAbilityZone extends Entity implements IEntityAdditionalSpawnD
 
         boolean anyDamaged = false;
         for (EntityLivingBase entity : affected) {
-            boolean hit = applyDamage(entity, owner, damage);
+            // A trap with no damage still springs its effects and knockback
+            boolean hit = damage <= 0 || applyDamage(entity, owner, damage);
             if (hit) {
                 anyDamaged = true;
             }

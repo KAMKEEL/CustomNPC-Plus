@@ -157,7 +157,8 @@ public class AbilityEffect extends Ability implements IAbilityEffect {
     public void onActiveTick(EntityLivingBase caster, EntityLivingBase target, int tick) {
         if ((caster.worldObj.isRemote && !isPreview()) || instantHeal) return;
 
-        if (tick % 10 == 0) {
+        // Tick 0 is seen only after a windup; counting it healed 11 tenths of the heal
+        if (tick > 0 && tick % 10 == 0) {
             float tickHealFixed = (healAmount / (float) durationTicks) * 10;
 
             for (EntityLivingBase entity : getAffectedEntities()) {

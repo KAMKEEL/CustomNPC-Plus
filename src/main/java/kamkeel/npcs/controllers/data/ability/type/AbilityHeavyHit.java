@@ -30,6 +30,7 @@ public class AbilityHeavyHit extends Ability implements IAbilityHeavyHit {
     private float hitLength = 4.0f;   // How far in front of the caster the hit reaches
     private float hitWidth = 3.0f;    // How wide to each side (total width = hitWidth * 2)
     private int hitDelayTicks = 0;
+    private transient boolean hitDone = false;
     private int activeDisplayTicks = 10; // How long active animation plays before completing
 
     public AbilityHeavyHit() {
@@ -76,6 +77,7 @@ public class AbilityHeavyHit extends Ability implements IAbilityHeavyHit {
 
     @Override
     public void onExecute(EntityLivingBase caster, EntityLivingBase target) {
+        hitDone = false;
         if (caster.worldObj.isRemote && !isPreview()) {
             signalCompletion();
         }
@@ -90,12 +92,14 @@ public class AbilityHeavyHit extends Ability implements IAbilityHeavyHit {
             return;
         }
 
-        if (tick >= (activeDisplayTicks + hitDelayTicks)) {
+        if (hitDone && tick >= (activeDisplayTicks + hitDelayTicks)) {
             signalCompletion();
             return;
         }
 
-        if (tick == hitDelayTicks && !caster.worldObj.isRemote) {
+        // The first active tick is 1 when there is no windup, so a delay of 0 is met late, not missed
+        if (!hitDone && tick >= hitDelayTicks && !caster.worldObj.isRemote) {
+            hitDone = true;
             // Calculate forward and right vectors from caster yaw
             float yawRad = (float) Math.toRadians(caster.rotationYaw);
             double forwardX = -Math.sin(yawRad);

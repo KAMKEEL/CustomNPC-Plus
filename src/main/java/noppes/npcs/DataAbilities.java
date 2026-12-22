@@ -183,19 +183,21 @@ public class DataAbilities extends AbstractDataAbilities {
 
     @Override
     protected void rollCooldown(Ability ability) {
-        // Always roll NPC global cooldown (pacing timer)
-        int baseCooldown = minCooldown;
-        if (maxCooldown > minCooldown) {
-            baseCooldown = minCooldown + random.nextInt(maxCooldown - minCooldown + 1);
-        }
         long now = npc.worldObj.getTotalWorldTime();
+        boolean perAbility = ability.isPerAbilityCooldown() && ability.getCooldownTicks() > 0;
 
-        if (ability.isPerAbilityCooldown() && ability.getCooldownTicks() > 0) {
-            // Global timer only paces the NPC; the ability tracks its own cooldown
-            cooldownEndTime = now + baseCooldown;
+        // Ignore Cooldown skips the NPC's global cooldown, as it does for players and chains
+        if (!ability.isIgnoreCooldown()) {
+            int baseCooldown = minCooldown;
+            if (maxCooldown > minCooldown) {
+                baseCooldown = minCooldown + random.nextInt(maxCooldown - minCooldown + 1);
+            }
+            // With its own cooldown, the global timer only paces the NPC
+            cooldownEndTime = perAbility ? now + baseCooldown : now + baseCooldown + ability.getCooldownTicks();
+        }
+
+        if (perAbility) {
             setPerAbilityCooldown(ability.getName(), now + ability.getCooldownTicks(), ability.getCooldownTicks());
-        } else {
-            cooldownEndTime = now + baseCooldown + ability.getCooldownTicks();
         }
     }
 
@@ -1182,9 +1184,10 @@ public class DataAbilities extends AbstractDataAbilities {
             }
         }
 
-        // Active toggles - restore state directly (no onToggle callback during load)
-        activeToggles.clear();
+        // Active toggles - restore state directly (no onToggle callback during load).
+        // The abilities editor saves without them, so a save from it keeps the toggles on.
         if (compound.hasKey("ActiveToggles")) {
+            activeToggles.clear();
             NBTTagList toggleNbt = compound.getTagList("ActiveToggles", 10); // 10 = TAG_COMPOUND
             for (int i = 0; i < toggleNbt.tagCount(); i++) {
                 NBTTagCompound entry = toggleNbt.getCompoundTagAt(i);
