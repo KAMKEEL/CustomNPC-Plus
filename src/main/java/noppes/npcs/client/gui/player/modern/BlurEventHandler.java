@@ -7,19 +7,29 @@ import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.shader.ShaderGroup;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.GuiOpenEvent;
+import noppes.npcs.config.ConfigExperimental;
 
 import java.io.IOException;
 
 public class BlurEventHandler {
+    // True while the blur loaded here is the active shader, so no other shader is ever turned off
+    private static boolean blurActive;
+
     @SubscribeEvent
     public void onGuiChange(GuiOpenEvent event) {
-        if (Minecraft.getMinecraft().theWorld != null) {
-            EntityRenderer er = Minecraft.getMinecraft().entityRenderer;
-            if (er.getShaderGroup() == null && (event.gui instanceof GuiModernDialogInteract) || (event.gui instanceof GuiModernQuestDialog)) {
+        if (!ConfigExperimental.ModernGuiSystem || Minecraft.getMinecraft().theWorld == null) {
+            return;
+        }
+        EntityRenderer er = Minecraft.getMinecraft().entityRenderer;
+        boolean modern = event.gui instanceof GuiModernDialogInteract || event.gui instanceof GuiModernQuestDialog;
+        if (modern) {
+            if (er.getShaderGroup() == null) {
                 loadEffect(er, new ResourceLocation("customnpcs", "shaders/post/blur.json"));
-            } else if (er.getShaderGroup() != null && !(event.gui instanceof GuiModernDialogInteract)) {
-                er.deactivateShader();
+                blurActive = er.getShaderGroup() != null;
             }
+        } else if (blurActive) {
+            blurActive = false;
+            er.deactivateShader();
         }
     }
 
@@ -32,7 +42,7 @@ public class BlurEventHandler {
             er.theShaderGroup = new ShaderGroup(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), p_175069_1_);
             er.theShaderGroup.createBindFramebuffers(mc.displayWidth, mc.displayHeight);
         } catch (IOException | JsonSyntaxException ignored) {
-
+            er.theShaderGroup = null;
         }
     }
 }
