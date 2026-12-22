@@ -2,6 +2,7 @@ package noppes.npcs.controllers.data;
 
 
 import kamkeel.npcs.network.PacketHandler;
+import kamkeel.npcs.network.packets.data.PlayerAttackedPacket;
 import kamkeel.npcs.network.packets.data.UpdateAnimationsPacket;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -34,6 +35,7 @@ public class AnimationData implements IAnimationData {
     public long animatingTime = 0;
 
     public Animation currentClientAnimation;
+    private int sentAttackTime;
     private boolean isClientAnimating;
 
     //Client-side values
@@ -156,11 +158,18 @@ public class AnimationData implements IAnimationData {
 
             boolean moving = Math.sqrt(player.motionX * player.motionX + player.motionY * player.motionY + player.motionZ * player.motionZ) != 0.0D;
 
-            return animation.whileAttacking && player.getLastAttackerTime() - player.ticksExisted < 20 || animation.whileMoving && moving || animation.whileStanding && !moving;
+            return animation.whileAttacking && player.ticksExisted - player.getLastAttackerTime() < 20 || animation.whileMoving && moving || animation.whileStanding && !moving;
         }
     }
 
     public void increaseTime() {
+        if (this.animation != null && this.parent instanceof PlayerData) {
+            EntityPlayer player = ((PlayerData) this.parent).player;
+            if (player != null && player.getLastAttackerTime() != this.sentAttackTime) {
+                this.sentAttackTime = player.getLastAttackerTime();
+                PacketHandler.Instance.sendTracking(new PlayerAttackedPacket(player.getEntityId()), player);
+            }
+        }
         Animation updateAnimation = null;
         if (this.animation != null && this.isActive(this.animation.parent.currentClientAnimation)) {
             updateAnimation = this.currentClientAnimation;

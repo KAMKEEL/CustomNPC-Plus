@@ -56,6 +56,7 @@ public enum EnumDataPacket {
     // Other
     VILLAGER_LIST,
     SWING_PLAYER_ARM,
+    PLAYER_ATTACKED,
     DISABLE_MOUSE_INPUT,
     LOGIN,
 

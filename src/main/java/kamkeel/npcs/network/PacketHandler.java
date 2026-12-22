@@ -583,6 +583,7 @@ public class PacketHandler {
         DATA_PACKET.registerPacket(new ScrollSelectedPacket());
         DATA_PACKET.registerPacket(new SoundManagementPacket());
         DATA_PACKET.registerPacket(new SwingPlayerArmPacket());
+        DATA_PACKET.registerPacket(new PlayerAttackedPacket());
         DATA_PACKET.registerPacket(new UpdateAnimationsPacket());
         DATA_PACKET.registerPacket(new VillagerListPacket());
         DATA_PACKET.registerPacket(new PlayerDataInfoPacket());
