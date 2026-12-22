@@ -29,7 +29,8 @@ public abstract class AbilityCondition {
             case TARGET:
                 return target != null && checkEntity(target);
             case BOTH:
-                return checkEntity(caster) && (target != null && checkEntity(target));
+                // A player casts with no target, so only their own half is checked
+                return checkEntity(caster) && (target == null || checkEntity(target));
             default:
                 return checkEntity(caster);
         }
@@ -38,7 +39,7 @@ public abstract class AbilityCondition {
     protected abstract boolean checkEntity(EntityLivingBase entity);
 
     public boolean requiresTarget() {
-        return false;
+        return getFilter() == ConditionFilter.TARGET;
     }
 
     /**
