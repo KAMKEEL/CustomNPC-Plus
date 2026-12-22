@@ -107,7 +107,9 @@ public class JobSpawner extends JobInterface {
         compound5 = compound.getCompoundTag("SpawnerNBT5");
         compound6 = compound.getCompoundTag("SpawnerNBT6");
 
-        id = compound.getString("SpawnerId");
+        // An empty id would match every untagged entity nearby as a summon, so keep the random one.
+        if (!compound.getString("SpawnerId").isEmpty())
+            id = compound.getString("SpawnerId");
         doesntDie = compound.getBoolean("SpawnerDoesntDie");
         spawnType = compound.getInteger("SpawnerType");
         xOffset = compound.getInteger("SpawnerXOffset");
