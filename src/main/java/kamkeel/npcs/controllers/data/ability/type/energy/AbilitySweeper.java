@@ -144,6 +144,13 @@ public class AbilitySweeper extends AbilityEnergy implements IAbilitySweeper {
     }
 
     @Override
+    public int getMaxActiveTicks() {
+        // The sweeper lives for its turns plus 10 ticks, which can pass the default limit
+        int turnsTicks = sweepSpeed > 0 ? (int) ((360.0f * numberOfRotations) / sweepSpeed) + 10 : 0;
+        return Math.max(super.getMaxActiveTicks(), turnsTicks + 20);
+    }
+
+    @Override
     public float getTelegraphRadius() {
         return beamLength;
     }

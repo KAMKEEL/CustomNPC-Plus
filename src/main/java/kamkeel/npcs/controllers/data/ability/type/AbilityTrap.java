@@ -5,6 +5,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcs.controllers.data.ability.data.effect.AbilityPotionEffect;
 import kamkeel.npcs.controllers.data.ability.data.energy.EnergyDisplayData;
 import kamkeel.npcs.controllers.data.ability.gui.AbilityFieldDefs;
+import kamkeel.npcs.controllers.data.telegraph.TelegraphInstance;
 import kamkeel.npcs.entity.EntityAbilityZone;
 import kamkeel.npcs.entity.EntityAbilityZone.ZoneShape;
 import net.minecraft.entity.EntityLivingBase;
@@ -51,6 +52,16 @@ public class AbilityTrap extends AbilityZone implements IAbilityTrap {
     @Override
     public float getZoneRadius() {
         return triggerRadius;
+    }
+
+    @Override
+    public List<TelegraphInstance> createTelegraphs(EntityLivingBase caster, EntityLivingBase target) {
+        // A hidden trap gives its place away with no warning
+        if (!visible) {
+            preCalculatedPositions.clear();
+            return new ArrayList<>();
+        }
+        return super.createTelegraphs(caster, target);
     }
 
     @Override

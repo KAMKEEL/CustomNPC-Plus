@@ -353,6 +353,14 @@ public abstract class AbilityEnergyProjectile<E extends EntityEnergyProjectile> 
     }
 
     @Override
+    public int getMaxActiveTicks() {
+        // Let the last shot live its whole lifetime before the safety timeout
+        int lastFireTick = fireDelay > 0 ? fireDelay * (projectileCount - 1) : 0;
+        int maxFlightTime = lifespanData.maxLifetime > 0 ? lifespanData.maxLifetime : 200;
+        return Math.max(super.getMaxActiveTicks(), lastFireTick + maxFlightTime + 40);
+    }
+
+    @Override
     public boolean isReadyForBurstCompletion(int activeTick) {
         return fireDelay <= 0 || activeTick >= fireDelay * (projectileCount - 1);
     }

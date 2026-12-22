@@ -94,7 +94,8 @@ public class AbilityWall extends AbilityBarrier {
         }
 
         placeX += offsetX;
-        placeY += offsetY;
+        // The panel is centred on its position, so lift it to stand on the ground
+        placeY += offsetY + panelData.panelHeight * 0.5f;
         placeZ += offsetZ;
 
         EntityEnergyPanel.PanelMode mode = panelData.launching
