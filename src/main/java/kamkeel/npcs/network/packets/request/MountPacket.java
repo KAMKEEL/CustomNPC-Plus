@@ -20,7 +20,9 @@ import net.minecraft.util.MathHelper;
 import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NBTTags;
 import noppes.npcs.ServerEventsHandler;
+import noppes.npcs.config.ConfigScript;
 import noppes.npcs.controllers.ServerCloneController;
+import noppes.npcs.entity.EntityNPCInterface;
 
 import java.io.IOException;
 
@@ -88,6 +90,9 @@ public final class MountPacket extends AbstractPacket {
                 break;
             case Spawn:
                 Entity entity = EntityList.createEntityFromNBT(ByteBufUtils.readNBT(in), player.worldObj);
+                if (entity == null)
+                    return;
+                disableScripts(entity, player);
                 player.worldObj.spawnEntityInWorld(entity);
                 entity.mountEntity(mounted);
                 break;
@@ -99,9 +104,17 @@ public final class MountPacket extends AbstractPacket {
                 Entity cloned = EntityList.createEntityFromNBT(clone, player.worldObj);
                 if (cloned == null)
                     return;
+                disableScripts(cloned, player);
                 player.worldObj.spawnEntityInWorld(cloned);
                 cloned.mountEntity(mounted);
                 break;
+        }
+    }
+
+    // As SpawnMobPacket does: a player who may not script cannot bring scripts in on a mount.
+    private static void disableScripts(Entity entity, EntityPlayer player) {
+        if (entity instanceof EntityNPCInterface && !ConfigScript.canScript(player, CustomNpcsPermissions.SCRIPT)) {
+            ((EntityNPCInterface) entity).script.setEnabled(false);
         }
     }
 
