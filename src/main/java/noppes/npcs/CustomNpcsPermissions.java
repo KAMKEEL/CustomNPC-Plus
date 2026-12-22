@@ -171,6 +171,21 @@ public class CustomNpcsPermissions {
         return false;
     }
 
+    /**
+     * A command's node check. Being an operator is not enough: the command already checked the
+     * operator's level, so an operator below it only passes when a developer or Bukkit grants the node.
+     */
+    public static boolean hasCommandPermission(EntityPlayer player, String permission) {
+        if (player != null) {
+            if (Developer.Instance.hasUniversal(player.getUniqueID()))
+                return true;
+            if (BukkitUtil.isEnabled()) {
+                return Instance.bukkitPermission(player.getCommandSenderName(), permission);
+            }
+        }
+        return false;
+    }
+
     private boolean bukkitPermission(String username, String permission) {
         if (hasPermission == null) return false;
 

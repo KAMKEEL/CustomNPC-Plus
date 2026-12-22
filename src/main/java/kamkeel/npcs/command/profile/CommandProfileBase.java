@@ -127,7 +127,7 @@ public abstract class CommandProfileBase extends CommandBase {
         }
 
         if (sender instanceof EntityPlayer) {
-            return CustomNpcsPermissions.hasCustomPermission((EntityPlayer) sender, getSubCommandPermission(subCommand));
+            return CustomNpcsPermissions.hasCommandPermission((EntityPlayer) sender, getSubCommandPermission(subCommand));
         }
 
         return false;

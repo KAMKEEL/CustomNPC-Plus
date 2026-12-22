@@ -158,7 +158,7 @@ public abstract class CommandKamkeelBase extends CommandBase {
         }
 
         if (sender instanceof EntityPlayer) {
-            return CustomNpcsPermissions.hasCustomPermission((EntityPlayer) sender, getSubCommandPermission(subCommand));
+            return CustomNpcsPermissions.hasCommandPermission((EntityPlayer) sender, getSubCommandPermission(subCommand));
         }
 
         return false;
@@ -179,7 +179,7 @@ public abstract class CommandKamkeelBase extends CommandBase {
         }
 
         if (sender instanceof EntityPlayer) {
-            return CustomNpcsPermissions.hasCustomPermission((EntityPlayer) sender, getSubCommandPermission(subCommand));
+            return CustomNpcsPermissions.hasCommandPermission((EntityPlayer) sender, getSubCommandPermission(subCommand));
         }
 
         return false;

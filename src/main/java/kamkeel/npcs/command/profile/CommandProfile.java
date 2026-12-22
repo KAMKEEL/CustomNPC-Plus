@@ -138,7 +138,7 @@ public class CommandProfile extends CommandBase {
         }
 
         if (sender instanceof EntityPlayer) {
-            return CustomNpcsPermissions.hasCustomPermission((EntityPlayer) sender, getCommandPermission(command.getCommandName()));
+            return CustomNpcsPermissions.hasCommandPermission((EntityPlayer) sender, getCommandPermission(command.getCommandName()));
         }
 
         return false;
