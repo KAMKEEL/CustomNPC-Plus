@@ -20,6 +20,8 @@ public class TileBigSign extends TileEntity {
         super.readFromNBT(compound);
         rotation = compound.getInteger("SignRotation");
         setText(compound.getString("SignText"));
+        // Only a fresh placement or the wand opens a loaded sign to its one save.
+        canEdit = false;
     }
 
     public void writeToNBT(NBTTagCompound compound) {
