@@ -100,7 +100,8 @@ public abstract class AbilityZone extends Ability {
 
     @Override
     public List<TelegraphInstance> createTelegraphs(EntityLivingBase caster, EntityLivingBase target) {
-        if (!showTelegraph || windUpTicks <= 0) return new ArrayList<>();
+        int windUp = getWindUpTicks();
+        if (!showTelegraph || windUp <= 0) return new ArrayList<>();
 
         preCalculatedPositions.clear();
         List<double[]> placedPositions = new ArrayList<>();
@@ -123,10 +124,10 @@ public abstract class AbilityZone extends Ability {
                 telegraph = Telegraph.circle(zoneRadius);
             }
 
-            telegraph.setDurationTicks(windUpTicks);
+            telegraph.setDurationTicks(windUp);
             telegraph.setColor(windUpColor);
             telegraph.setWarningColor(activeColor);
-            telegraph.setWarningStartTick(Math.max(5, windUpTicks / 4));
+            telegraph.setWarningStartTick(Math.max(5, windUp / 4));
             telegraph.setHeightOffset(telegraphHeightOffset);
 
             double groundY = findGroundLevel(caster.worldObj, pos[0], caster.posY, pos[1]);

@@ -721,10 +721,11 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
         double groundY = findGroundLevel(caster.worldObj, targetX, targetY, targetZ, 64);
 
         Telegraph telegraph = Telegraph.circle(radius);
-        telegraph.setDurationTicks(windUpTicks);
+        int windUp = getWindUpTicks();
+        telegraph.setDurationTicks(windUp);
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
-        telegraph.setWarningStartTick(Math.max(5, windUpTicks / 4));
+        telegraph.setWarningStartTick(Math.max(5, windUp / 4));
         telegraph.setHeightOffset(telegraphHeightOffset);
         telegraph.setGroundSearchRange(64); // Slam always projects to actual ground (landing zone)
 

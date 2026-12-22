@@ -123,12 +123,13 @@ public class AbilityCutter extends Ability implements IAbilityCutter {
         }
 
         Telegraph telegraph = Telegraph.cone(getTelegraphLength(), getTelegraphAngle(), getTelegraphInnerRadius());
-        int totalDuration = windUpTicks + getActiveDurationTicks();
+        int windUp = getWindUpTicks();
+        int totalDuration = windUp + getActiveDurationTicks();
         telegraph.setDurationTicks(totalDuration);
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
-        // Warning transition starts when the sweep begins (active phase)
-        telegraph.setWarningStartTick(windUpTicks);
+        // Warning transition starts when the sweep begins: the sweep's ticks remain
+        telegraph.setWarningStartTick(getActiveDurationTicks());
         telegraph.setHeightOffset(telegraphHeightOffset);
 
         double groundY = findGroundLevel(caster.worldObj, caster.posX, caster.posY, caster.posZ);

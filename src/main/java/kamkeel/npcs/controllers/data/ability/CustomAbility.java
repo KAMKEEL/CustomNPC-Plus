@@ -168,12 +168,13 @@ public class CustomAbility extends Ability implements ICustomAbility {
         }
 
         int activeTicks = getResolvedTelegraphActiveTicks();
-        int totalDuration = windUpTicks + activeTicks;
+        int windUp = getWindUpTicks();
+        int totalDuration = windUp + activeTicks;
         telegraph.setDurationTicks(Math.max(1, totalDuration));
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
-        if (windUpTicks > 0) {
-            telegraph.setWarningStartTick(windUpTicks);
+        if (windUp > 0) {
+            telegraph.setWarningStartTick(activeTicks > 0 ? activeTicks : Math.max(5, windUp / 4));
         } else {
             telegraph.setWarningStartTick(0);
         }

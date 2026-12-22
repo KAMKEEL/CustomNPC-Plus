@@ -9,6 +9,7 @@ import kamkeel.npcs.controllers.data.ability.data.entry.ChainedAbilityEntry;
 import kamkeel.npcs.controllers.data.ability.ConcurrentSlot;
 import kamkeel.npcs.controllers.data.ability.data.entry.AbilityToggleEntry;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphInstance;
+import kamkeel.npcs.network.packets.data.telegraph.TelegraphLockPacket;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.DamageSource;
 import noppes.npcs.controllers.AnimationController;
@@ -818,6 +819,9 @@ public abstract class AbstractDataAbilities {
                     // Just entered ACTIVE phase - lock telegraph positions
                     for (TelegraphInstance telegraph : currentAbility.getTelegraphInstances()) {
                         telegraph.lockPosition();
+                        if (currentAbility.keepTelegraphDuringActive()) {
+                            TelegraphLockPacket.sendToTracking(telegraph.getInstanceId(), entity);
+                        }
                     }
 
                     // Remove telegraph unless the ability keeps it during active phase

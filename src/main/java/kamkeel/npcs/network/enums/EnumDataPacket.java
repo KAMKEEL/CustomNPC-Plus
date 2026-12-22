@@ -89,4 +89,7 @@ public enum EnumDataPacket {
 
     // Energy Barrier Client Sync (visual properties and barrier-specific data)
     BARRIER_CLIENT_SYNC,
+
+    // Telegraph lock at the active phase
+    TELEGRAPH_LOCK,
 }

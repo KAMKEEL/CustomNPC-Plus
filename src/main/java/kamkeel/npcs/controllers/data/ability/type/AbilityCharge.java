@@ -222,10 +222,11 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
 
         // Create LINE telegraph
         Telegraph telegraph = Telegraph.line(getTelegraphLength(), getTelegraphWidth());
-        telegraph.setDurationTicks(windUpTicks);
+        int windUp = getWindUpTicks();
+        telegraph.setDurationTicks(windUp);
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
-        telegraph.setWarningStartTick(Math.max(5, windUpTicks / 4));
+        telegraph.setWarningStartTick(Math.max(5, windUp / 4));
         telegraph.setHeightOffset(telegraphHeightOffset);
 
         // Position at caster ground level, direction towards target
@@ -235,8 +236,11 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
         // Telegraph follows caster during windup - allows caster to reposition
         instance.setEntityIdToFollow(caster.getEntityId());
 
-        // For player casters, track their rotation so telegraph follows look direction
-        if (isPlayerCaster(caster)) {
+        // NPC: the charge re-aims at its target every windup tick, so the line does too
+        // Player: track their rotation so telegraph follows look direction
+        if (!isPlayerCaster(caster) && target != null) {
+            instance.setTargetEntityId(target.getEntityId());
+        } else if (isPlayerCaster(caster)) {
             instance.setTrackFollowedEntityYaw(true);
         }
 

@@ -42,6 +42,7 @@ import kamkeel.npcs.network.packets.data.energyexplosion.EnergyExplosionSpawnPac
 import kamkeel.npcs.network.packets.data.energy.BarrierClientSyncPacket;
 import kamkeel.npcs.network.packets.data.energy.ProjectileClientSyncPacket;
 import kamkeel.npcs.network.packets.data.energy.ProjectileReflectPacket;
+import kamkeel.npcs.network.packets.data.telegraph.TelegraphLockPacket;
 import kamkeel.npcs.network.packets.data.telegraph.TelegraphRemovePacket;
 import kamkeel.npcs.network.packets.data.telegraph.TelegraphSpawnPacket;
 import kamkeel.npcs.network.packets.player.AuctionActionPacket;
@@ -624,6 +625,7 @@ public class PacketHandler {
         // Data | Ability Packets
         DATA_PACKET.registerPacket(new TelegraphSpawnPacket());
         DATA_PACKET.registerPacket(new TelegraphRemovePacket());
+        DATA_PACKET.registerPacket(new TelegraphLockPacket());
         DATA_PACKET.registerPacket(new EnergyChargeSpawnPacket());
         DATA_PACKET.registerPacket(new EnergyChargeRemovePacket());
         DATA_PACKET.registerPacket(new EnergyExplosionSpawnPacket());
