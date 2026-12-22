@@ -432,7 +432,7 @@ public class Availability implements ICompatibilty, IAvailability {
         if (i < 0 || i > 3) {
             throw new CustomNPCsException(i + " isnt between 0 and 3", new Object[0]);
         } else {
-            EnumAvailabilityQuest e = EnumAvailabilityQuest.values()[MathHelper.clamp_int(type, 0, 5)];
+            EnumAvailabilityQuest e = EnumAvailabilityQuest.values()[MathHelper.clamp_int(type, 0, EnumAvailabilityQuest.values().length - 1)];
             if (i == 0) {
                 this.questId = id;
                 this.questAvailable = e;
