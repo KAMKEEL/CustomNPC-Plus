@@ -264,7 +264,7 @@ public class AbilityVortex extends Ability implements IAbilityVortex {
             }
 
             if (shouldDealPullDamage) {
-                applyAbilityDamage(caster, entity, pullDamage * 0.5f, 0);
+                applyAbilityDamage(caster, entity, pullDamage, 0);
             }
         }
 
