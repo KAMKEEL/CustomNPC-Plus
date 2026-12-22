@@ -335,6 +335,9 @@ public class PlayerAbilityData extends AbstractDataAbilities implements IPlayerA
         } else {
             trackingAbilityPosition = false;
 
+            // Concurrent entries outlive their chain
+            tickConcurrentSlots();
+
             // Safety: release orphaned locks if no ability is executing
             if (rotationLocked || positionLocked) {
                 releaseRotationControl();

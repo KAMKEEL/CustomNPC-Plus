@@ -751,8 +751,8 @@ public abstract class AbstractDataAbilities {
             chainDelayRemaining--;
             if (chainDelayRemaining <= 0) {
                 EntityLivingBase chainTarget = getTarget();
-                // Check if target is dead and retarget
-                if (currentChain != null && chainTarget != null && chainTarget.isDead) {
+                // Check if target is dead or dying and retarget
+                if (currentChain != null && chainTarget != null && !chainTarget.isEntityAlive()) {
                     chainTarget = retargetForChain();
                     if (chainTarget == null) {
                         completeChain();
@@ -987,12 +987,10 @@ public abstract class AbstractDataAbilities {
 
             chainEntryIndex++;
 
-            // Skip any consecutive concurrent entries — launch them to concurrent slots
-            launchConsecutiveConcurrentEntries(target);
-
+            // The next entry starts after the delay, and launches the concurrent entries after it then.
             if (chainEntryIndex < currentChain.getEntries().size()) {
                 // Check if target died and retarget
-                if (target != null && target.isDead) {
+                if (target != null && !target.isEntityAlive()) {
                     target = retargetForChain();
                     if (target == null) {
                         completeChain();
@@ -1223,6 +1221,10 @@ public abstract class AbstractDataAbilities {
 
         ChainedAbilityEntry entry = currentChain.getEntries().get(chainEntryIndex);
         Ability ability = entry.resolve();
+        // An inline entry is the chain's own: run a copy, so a skipped windup is never saved into it
+        if (ability != null && entry.isInline()) {
+            ability = ability.deepCopy();
+        }
         if (ability == null) {
             // Broken reference - complete chain
             completeChain();
@@ -1245,6 +1247,7 @@ public abstract class AbstractDataAbilities {
 
         // If windUpAll=false, only the first ability windups; subsequent abilities skip windup
         if (!currentChain.isWindUpAll() && chainEntryIndex > 0) {
+            ability.setSyncWindupWithAnimation(false);
             ability.setWindUpTicks(0);
         }
 

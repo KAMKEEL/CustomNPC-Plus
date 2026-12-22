@@ -219,7 +219,12 @@ public class DataAbilities extends AbstractDataAbilities {
 
     @Override
     protected EntityLivingBase retargetForChain() {
-        return npc.getAttackTarget();
+        EntityLivingBase target = npc.getAttackTarget();
+        if (target == null || !target.isEntityAlive()) {
+            return null;
+        }
+        lastTarget = target;
+        return target;
     }
 
     @Override
@@ -346,6 +351,9 @@ public class DataAbilities extends AbstractDataAbilities {
         // Tick current ability if executing, or tick chain delay between entries
         if (chainDelayRemaining > 0 || (currentAbility != null && currentAbility.isExecuting())) {
             tickCurrentAbility();
+        } else {
+            // Concurrent entries outlive their chain
+            tickConcurrentSlots();
         }
     }
 

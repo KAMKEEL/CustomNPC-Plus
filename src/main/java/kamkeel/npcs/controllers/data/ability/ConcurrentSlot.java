@@ -34,6 +34,7 @@ public class ConcurrentSlot {
      */
     public void start(EntityLivingBase caster, EntityLivingBase target) {
         // Skip windup for concurrent execution — fire immediately
+        ability.setSyncWindupWithAnimation(false);
         ability.setWindUpTicks(0);
         ability.start(target);
         started = true;
