@@ -412,7 +412,7 @@ availability.minlevel=Exp lvl
 availability.name=Availability
 availability.areaNotAvailble=You can't go this way
 availability.permission=You don't have permission to do this
-availability.editIcon=For the next 10 seconds you can set any item icon by right clicking
+availability.editIcon=For the next 20 seconds you can set any item icon by right clicking
 
 availability.error.day=Only During Day
 availability.error.night=Only During Night

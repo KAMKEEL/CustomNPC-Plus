@@ -315,7 +315,7 @@ availability.minlevel=等级
 availability.name=可用的
 availability.areaNotAvailble=你不能通过这里。
 availability.permission=你没权限干这事哦
-availability.editIcon=从现在起十秒内，你能用右击来设置任何物品的图标
+availability.editIcon=从现在起二十秒内，你能用右击来设置任何物品的图标
 
 spawning.availableBiomes=可选生物群落
 spawning.spawningBiomes=在以下生物群落内生成

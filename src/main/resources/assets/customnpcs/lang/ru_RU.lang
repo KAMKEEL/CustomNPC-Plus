@@ -203,7 +203,7 @@ availability.minlevel=Уров. опыта
 availability.name=Доступность
 availability.areaNotAvailble=Вы не можете идти туда
 availability.permission=У вас нет прав для этого
-availability.editIcon=В течение следующих 10 секунд вы можете установить любую иконку, щёлкнув ПКМ с предметом
+availability.editIcon=В течение следующих 20 секунд вы можете установить любую иконку, щёлкнув ПКМ с предметом
 
 spawning.availableBiomes=Доступные биомы
 spawning.spawningBiomes=Биомы спауна

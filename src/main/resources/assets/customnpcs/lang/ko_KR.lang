@@ -187,7 +187,7 @@ availability.minlevel=제한레벨
 availability.name=가능성
 availability.areaNotAvailble=이 길을 지나갈 수 없습니다.
 availability.permission=이 작업을 수행 할 수 있는 권한이 없습니다.
-availability.editIcon=10초동안 당신은 우클릭으로 아이콘을 설정할 수 있습니다.
+availability.editIcon=20초동안 당신은 우클릭으로 아이콘을 설정할 수 있습니다.
 
 spawning.availableBiomes=사용가능한 바이옴
 spawning.spawningBiomes=스폰가능한 바이옴

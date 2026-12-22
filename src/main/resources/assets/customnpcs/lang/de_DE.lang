@@ -194,7 +194,7 @@ availability.minlevel=XP Level
 availability.name=Verfügbarkeit
 availability.areaNotAvailble=Sie können auf diese Weise nicht weitergehen
 availability.permission=Du hast keine Rechte um dies zu tun
-availability.editIcon=Für die nächsten 10 Sekunden können Sie ein beliebiges Item, mit der rechten Maustaste einfügen
+availability.editIcon=Für die nächsten 20 Sekunden können Sie ein beliebiges Item, mit der rechten Maustaste einfügen
 
 spawning.availableBiomes=Verfügbare Biome
 spawning.spawningBiomes=Spawning Biome
