@@ -416,6 +416,11 @@ public class AbilityTeleport extends Ability implements IAbilityTeleport {
     }
 
     @Override
+    public boolean movesCasterWhileActive() {
+        return true;
+    }
+
+    @Override
     public float getTelegraphRadius() {
         return 0; // No telegraph for teleport
     }

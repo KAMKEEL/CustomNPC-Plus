@@ -225,6 +225,14 @@ public abstract class AbilityBarrier extends AbilityEnergy {
     @Override
     public boolean isDisplayAbsorbing() { return barrierData.absorbing; }
 
+    @Override
+    public int getMaxActiveTicks() {
+        // Without a duration the barrier lasts until it breaks, and ends the cast then
+        return barrierData.useDuration
+            ? Math.max(super.getMaxActiveTicks(), barrierData.durationTicks + 20)
+            : Integer.MAX_VALUE;
+    }
+
     public int getBarrierDuration() {
         return barrierData.durationTicks;
     }

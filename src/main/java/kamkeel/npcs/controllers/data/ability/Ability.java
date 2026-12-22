@@ -658,6 +658,22 @@ public abstract class Ability implements IAbility, IAbilityAction {
     }
 
     /**
+     * Whether the caster moves itself during the active phase, so a movement lock
+     * must not hold it in place then. A teleport moves without driving motion.
+     */
+    public boolean movesCasterWhileActive() {
+        return hasAbilityMovement();
+    }
+
+    /**
+     * Ticks the active phase may run before the safety timeout ends it.
+     * Types that last longer on purpose raise it.
+     */
+    public int getMaxActiveTicks() {
+        return 600;
+    }
+
+    /**
      * Returns true if the targeting mode for this ability type is locked and cannot be changed.
      * Most abilities have fixed targeting (e.g., Heal is always SELF, Charge is always AGGRO_TARGET).
      * Override and return false for abilities with flexible targeting.

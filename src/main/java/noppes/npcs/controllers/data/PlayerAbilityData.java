@@ -468,7 +468,7 @@ public class PlayerAbilityData extends AbstractDataAbilities implements IPlayerA
             if (ability.isRotationLockedDuringActive()) {
                 captureLockedRotation();
             }
-            if (ability.isMovementLockedDuringActive() && !ability.hasAbilityMovement()) {
+            if (ability.isMovementLockedDuringActive() && !ability.movesCasterWhileActive()) {
                 captureLockedPosition();
             }
             executeImmediate(ability, currentTarget);

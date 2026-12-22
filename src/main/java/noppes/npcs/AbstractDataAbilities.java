@@ -37,13 +37,6 @@ import java.util.Set;
  */
 public abstract class AbstractDataAbilities {
 
-    /**
-     * Safety timeout (ticks) for abilities stuck in ACTIVE phase.
-     * If an ability stays in ACTIVE for longer than this without calling signalCompletion(),
-     * it is force-completed to prevent permanent stuck state. 30 seconds at 20 TPS.
-     */
-    protected static final int MAX_ACTIVE_PHASE_TICKS = 600;
-
     // ═══════════════════════════════════════════════════════════════════
     // SHARED RUNTIME STATE (not saved to NBT)
     // ═══════════════════════════════════════════════════════════════════
@@ -842,7 +835,7 @@ public abstract class AbstractDataAbilities {
                     }
 
                     // Handle position lock transition from WINDUP to ACTIVE
-                    if (currentAbility.isMovementLockedDuringActive() && !currentAbility.hasAbilityMovement()) {
+                    if (currentAbility.isMovementLockedDuringActive() && !currentAbility.movesCasterWhileActive()) {
                         if (!positionLocked) {
                             captureLockedPosition();
                         }
@@ -924,7 +917,7 @@ public abstract class AbstractDataAbilities {
                 // Individual ability types should have their own timeouts well below this;
                 // this is a last-resort failsafe to prevent permanent stuck state.
                 if (currentAbility != null && currentAbility.getPhase() == AbilityPhase.ACTIVE
-                    && currentAbility.getCurrentTick() > MAX_ACTIVE_PHASE_TICKS) {
+                    && currentAbility.getCurrentTick() > currentAbility.getMaxActiveTicks()) {
                     currentAbility.cancel();
                     handleAbilityCompletion(target);
                     return;
@@ -1260,7 +1253,7 @@ public abstract class AbstractDataAbilities {
             if (ability.isRotationLockedDuringActive()) {
                 captureLockedRotation();
             }
-            if (ability.isMovementLockedDuringActive() && !ability.hasAbilityMovement()) {
+            if (ability.isMovementLockedDuringActive() && !ability.movesCasterWhileActive()) {
                 captureLockedPosition();
             }
             executeImmediate(ability, target);

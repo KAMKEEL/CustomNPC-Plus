@@ -521,7 +521,7 @@ public class DataAbilities extends AbstractDataAbilities {
             if (ability.isRotationLockedDuringActive()) {
                 captureLockedRotation();
             }
-            if (ability.isMovementLockedDuringActive() && !ability.hasAbilityMovement()) {
+            if (ability.isMovementLockedDuringActive() && !ability.movesCasterWhileActive()) {
                 captureLockedPosition();
             }
             executeImmediate(ability, target);
@@ -554,6 +554,8 @@ public class DataAbilities extends AbstractDataAbilities {
      */
     public boolean onDamage(DamageSource source, float amount) {
         if (currentAbility == null || !currentAbility.isExecuting()) {
+            // Track hit for hit count condition, which is checked between casts
+            recordHit();
             return false;
         }
         if (currentAbility.isInvulnerableForCurrentPhase()) {

@@ -113,6 +113,11 @@ public class AbilityEffect extends Ability implements IAbilityEffect {
     }
 
     @Override
+    public int getMaxActiveTicks() {
+        return instantHeal ? super.getMaxActiveTicks() : Math.max(super.getMaxActiveTicks(), durationTicks + 20);
+    }
+
+    @Override
     public float getTelegraphRadius() {
         return targetingMode == TargetingMode.AOE_SELF && radius > 0 ? radius : 0;
     }

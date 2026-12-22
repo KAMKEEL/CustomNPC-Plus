@@ -182,6 +182,11 @@ public abstract class AbilityZone extends Ability {
     }
 
     @Override
+    public int getMaxActiveTicks() {
+        return Math.max(super.getMaxActiveTicks(), durationTicks + 20);
+    }
+
+    @Override
     public int getMaxPreviewDuration() {
         return durationTicks + 10;
     }
