@@ -17,6 +17,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.config.ConfigMarket;
+import noppes.npcs.containers.ContainerAuction;
 import noppes.npcs.constants.EnumAuctionPage;
 import noppes.npcs.constants.EnumGuiType;
 import noppes.npcs.constants.EnumRoleType;
@@ -184,8 +185,9 @@ public class AuctionActionPacket extends AbstractPacket {
         if (!(player instanceof EntityPlayerMP)) return;
         EntityPlayerMP playerMP = (EntityPlayerMP) player;
 
-        // Skip role check if NPC is null (opened via command/script)
-        // Otherwise require Auctioneer role
+        // Only an auction window the server opened, at an auctioneer or by command
+        if (!(playerMP.openContainer instanceof ContainerAuction)) return;
+        npc = ((ContainerAuction) playerMP.openContainer).npc;
         if (npc != null && npc.advanced.role != EnumRoleType.Auctioneer) return;
         if (!ConfigMarket.AuctionEnabled) return;
 
