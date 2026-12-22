@@ -12,7 +12,10 @@ import kamkeel.npcs.network.enums.EnumRequestPacket;
 import kamkeel.npcs.util.ByteBufUtils;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import noppes.npcs.CustomItems;
 import noppes.npcs.NoppesUtilServer;
 
 import java.io.IOException;
@@ -50,7 +53,10 @@ public final class TileEntitySavePacket extends AbstractPacket {
         if (!(player instanceof EntityPlayerMP))
             return;
 
-        if (!PacketUtil.verifyItemPacket(packetName, player, EnumItemPacketType.WAND, EnumItemPacketType.BLOCK))
+        // A placed waypoint opens its window with the waypoint still in hand.
+        ItemStack held = player.inventory.getCurrentItem();
+        boolean placingWaypoint = held != null && held.getItem() == Item.getItemFromBlock(CustomItems.waypoint);
+        if (!placingWaypoint && !PacketUtil.verifyItemPacket(packetName, player, EnumItemPacketType.WAND, EnumItemPacketType.BLOCK))
             return;
 
         NoppesUtilServer.saveTileEntity((EntityPlayerMP) player, ByteBufUtils.readNBT(in));
