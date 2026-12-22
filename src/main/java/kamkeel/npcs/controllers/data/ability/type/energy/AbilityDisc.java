@@ -87,13 +87,13 @@ public class AbilityDisc extends AbilityEnergyProjectile<EntityAbilityDisc> impl
 
     @Override
     protected void setupEntityCharging(EntityAbilityDisc disc, ProjectileData projData, int index) {
-        disc.setupCharging(projData.anchor, windUpTicks, vertical);
+        disc.setupCharging(projData.anchor, getWindUpTicks(), vertical);
     }
 
     @Override
     protected void setupEntityPreview(EntityAbilityDisc disc, EntityLivingBase caster,
                                       EnergyDisplayData resolved, ProjectileData projData, int index) {
-        disc.setupPreview(caster, discRadius, discThickness, resolved, lightningData, projData.anchor, windUpTicks, vertical);
+        disc.setupPreview(caster, discRadius, discThickness, resolved, lightningData, projData.anchor, getWindUpTicks(), vertical);
     }
 
     @Override

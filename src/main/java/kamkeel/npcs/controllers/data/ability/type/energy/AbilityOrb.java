@@ -78,13 +78,13 @@ public class AbilityOrb extends AbilityEnergyProjectile<EntityAbilityOrb> implem
 
     @Override
     protected void setupEntityCharging(EntityAbilityOrb orb, ProjectileData projData, int index) {
-        orb.setupCharging(projData.anchor, windUpTicks);
+        orb.setupCharging(projData.anchor, getWindUpTicks());
     }
 
     @Override
     protected void setupEntityPreview(EntityAbilityOrb orb, EntityLivingBase caster,
                                       EnergyDisplayData resolved, ProjectileData projData, int index) {
-        orb.setupPreview(caster, orbSize, resolved, lightningData, projData.anchor, windUpTicks);
+        orb.setupPreview(caster, orbSize, resolved, lightningData, projData.anchor, getWindUpTicks());
     }
 
     @Override

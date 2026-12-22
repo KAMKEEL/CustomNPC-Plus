@@ -159,10 +159,10 @@ public class AbilitySweeper extends AbilityEnergy implements IAbilitySweeper {
 
         // Create circle telegraph centered on caster
         Telegraph telegraph = Telegraph.circle(beamLength);
-        telegraph.setDurationTicks(windUpTicks);
+        telegraph.setDurationTicks(getWindUpTicks());
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
-        telegraph.setWarningStartTick(Math.max(5, windUpTicks / 4));
+        telegraph.setWarningStartTick(Math.max(5, getWindUpTicks() / 4));
         telegraph.setHeightOffset(telegraphHeightOffset);
 
         // Position at caster ground level, not target

@@ -89,13 +89,13 @@ public class AbilityBeam extends AbilityEnergyProjectile<EntityAbilityBeam> impl
 
     @Override
     protected void setupEntityCharging(EntityAbilityBeam beam, ProjectileData projData, int index) {
-        beam.setupCharging(projData.anchor, windUpTicks, 1.0f);
+        beam.setupCharging(projData.anchor, getWindUpTicks(), 1.0f);
     }
 
     @Override
     protected void setupEntityPreview(EntityAbilityBeam beam, EntityLivingBase caster,
                                       EnergyDisplayData resolved, ProjectileData projData, int index) {
-        beam.setupPreview(caster, beamWidth, headSize, resolved, lightningData, projData.anchor, windUpTicks, 1.0f);
+        beam.setupPreview(caster, beamWidth, headSize, resolved, lightningData, projData.anchor, getWindUpTicks(), 1.0f);
     }
 
     @Override

@@ -91,10 +91,10 @@ public class AbilityLaser extends AbilityEnergyProjectile<EntityAbilityLaser> im
         }
 
         Telegraph telegraph = Telegraph.line(getTelegraphLength(), getTelegraphWidth());
-        telegraph.setDurationTicks(windUpTicks);
+        telegraph.setDurationTicks(getWindUpTicks());
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
-        telegraph.setWarningStartTick(Math.max(5, windUpTicks / 4));
+        telegraph.setWarningStartTick(Math.max(5, getWindUpTicks() / 4));
         telegraph.setHeightOffset(telegraphHeightOffset);
 
         double groundY = findGroundLevel(caster.worldObj, caster.posX, caster.posY, caster.posZ);
@@ -138,13 +138,13 @@ public class AbilityLaser extends AbilityEnergyProjectile<EntityAbilityLaser> im
 
     @Override
     protected void setupEntityCharging(EntityAbilityLaser laser, ProjectileData projData, int index) {
-        laser.setupCharging(projData.anchor, windUpTicks);
+        laser.setupCharging(projData.anchor, getWindUpTicks());
     }
 
     @Override
     protected void setupEntityPreview(EntityAbilityLaser laser, EntityLivingBase caster,
                                       EnergyDisplayData resolved, ProjectileData projData, int index) {
-        laser.setupPreview(caster, laserWidth, resolved, lightningData, projData.anchor, windUpTicks, expansionSpeed, maxLength);
+        laser.setupPreview(caster, laserWidth, resolved, lightningData, projData.anchor, getWindUpTicks(), expansionSpeed, maxLength);
     }
 
     @Override

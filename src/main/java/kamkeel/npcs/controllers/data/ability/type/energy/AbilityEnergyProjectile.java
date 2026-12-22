@@ -388,7 +388,7 @@ public abstract class AbilityEnergyProjectile<E extends EntityEnergyProjectile> 
             }
 
             for (int i = 0; i < projectileCount; i++) {
-                spawnChargeVisual(caster, target, i, windUpTicks);
+                spawnChargeVisual(caster, target, i, getWindUpTicks());
             }
         }
     }
@@ -553,10 +553,10 @@ public abstract class AbilityEnergyProjectile<E extends EntityEnergyProjectile> 
         }
 
         Telegraph telegraph = Telegraph.circle(getProjectileTelegraphRadius());
-        telegraph.setDurationTicks(windUpTicks);
+        telegraph.setDurationTicks(getWindUpTicks());
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
-        telegraph.setWarningStartTick(Math.max(5, windUpTicks / 4));
+        telegraph.setWarningStartTick(Math.max(5, getWindUpTicks() / 4));
         telegraph.setHeightOffset(telegraphHeightOffset);
 
         double groundY = findGroundLevel(caster.worldObj, target.posX, target.posY, target.posZ);

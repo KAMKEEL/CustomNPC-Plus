@@ -76,13 +76,13 @@ public class AbilitySlicer extends AbilityEnergyProjectile<EntityEnergySlicer> {
 
     @Override
     protected void setupEntityCharging(EntityEnergySlicer slicer, ProjectileData projData, int index) {
-        slicer.setupSlicerCharging(projData.anchor, windUpTicks, sliceWidth, sliceThickness);
+        slicer.setupSlicerCharging(projData.anchor, getWindUpTicks(), sliceWidth, sliceThickness);
     }
 
     @Override
     protected void setupEntityPreview(EntityEnergySlicer slicer, EntityLivingBase caster,
                                       EnergyDisplayData resolved, ProjectileData projData, int index) {
-        slicer.setupPreview(caster, sliceWidth, sliceThickness, resolved, lightningData, projData.anchor, windUpTicks);
+        slicer.setupPreview(caster, sliceWidth, sliceThickness, resolved, lightningData, projData.anchor, getWindUpTicks());
     }
 
     @Override
