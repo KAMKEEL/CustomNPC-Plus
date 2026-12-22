@@ -146,8 +146,12 @@ public class GuiModernQuestDialog extends GuiNPCInterface implements IGuiClose {
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
             GL11.glDisable(GL11.GL_ALPHA_TEST);
 
+            // Each picture is placed from its own anchor, so it moves neither the next nor the words
+            GL11.glPushMatrix();
+            GL11.glTranslatef(image.x, image.y, 0.0f);
             GL11.glTranslatef(image.alignment % 3 * ((float) (scaledResolution.getScaledWidth()) / 2), (float) (Math.floor((float) (image.alignment / 3)) * ((float) (scaledResolution.getScaledHeight()) / 2)), 0.0F);
             image.onRender(mc);
+            GL11.glPopMatrix();
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(GL11.GL_LIGHTING);
@@ -171,8 +175,11 @@ public class GuiModernQuestDialog extends GuiNPCInterface implements IGuiClose {
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
             GL11.glDisable(GL11.GL_ALPHA_TEST);
 
+            GL11.glPushMatrix();
+            GL11.glTranslatef(image.x, image.y, 0.0f);
             GL11.glTranslatef(guiLeft + prevDialog.textOffsetX, optionStart + prevDialog.textOffsetY - image.height * image.scale, 0.0F);
             image.onRender(mc);
+            GL11.glPopMatrix();
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(GL11.GL_LIGHTING);
