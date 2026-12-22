@@ -201,7 +201,7 @@ public class GuiModernQuestDialog extends GuiNPCInterface implements IGuiClose {
             translate("questgui.killmobs"), translate("questgui.findlocation"), translate("questgui.defeat")};
         for (IQuestObjective objective : quest.questInterface.getObjectives(this.player)) {
             if (objective != null)
-                objectiveString.append("- " + questType[quest.getType()] + ": ").append(objective.getText()).append("\n");
+                objectiveString.append(quest.getType() < questType.length ? "- " + questType[quest.getType()] + ": " : "- ").append(objective.getText()).append("\n");
         }
         if (!hadQuest)
             activeQuests.remove(quest.id);
