@@ -1,6 +1,5 @@
 package noppes.npcs.scripted;
 
-import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.IInventory;
@@ -37,7 +36,8 @@ public class ScriptContainer implements IContainer {
 
     public void setSlot(int slot, IItemStack item) {
         if (slot >= 0 && slot < this.getSize()) {
-            ItemStack itemstack = item == null ? new ItemStack(Block.getBlockById(0)) : item.getMCItemStack();
+            // An empty slot is null here. A stack of air has no item, and saving or drawing it crashed.
+            ItemStack itemstack = item == null ? null : item.getMCItemStack();
             if (this.inventory != null) {
                 this.inventory.setInventorySlotContents(slot, itemstack);
             } else {
@@ -55,7 +55,7 @@ public class ScriptContainer implements IContainer {
 
         for (int i = 0; i < this.getSize(); ++i) {
             IItemStack toCompare = this.getSlot(i);
-            if (NoppesUtilPlayer.compareItems(item.getMCItemStack(), toCompare.getMCItemStack(), ignoreDamage, ignoreNBT)) {
+            if (toCompare != null && NoppesUtilPlayer.compareItems(item.getMCItemStack(), toCompare.getMCItemStack(), ignoreDamage, ignoreNBT)) {
                 count += toCompare.getStackSize();
             }
         }
@@ -86,7 +86,8 @@ public class ScriptContainer implements IContainer {
     }
 
     public void detectAndSendChanges() {
-        container.detectAndSendChanges();
+        if (container != null)
+            container.detectAndSendChanges();
     }
 
     public boolean isPlayerNotUsingContainer(IPlayer player) {
