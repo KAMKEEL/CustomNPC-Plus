@@ -183,7 +183,7 @@ public class ScriptScoreboard implements IScoreboard {
     }
 
     public boolean hasTeam(String name) {
-        return board.getPlayersTeam(name) != null;
+        return board.getTeam(name) != null;
     }
 
     public IScoreboardTeam addTeam(String name) {
@@ -193,14 +193,14 @@ public class ScriptScoreboard implements IScoreboard {
     }
 
     public IScoreboardTeam getTeam(String name) {
-        ScorePlayerTeam team = board.getPlayersTeam(name);
+        ScorePlayerTeam team = board.getTeam(name);
         if (team == null)
             return null;
         return new ScriptScoreboardTeam(team, board);
     }
 
     public void removeTeam(String name) {
-        ScorePlayerTeam team = board.getPlayersTeam(name);
+        ScorePlayerTeam team = board.getTeam(name);
         if (team != null)
             board.removeTeam(team);
     }
