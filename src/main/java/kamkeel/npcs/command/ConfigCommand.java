@@ -123,8 +123,8 @@ public class ConfigCommand extends CommandKamkeelBase {
         } else {
             ConfigItem.GunsEnabled = Boolean.parseBoolean(args[0]);
             ConfigItem.GunsEnabledProperty.set(ConfigItem.GunsEnabled);
-            if (ConfigMain.config.hasChanged()) {
-                ConfigMain.config.save();
+            if (ConfigItem.config.hasChanged()) {
+                ConfigItem.config.save();
             }
             sendResult(sender, "GunsEnabled is now \u00A7c" + ConfigItem.GunsEnabled);
         }

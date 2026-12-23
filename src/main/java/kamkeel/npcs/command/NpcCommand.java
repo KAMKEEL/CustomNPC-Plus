@@ -64,6 +64,7 @@ public class NpcCommand extends CommandKamkeelBase {
         int x = sender.getPlayerCoordinates().posX;
         int y = sender.getPlayerCoordinates().posY;
         int z = sender.getPlayerCoordinates().posZ;
+        selectedNpc = null;
         List<EntityNPCInterface> list = getEntities(EntityNPCInterface.class, sender.getEntityWorld(), x, y, z, 80);
         for (EntityNPCInterface npc : list) {
             String name = npc.display.getName().replace(" ", "_");
@@ -154,6 +155,10 @@ public class NpcCommand extends CommandKamkeelBase {
                 player = CommandBase.getPlayer(sender, args[0]);
             } catch (PlayerNotFoundException e) {
 
+            }
+            if (player == null && (selectedNpc.roleInterface instanceof RoleFollower || selectedNpc.roleInterface instanceof RoleCompanion)) {
+                sendError(sender, "Player " + args[0] + " was not found");
+                return;
             }
             if (selectedNpc.roleInterface instanceof RoleFollower)
                 ((RoleFollower) selectedNpc.roleInterface).setOwner(player);
