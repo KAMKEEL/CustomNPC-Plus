@@ -409,7 +409,7 @@ public class ScriptWorld implements IWorld {
     }
 
     public boolean isBlockHighHumidity(IPos pos) {
-        return this.canLightningStrikeAt(pos.getX(), pos.getY(), pos.getZ());
+        return this.isBlockHighHumidity(pos.getX(), pos.getY(), pos.getZ());
     }
 
     /**

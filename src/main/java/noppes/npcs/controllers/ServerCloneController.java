@@ -572,6 +572,8 @@ public class ServerCloneController implements ICloneHandler {
         nbttagcompound.removeTag("MovingPathNew");
         nbttagcompound.removeTag("Pos");
         nbttagcompound.removeTag("Riding");
+        // A placed clone of a spawner draws its own token, so it never takes the original's summons
+        nbttagcompound.removeTag("SpawnerToken");
 
         if (!nbttagcompound.hasKey("ModRev"))
             nbttagcompound.setInteger("ModRev", 1);

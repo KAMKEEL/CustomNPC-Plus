@@ -33,6 +33,8 @@ public class JobSpawner extends JobInterface {
     private Map<String, Long> cooldown = new HashMap<String, Long>();
 
     private String id = RandomStringUtils.random(8, true, true);
+    // This spawner's own, which a clone does not copy: clones of one spawner share its id
+    private String token = RandomStringUtils.random(8, true, true);
 
     public boolean doesntDie = false;
     public boolean despawnOnSummonerDeath = false;
@@ -63,6 +65,7 @@ public class JobSpawner extends JobInterface {
         saveCompound(compound6, "SpawnerNBT6", compound);
 
         compound.setString("SpawnerId", id);
+        compound.setString("SpawnerToken", token);
         compound.setBoolean("SpawnerDoesntDie", doesntDie);
         compound.setInteger("SpawnerType", spawnType);
         compound.setInteger("SpawnerXOffset", xOffset);
@@ -110,6 +113,8 @@ public class JobSpawner extends JobInterface {
         // An empty id would match every untagged entity nearby as a summon, so keep the random one.
         if (!compound.getString("SpawnerId").isEmpty())
             id = compound.getString("SpawnerId");
+        if (!compound.getString("SpawnerToken").isEmpty())
+            token = compound.getString("SpawnerToken");
         doesntDie = compound.getBoolean("SpawnerDoesntDie");
         spawnType = compound.getInteger("SpawnerType");
         xOffset = compound.getInteger("SpawnerXOffset");
@@ -147,10 +152,9 @@ public class JobSpawner extends JobInterface {
 
     @Override
     public void aiUpdateTask() {
-        // A summon of an old NPC kind replaces itself on its first tick; look for it before calling another.
-        // Only this spawner's own: a clone of it keeps the same id and fights beside it.
+        // A summon of an old NPC kind replaces itself on its first tick; look for it before calling another
         if (spawned.isEmpty())
-            spawned = getNearbyOwnSpawned();
+            spawned = getNearbySpawned();
         if (spawned.isEmpty()) {
             if (spawnType == 0) {
                 if (spawnEntity(number + 1) == null && !doesntDie)
@@ -397,7 +401,7 @@ public class JobSpawner extends JobInterface {
             EntityLivingBase living = (EntityLivingBase) entity;
             living.getEntityData().setString("NpcSpawnerId", id);
             living.getEntityData().setInteger("NpcSpawnerNr", number);
-            living.getEntityData().setString("NpcSpawnerUUID", npc.getUniqueID().toString());
+            living.getEntityData().setString("NpcSpawnerToken", token);
             setTarget(living, this.npc.getAttackTarget());
             living.setPosition(x + 0.5, y + 1 + 0.2F, z + 0.5);
 
@@ -453,20 +457,14 @@ public class JobSpawner extends JobInterface {
         List<EntityLivingBase> spawnList = new ArrayList<EntityLivingBase>();
         List<EntityLivingBase> list = npc.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, npc.boundingBox.expand(40, 40, 40));
         for (EntityLivingBase entity : list) {
-            if (entity.getEntityData().getString("NpcSpawnerId").equals(id) && !entity.isDead)
+            if (!entity.getEntityData().getString("NpcSpawnerId").equals(id) || entity.isDead)
+                continue;
+            // A summon from before tokens has none, and is found by the id alone
+            String summonToken = entity.getEntityData().getString("NpcSpawnerToken");
+            if (summonToken.isEmpty() || summonToken.equals(token))
                 spawnList.add(entity);
         }
         return spawnList;
-    }
-
-    private List<EntityLivingBase> getNearbyOwnSpawned() {
-        List<EntityLivingBase> own = new ArrayList<EntityLivingBase>();
-        String self = npc.getUniqueID().toString();
-        for (EntityLivingBase entity : getNearbySpawned()) {
-            if (entity.getEntityData().getString("NpcSpawnerUUID").equals(self))
-                own.add(entity);
-        }
-        return own;
     }
 
     public boolean isOnCooldown(String name) {
