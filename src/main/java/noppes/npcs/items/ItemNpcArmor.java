@@ -1,10 +1,13 @@
 package noppes.npcs.items;
 
 import cpw.mods.fml.common.registry.GameRegistry;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
 import noppes.npcs.CustomItems;
 
 public class ItemNpcArmor extends ItemArmor {
@@ -25,6 +28,14 @@ public class ItemNpcArmor extends ItemArmor {
         return "customnpcs:textures/armor/" + texture + "_1.png";
     }
 
+
+    // A cloth piece draws two passes, and ItemArmor gives the second leather's overlay icon.
+    // Draw the piece's own icon instead, as ItemSkirt and ItemNpcArmorColorable do.
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIconFromDamageForRenderPass(int damage, int pass) {
+        return this.getIconFromDamage(damage);
+    }
 
     @Override
     public Item setUnlocalizedName(String name) {
