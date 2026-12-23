@@ -108,17 +108,15 @@ public class ContainerNPCTrader extends ContainerNpcInterface {
             if (data.tradeData.getBalance() < currencyCost) {
                 return null;  // Can't afford currency cost
             }
+            // First of all: Vault may refuse what the balance covers, and then nothing is traded
+            if (!data.tradeData.withdraw(currencyCost)) {
+                return null;
+            }
         }
 
         // Consume item currency
         NoppesUtilPlayer.consumeItem(entityplayer, role.inventoryCurrency.getStackInSlot(i), role.ignoreDamage, role.ignoreNBT);
         NoppesUtilPlayer.consumeItem(entityplayer, role.inventoryCurrency.getStackInSlot(i + 18), role.ignoreDamage, role.ignoreNBT);
-
-        // Withdraw currency cost (after item consumption to maintain order)
-        if (currencyCost > 0) {
-            PlayerData data = PlayerData.get(entityplayer);
-            data.tradeData.withdraw(currencyCost);
-        }
 
         // Consume stock
         role.consumeStock(i, playerName, 1);
