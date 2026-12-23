@@ -241,10 +241,19 @@ public class ServerCloneController implements ICloneHandler {
         return folders.containsKey(name);
     }
 
+    /** The folder of that name whatever its case: on Windows both names are one directory. */
+    private String folderNamed(String name) {
+        for (String folder : folders.keySet()) {
+            if (folder.equalsIgnoreCase(name))
+                return folder;
+        }
+        return null;
+    }
+
     // ==================== Folder CRUD ====================
 
     public CloneFolder createFolder(String name) {
-        if (!CloneFolder.isValidName(name) || folders.containsKey(name)) {
+        if (!CloneFolder.isValidName(name) || folderNamed(name) != null) {
             return null;
         }
         CloneFolder folder = new CloneFolder(name);
@@ -258,6 +267,10 @@ public class ServerCloneController implements ICloneHandler {
 
     public boolean renameFolder(String oldName, String newName) {
         if (!folders.containsKey(oldName) || !CloneFolder.isValidName(newName) || folders.containsKey(newName)) {
+            return false;
+        }
+        String taken = folderNamed(newName);
+        if (taken != null && !taken.equals(oldName)) {
             return false;
         }
         CloneFolder folder = folders.get(oldName);
