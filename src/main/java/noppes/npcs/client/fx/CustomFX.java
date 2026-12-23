@@ -291,9 +291,9 @@ public class CustomFX extends EntityFX {
         float posZ = (float) ((prevPosZ + (this.posZ - prevPosZ) * (double) partialTick) - interpPosZ) + startZ;
 
         GL11.glPushMatrix();
-        renderPosX = startX + posX + this.posX;
-        renderPosY = startY + posY + this.posY;
-        renderPosZ = startZ + posZ + this.posZ;
+        renderPosX = (prevPosX + (this.posX - prevPosX) * (double) partialTick) + startX;
+        renderPosY = (prevPosY + (this.posY - prevPosY) * (double) partialTick) + startY;
+        renderPosZ = (prevPosZ + (this.posZ - prevPosZ) * (double) partialTick) + startZ;
 
         GL11.glTranslated(posX, posY, posZ);
         if (facePlayer) {
