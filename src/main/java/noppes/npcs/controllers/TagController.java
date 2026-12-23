@@ -92,7 +92,12 @@ public class TagController implements ITagHandler {
             for (int i = 0; i < list.tagCount(); i++) {
                 NBTTagCompound nbttagcompound = list.getCompoundTagAt(i);
                 Tag tag = new Tag();
-                tag.readNBT(nbttagcompound);
+                try {
+                    tag.readNBT(nbttagcompound);
+                } catch (IllegalArgumentException e) {
+                    LogWriter.error("Skipping tag " + i + " in tags.dat, its Uuid is not a uuid", e);
+                    continue;
+                }
                 tags.put(tag.id, tag);
                 tagUUIDs.put(tag.uuid, tag.id);
             }
