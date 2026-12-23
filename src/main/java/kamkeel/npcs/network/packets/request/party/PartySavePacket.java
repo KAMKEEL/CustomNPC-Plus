@@ -59,7 +59,7 @@ public final class PartySavePacket extends AbstractPacket {
         }
 
         Party party = PartyController.Instance().getParty(playerData.partyUUID);
-        if (!PartyPacketUtil.canManageParty(player, party)) {
+        if (!PartyPacketUtil.canManageParty(player, party) || party.getIsLocked()) {
             PartyInfoPacket.sendPartyData((EntityPlayerMP) player);
             return;
         }

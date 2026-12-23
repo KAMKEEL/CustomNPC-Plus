@@ -357,8 +357,8 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
         if (party != null && this.partyUUID == null && !this.partyInvites.contains(party.getPartyUUID())) {
             this.partyInvites.add(party.getPartyUUID());
 
-            AchievementPacket.sendAchievement((EntityPlayerMP) player, true, "party.inviteAlert", party.getPartyLeader().getCommandSenderName());
-            ChatAlertPacket.sendChatAlert((EntityPlayerMP) player, "\u00A7a", "party.inviteChat", " ", party.getPartyLeader().getCommandSenderName(), "!");
+            AchievementPacket.sendAchievement((EntityPlayerMP) player, true, "party.inviteAlert", party.getPartyLeaderName());
+            ChatAlertPacket.sendChatAlert((EntityPlayerMP) player, "\u00A7a", "party.inviteChat", " ", party.getPartyLeaderName(), "!");
         }
     }
 
@@ -370,8 +370,7 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
     }
 
     public void acceptInvite(UUID uuid) {
-        if (uuid != null) {
-            this.partyInvites.remove(uuid);
+        if (uuid != null && this.partyInvites.remove(uuid)) {
             Party party = PartyController.Instance().getParty(uuid);
             if (party != null) {
                 if (!party.getIsLocked()) {

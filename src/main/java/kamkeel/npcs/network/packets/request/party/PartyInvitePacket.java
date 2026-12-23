@@ -95,6 +95,8 @@ public final class PartyInvitePacket extends AbstractPacket {
             HashSet<UUID> partyInvites = playerData.getPartyInvites();
             for (UUID uuid : partyInvites) {
                 Party party = PartyController.Instance().getParty(uuid);
+                if (party == null)
+                    continue; // It broke up after the invite was sent.
                 NBTTagCompound partyCompound = new NBTTagCompound();
                 partyCompound.setString("PartyLeader", party.getPartyLeaderName());
                 partyCompound.setString("PartyUUID", party.getPartyUUID().toString());
