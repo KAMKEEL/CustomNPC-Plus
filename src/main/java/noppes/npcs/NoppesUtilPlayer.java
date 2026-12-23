@@ -526,9 +526,9 @@ public class NoppesUtilPlayer {
         }
 
         data.quest.questInterface.handleComplete(player);
-        if (data.quest.rewardExp > 0) {
+        if (event.expReward > 0) {
             player.worldObj.playSoundAtEntity(player, "random.orb", 0.1F, 0.5F * ((player.worldObj.rand.nextFloat() - player.worldObj.rand.nextFloat()) * 0.7F + 1.8F));
-            player.addExperience(data.quest.rewardExp);
+            player.addExperience(event.expReward);
         }
         data.quest.factionOptions.addPoints(player);
         if (data.quest.mail.isValid()) {
@@ -604,6 +604,7 @@ public class NoppesUtilPlayer {
                 }
             }
 
+            int expReward = 0;
             if (meetsReward) {
                 QuestEvent.QuestTurnedInEvent event = new QuestEvent.QuestTurnedInEvent((IPlayer) NpcAPI.Instance().getIEntity(player), data.quest);
 
@@ -631,6 +632,7 @@ public class NoppesUtilPlayer {
                 if (event.isCancelled())
                     continue;
 
+                expReward = event.expReward;
                 IItemStack[] var12 = event.itemRewards;
                 int var14 = var12.length;
                 for (int var10 = 0; var10 < var14; ++var10) {
@@ -642,9 +644,9 @@ public class NoppesUtilPlayer {
             }
             data.quest.questInterface.handlePartyComplete(player, party, isLeader, partyOptions.objectiveRequirement);
             if (meetsReward) {
-                if (data.quest.rewardExp > 0) {
+                if (expReward > 0) {
                     player.worldObj.playSoundAtEntity(player, "random.orb", 0.1F, 0.5F * ((player.worldObj.rand.nextFloat() - player.worldObj.rand.nextFloat()) * 0.7F + 1.8F));
-                    player.addExperience(data.quest.rewardExp);
+                    player.addExperience(expReward);
                 }
 
                 data.quest.factionOptions.addPoints(player);
