@@ -147,9 +147,10 @@ public class JobSpawner extends JobInterface {
 
     @Override
     public void aiUpdateTask() {
-        // A summon of an old NPC kind replaces itself on its first tick; look for it before calling another
+        // A summon of an old NPC kind replaces itself on its first tick; look for it before calling another.
+        // Only this spawner's own: a clone of it keeps the same id and fights beside it.
         if (spawned.isEmpty())
-            spawned = getNearbySpawned();
+            spawned = getNearbyOwnSpawned();
         if (spawned.isEmpty()) {
             if (spawnType == 0) {
                 if (spawnEntity(number + 1) == null && !doesntDie)
@@ -396,6 +397,7 @@ public class JobSpawner extends JobInterface {
             EntityLivingBase living = (EntityLivingBase) entity;
             living.getEntityData().setString("NpcSpawnerId", id);
             living.getEntityData().setInteger("NpcSpawnerNr", number);
+            living.getEntityData().setString("NpcSpawnerUUID", npc.getUniqueID().toString());
             setTarget(living, this.npc.getAttackTarget());
             living.setPosition(x + 0.5, y + 1 + 0.2F, z + 0.5);
 
@@ -455,6 +457,16 @@ public class JobSpawner extends JobInterface {
                 spawnList.add(entity);
         }
         return spawnList;
+    }
+
+    private List<EntityLivingBase> getNearbyOwnSpawned() {
+        List<EntityLivingBase> own = new ArrayList<EntityLivingBase>();
+        String self = npc.getUniqueID().toString();
+        for (EntityLivingBase entity : getNearbySpawned()) {
+            if (entity.getEntityData().getString("NpcSpawnerUUID").equals(self))
+                own.add(entity);
+        }
+        return own;
     }
 
     public boolean isOnCooldown(String name) {
