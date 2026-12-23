@@ -185,11 +185,13 @@ public class ScriptPlayer<T extends EntityPlayerMP> extends ScriptLivingBase<T> 
     }
 
     public void setSaturation(float saturation) {
-        float prevSaturation = this.getHunger();
         if (saturation < 0)
             saturation = 0;
 
-        player.getFoodStats().addStats(0, saturation - prevSaturation);
+        NBTTagCompound food = new NBTTagCompound();
+        player.getFoodStats().writeNBT(food);
+        food.setFloat("foodSaturationLevel", saturation);
+        player.getFoodStats().readNBT(food);
     }
 
     public void showDialog(IDialog dialog) {
