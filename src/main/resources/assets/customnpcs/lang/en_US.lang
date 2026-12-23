@@ -2472,3 +2472,5 @@ ability.damage=Damage
 ability.allowed=Allowed
 gui.move.confirmLine=Move %d item(s) to:
 gui.category=Category
+death.attack.npc_ability=%1$s was slain by %2$s
+death.attack.npc_ability.item=%1$s was slain by %2$s using %3$s
