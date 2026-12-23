@@ -55,10 +55,6 @@ public class QuestManual extends QuestInterface {
     }
 
     @Override
-    public void handleComplete(EntityPlayer player) {
-    }
-
-    @Override
     public Vector<String> getQuestLogStatus(EntityPlayer player) {
         Vector<String> vec = new Vector<String>();
         PlayerData playerdata = PlayerData.get(player);

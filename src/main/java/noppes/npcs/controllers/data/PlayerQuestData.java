@@ -20,7 +20,6 @@ import noppes.npcs.controllers.PlayerQuestController;
 import noppes.npcs.controllers.QuestController;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.quests.QuestInterface;
-import noppes.npcs.quests.QuestItem;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -175,7 +174,6 @@ public class PlayerQuestData implements IPlayerQuestData {
                 NoppesUtilPlayer.sendTrackedQuestData((EntityPlayerMP) player);
             }
         }
-        QuestItem.pickedUp = null;
         return bo;
     }
 

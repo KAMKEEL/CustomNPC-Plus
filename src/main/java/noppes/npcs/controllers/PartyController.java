@@ -21,7 +21,6 @@ import noppes.npcs.controllers.data.PlayerData;
 import noppes.npcs.controllers.data.Quest;
 import noppes.npcs.controllers.data.QuestData;
 import noppes.npcs.quests.QuestInterface;
-import noppes.npcs.quests.QuestItem;
 import noppes.npcs.scripted.event.PartyEvent;
 
 import java.util.HashMap;
@@ -262,8 +261,6 @@ public class PartyController implements IPartyHandler {
             }
         }
 
-        QuestItem.pickedUpParty = null;
-        QuestItem.pickedUpPlayer = null;
         return true;
     }
 }

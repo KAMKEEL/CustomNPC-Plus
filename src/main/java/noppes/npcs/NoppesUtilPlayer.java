@@ -353,8 +353,10 @@ public class NoppesUtilPlayer {
         HashMap<String, String> questAlerts = NBTTags.getStringStringMap(compound.getTagList("Alerts", 10));
         for (Map.Entry<String, String> entry : questAlerts.entrySet()) {
             Quest quest = getQuestFromStringKey(entry.getKey());
-            if (quest != null) {
-                playerData.questData.activeQuests.get(quest.id).sendAlerts = Boolean.parseBoolean(entry.getValue());
+            // It may have been handed in while the log was open.
+            QuestData active = quest == null ? null : playerData.questData.activeQuests.get(quest.id);
+            if (active != null) {
+                active.sendAlerts = Boolean.parseBoolean(entry.getValue());
             }
         }
 

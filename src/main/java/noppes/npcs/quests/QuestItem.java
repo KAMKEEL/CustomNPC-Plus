@@ -24,11 +24,6 @@ import java.util.Vector;
 
 public class QuestItem extends QuestInterface implements IQuestItem {
     public NpcMiscInventory items = new NpcMiscInventory(3);
-    public static EntityPlayer pickedUpPlayerSolo;
-    public static ItemStack pickedUp;
-
-    public static ItemStack pickedUpParty;
-    public static EntityPlayer pickedUpPlayer;
 
     public boolean leaveItems = false;
     public boolean ignoreDamage = false;
@@ -55,8 +50,13 @@ public class QuestItem extends QuestInterface implements IQuestItem {
         if (playerData == null || playerData.player == null)
             return false;
 
+        return carriesEverything(playerData.player);
+    }
+
+    /** Slots asking for the same item are one requirement for their sum. */
+    private boolean carriesEverything(EntityPlayer player) {
         List<ItemStack> requiredStacks = NoppesUtilPlayer.countStacks(this.items, this.ignoreDamage, this.ignoreNBT);
-        List<ItemStack> availableStacks = aggregateAvailableStacks(collectAvailableStacks(playerData.player, pickedUp));
+        List<ItemStack> availableStacks = aggregateAvailableStacks(collectAvailableStacks(player));
 
         for (ItemStack required : requiredStacks) {
             boolean done = false;
@@ -74,7 +74,7 @@ public class QuestItem extends QuestInterface implements IQuestItem {
     }
 
     public HashMap<Integer, ItemStack> getProcessSet(EntityPlayer player) {
-        return buildProgressMap(collectAvailableStacks(player, pickedUp));
+        return buildProgressMap(collectAvailableStacks(player));
     }
 
     @Override
@@ -348,20 +348,8 @@ public class QuestItem extends QuestInterface implements IQuestItem {
         if (objectives == EnumPartyObjectives.All) {
             for (UUID uuid : party.getPlayerUUIDs()) {
                 EntityPlayer player = NoppesUtilServer.getPlayer(uuid);
-                if (player != null) {
-                    HashMap<Integer, ItemStack> perPlayerMap = getProcessSetParty(player);
-                    for (ItemStack reqItem : items.items.values()) {
-                        boolean done = false;
-                        for (ItemStack item : perPlayerMap.values()) {
-                            if (NoppesUtilPlayer.compareItems(reqItem, item, ignoreDamage, ignoreNBT) && item.stackSize >= reqItem.stackSize) {
-                                done = true;
-                                break;
-                            }
-                        }
-                        if (!done)
-                            return false;
-                    }
-                }
+                if (player != null && !carriesEverything(player))
+                    return false;
             }
         } else if (objectives == EnumPartyObjectives.Shared || objectives == EnumPartyObjectives.Leader) {
             HashMap<Integer, Integer> totals = new HashMap<Integer, Integer>();
@@ -411,13 +399,10 @@ public class QuestItem extends QuestInterface implements IQuestItem {
     }
 
     public HashMap<Integer, ItemStack> getProcessSetParty(EntityPlayer player) {
-        ItemStack extra = null;
-        if (pickedUpPlayer != null && player != null && player.getCommandSenderName().equals(pickedUpPlayer.getCommandSenderName()))
-            extra = pickedUpParty;
-        return buildProgressMap(collectAvailableStacks(player, extra));
+        return buildProgressMap(collectAvailableStacks(player));
     }
 
-    private List<ItemStack> collectAvailableStacks(EntityPlayer player, ItemStack extra) {
+    private List<ItemStack> collectAvailableStacks(EntityPlayer player) {
         List<ItemStack> available = new ArrayList<>();
         if (player == null)
             return available;
@@ -426,10 +411,6 @@ public class QuestItem extends QuestInterface implements IQuestItem {
             if (stack != null && stack.stackSize > 0) {
                 available.add(stack.copy());
             }
-        }
-
-        if (extra != null && extra.stackSize > 0) {
-            available.add(extra.copy());
         }
 
         return available;
@@ -541,19 +522,12 @@ public class QuestItem extends QuestInterface implements IQuestItem {
         public int getProgress() {
             int count = 0;
             if (player != null) {
-                ItemStack item = QuestItem.pickedUp;
-                if (!NoppesUtilServer.IsItemStackNull(item) && NoppesUtilPlayer.compareItems(this.questItem, item, this.parent.ignoreDamage, this.parent.ignoreNBT)) {
-                    count += item.stackSize;
-                }
-
-                for (int i = 0; i < this.player.inventory.getSizeInventory(); ++i) {
-                    item = this.player.inventory.getStackInSlot(i);
+                for (ItemStack item : this.player.inventory.mainInventory) {
                     if (!NoppesUtilServer.IsItemStackNull(item) && NoppesUtilPlayer.compareItems(this.questItem, item, this.parent.ignoreDamage, this.parent.ignoreNBT)) {
                         count += item.stackSize;
                     }
                 }
             } else if (party != null && party.getObjectiveRequirement() != null) {
-                ItemStack item;
                 EnumPartyObjectives objectives = party.getObjectiveRequirement();
                 for (String name : party.getPlayerNames()) {
                     EntityPlayer playerMP = NoppesUtilServer.getPlayerByName(name);
@@ -564,8 +538,7 @@ public class QuestItem extends QuestInterface implements IQuestItem {
                         continue;
 
                     int amount = 0;
-                    for (int i = 0; i < playerMP.inventory.getSizeInventory(); ++i) {
-                        item = playerMP.inventory.getStackInSlot(i);
+                    for (ItemStack item : playerMP.inventory.mainInventory) {
                         if (!NoppesUtilServer.IsItemStackNull(item) && NoppesUtilPlayer.compareItems(this.questItem, item, this.parent.ignoreDamage, this.parent.ignoreNBT)) {
                             amount += item.stackSize;
                         }

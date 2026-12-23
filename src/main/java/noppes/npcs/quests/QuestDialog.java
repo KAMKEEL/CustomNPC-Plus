@@ -263,7 +263,7 @@ public class QuestDialog extends QuestInterface implements IQuestDialog {
             }
             return true;
         } else {
-            HashMap<Integer, Boolean> readValues = new HashMap<>();
+            Set<Integer> readValues = new HashSet<>();
             for (UUID uuid : party.getPlayerUUIDs()) {
                 EntityPlayer player = NoppesUtilServer.getPlayer(uuid);
                 PlayerData playerData;
@@ -275,16 +275,12 @@ public class QuestDialog extends QuestInterface implements IQuestDialog {
                 if (playerData != null) {
                     for (int dialogId : dialogs.values()) {
                         if (playerData.dialogData.dialogsRead.contains(dialogId)) {
-                            readValues.put(dialogId, true);
+                            readValues.add(dialogId);
                         }
                     }
                 }
             }
-            for (boolean result : readValues.values()) {
-                if (!result)
-                    return false;
-            }
-            return true;
+            return readValues.containsAll(dialogs.values());
         }
     }
 

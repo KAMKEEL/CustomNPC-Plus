@@ -71,7 +71,6 @@ import noppes.npcs.controllers.data.PlayerQuestData;
 import noppes.npcs.controllers.data.Quest;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.items.ItemNpcTool;
-import noppes.npcs.quests.QuestItem;
 import noppes.npcs.scripted.NpcAPI;
 import noppes.npcs.scripted.item.ScriptCustomizableItem;
 
@@ -384,12 +383,9 @@ public class ScriptPlayerEventHandler {
         if (!event.player.worldObj.isRemote && !(event.player instanceof FakePlayer)) {
             PlayerData playerData = PlayerData.get(event.player);
             PlayerQuestData questData = playerData.questData;
-            QuestItem.pickedUp = event.pickedUp.getEntityItem();
 
             Party playerParty = playerData.getPlayerParty();
             if (playerParty != null) {
-                QuestItem.pickedUpParty = event.pickedUp.getEntityItem();
-                QuestItem.pickedUpPlayer = event.player;
                 PartyController.Instance().checkQuestCompletion(playerParty, EnumQuestType.Item);
             }
 
