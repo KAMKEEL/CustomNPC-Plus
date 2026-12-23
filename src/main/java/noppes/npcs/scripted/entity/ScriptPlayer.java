@@ -533,7 +533,7 @@ public class ScriptPlayer<T extends EntityPlayerMP> extends ScriptLivingBase<T> 
             for (int i = 0; i < player.inventory.mainInventory.length; i++) {
                 ItemStack is = player.inventory.mainInventory[i];
                 if (is != null && NoppesUtilPlayer.compareItems(is, item.getMCItemStack(), ignoreDamage, ignoreNBT)) {
-                    if (amount > is.stackSize) {
+                    if (amount >= is.stackSize) {
                         player.inventory.mainInventory[i] = null;
                         amount -= is.stackSize;
                     } else {
