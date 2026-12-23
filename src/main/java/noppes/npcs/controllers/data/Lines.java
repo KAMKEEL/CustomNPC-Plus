@@ -61,13 +61,14 @@ public class Lines implements ILines {
             return lines.get(random.nextInt(lines.size()));
         }
         lastLine++;
-        while (true) {
+        for (int tries = 0; tries < 8; tries++) {
             lastLine %= 8;
             Line line = lines.get(lastLine);
             if (line != null)
                 return line.copy();
             lastLine++;
         }
+        return null;
     }
 
     public ILine getLine(int lineIndex) {
