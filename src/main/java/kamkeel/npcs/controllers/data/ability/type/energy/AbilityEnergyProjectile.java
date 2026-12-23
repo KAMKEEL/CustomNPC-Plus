@@ -405,8 +405,11 @@ public abstract class AbilityEnergyProjectile<E extends EntityEnergyProjectile> 
     public void resetForBurst() {
         removeAllChargeVisuals(chargeVisualCaster);
 
-        // Non-overlap: kill old entities before next burst creates new ones
-        if (!burstOverlap) {
+        // Non-overlap: kill old entities before next burst creates new ones.
+        // Free on Cast lets them live on, or each repeat would take back what it just threw.
+        if (freeOnCast && !isPreview()) {
+            detach();
+        } else if (!burstOverlap) {
             cleanup();
         }
         // Clear reference so the next iteration creates fresh entities.
