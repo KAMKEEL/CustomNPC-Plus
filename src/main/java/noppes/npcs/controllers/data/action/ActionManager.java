@@ -12,7 +12,6 @@ import noppes.npcs.controllers.data.action.action.ConditionalAction;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -487,16 +486,15 @@ public class ActionManager implements IActionManager {
         conditionalQueue.tick();
 
         // ─── Other Queues ─────────────────────────────────────────
-        Iterator<IActionQueue> it = otherQueues.values().iterator();
-        while (it.hasNext()) {
-            IActionQueue other = it.next();
+        // A copy: a task may create a queue, which threw out of the server tick.
+        for (IActionQueue other : new ArrayList<>(otherQueues.values())) {
             ((ActionQueue) other).tick();
 
             if (other.isDead()) {
                 other.clear();
                 if (debug)
                     LOGGER.log(String.format("Removing queue '%s' from '%s'", other.getName(), getInternalName()), this);
-                it.remove();
+                otherQueues.remove(other.getName(), other);
             }
         }
         // ─── All Listeners ─────────────────────────────────────────

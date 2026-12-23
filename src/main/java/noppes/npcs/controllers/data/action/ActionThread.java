@@ -92,6 +92,8 @@ public class ActionThread {
 
                     lock.wait(); // Wait until notified
                 } catch (InterruptedException e) {
+                    // The action was killed. Waiting on would spin, as an interrupted wait throws at once.
+                    threadPaused = false;
                     Thread.currentThread().interrupt();
                 }
             }

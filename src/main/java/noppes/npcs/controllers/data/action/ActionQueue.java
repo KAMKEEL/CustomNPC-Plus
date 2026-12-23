@@ -317,8 +317,10 @@ public class ActionQueue implements IActionQueue {
             manager.LOGGER.push(manager).log(String.format("Started ticking queue '%s' ", name), manager).push(this);
 
         if (!isParallel) {
-            if (tick((Action) getCurrentAction()))
-                queue.pollFirst();
+            // By identity: a task may put another action in front, which the head would drop.
+            Action current = (Action) getCurrentAction();
+            if (tick(current))
+                queue.remove(current);
         } else {
             Iterator<IAction> pit = queue.iterator();
             while (pit.hasNext())

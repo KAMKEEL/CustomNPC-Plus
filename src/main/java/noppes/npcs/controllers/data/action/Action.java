@@ -547,6 +547,8 @@ public class Action implements IAction {
         for (int i = 0; i < tasks.length; i++)
             actions[i] = manager.create(tasks[i]);
 
+        if (actions.length > 0)
+            after(actions[0]);
         after(actions);
     }
 
