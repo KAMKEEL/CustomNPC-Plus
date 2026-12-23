@@ -112,6 +112,17 @@ public class AbilityCutter extends Ability implements IAbilityCutter {
         return true;
     }
 
+    @Override
+    public boolean playsOwnActiveSound() {
+        return true;
+    }
+
+    @Override
+    public int getMaxActiveTicks() {
+        // A long spin outlasts the safety timeout on purpose
+        return Math.max(super.getMaxActiveTicks(), sweepMode == SweepMode.SPIN ? spinDurationTicks + 20 : 0);
+    }
+
     /**
      * Creates a CONE telegraph that lasts through both windup and active sweep phases.
      * Warning color transitions when the sweep actually begins (at windUpTicks).

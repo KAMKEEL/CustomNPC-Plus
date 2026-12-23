@@ -650,6 +650,14 @@ public abstract class Ability implements IAbility, IAbilityAction {
     }
 
     /**
+     * Returns true if this ability plays its active sound itself, as it acts,
+     * so none is played as the active phase begins after a windup.
+     */
+    public boolean playsOwnActiveSound() {
+        return false;
+    }
+
+    /**
      * Returns true if this ability controls NPC movement during ACTIVE phase.
      * When true, AI pathfinding will be blocked during ability execution.
      * Override in abilities that move the NPC (Charge, Dash, Slam, etc.)

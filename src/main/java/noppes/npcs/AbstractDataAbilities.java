@@ -848,7 +848,7 @@ public abstract class AbstractDataAbilities {
                     }
 
                     // Play active sound and animation
-                    if (!currentAbility.keepTelegraphDuringActive()) {
+                    if (!currentAbility.playsOwnActiveSound()) {
                         playAbilitySound(currentAbility.getActiveSound());
                     }
                     playAbilityAnimation(currentAbility.getActiveAnimation());

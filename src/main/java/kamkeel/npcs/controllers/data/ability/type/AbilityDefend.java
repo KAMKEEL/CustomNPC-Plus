@@ -285,6 +285,17 @@ public abstract class AbilityDefend extends Ability implements IAbilityDefend {
         return true;
     }
 
+    @Override
+    public boolean playsOwnActiveSound() {
+        return true;
+    }
+
+    @Override
+    public int getMaxActiveTicks() {
+        // A long defense outlasts the safety timeout on purpose
+        return Math.max(super.getMaxActiveTicks(), durationTicks + 20);
+    }
+
     // ═══════════════════════════════════════════════════════════════════
     // NBT
     // ═══════════════════════════════════════════════════════════════════

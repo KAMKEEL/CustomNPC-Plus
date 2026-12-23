@@ -93,6 +93,12 @@ public class CustomAbility extends Ability implements ICustomAbility {
     }
 
     @Override
+    public int getMaxActiveTicks() {
+        // A long duration outlasts the safety timeout on purpose
+        return Math.max(super.getMaxActiveTicks(), durationTicks + 20);
+    }
+
+    @Override
     public boolean hasOwnTelegraphControls() {
         return true;
     }
