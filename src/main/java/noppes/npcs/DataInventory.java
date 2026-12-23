@@ -128,16 +128,16 @@ public class DataInventory implements IInventory {
                     list.add(e);
             }
         }
-        for (EntityItem e : list) {
-            drops.add(e.getEntityItem());
-        }
-
         int enchant = 0;
         if (damagesource.getEntity() instanceof EntityPlayer) {
             enchant = EnchantmentHelper.getLootingModifier((EntityLivingBase) damagesource.getEntity());
         }
 
         if (!net.minecraftforge.common.ForgeHooks.onLivingDrops(npc, damagesource, list, enchant, true, 0)) {
+            // Read after the event, so what another mod took or added is what drops
+            for (EntityItem e : list) {
+                drops.add(e.getEntityItem());
+            }
             return drops;
         } else {
             return new ArrayList<>();

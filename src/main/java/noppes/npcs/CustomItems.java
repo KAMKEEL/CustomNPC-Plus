@@ -379,8 +379,8 @@ public class CustomItems {
                 EnumFacing enumfacing = BlockDispenser.func_149937_b(source.getBlockMetadata());
                 int x = source.getXInt() + enumfacing.getFrontOffsetX();
                 int z = source.getZInt() + enumfacing.getFrontOffsetZ();
-                ((ItemSoulstoneFilled) soulstoneFull).spawn(null, item, source.getWorld(), x, source.getYInt(), z);
-                item.splitStack(1);
+                if (((ItemSoulstoneFilled) soulstoneFull).spawn(null, item, source.getWorld(), x, source.getYInt(), z))
+                    item.splitStack(1);
                 return item;
             }
         });
