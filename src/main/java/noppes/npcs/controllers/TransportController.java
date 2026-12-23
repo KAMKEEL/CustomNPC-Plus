@@ -238,16 +238,21 @@ public class TransportController implements ITransportHandler {
         TransportCategory category = categories.get(categoryId);
         if (category == null)
             return null;
+        return store(category, location);
+    }
+
+    private TransportLocation store(TransportCategory category, TransportLocation location) {
         location.category = category;
-        if (location.id < 0 || !locations.get(location.id).name.equals(location.name)) {
+        TransportLocation current = locations.get(location.id);
+        if (current == null || !current.name.equals(location.name)) {
             while (containsLocationName(location.name))
                 location.name += "_";
         }
-        if (location.id < 0)
+        if (current == null)
             location.id = getUniqueIdLocation();
 
-        category.locations.put(location.id, location);
-        locations.put(location.id, location);
+        // Out of the category it was in, whose copy could win over this one at the next load.
+        setLocation(location);
         saveCategories();
 
         return location;
@@ -260,21 +265,10 @@ public class TransportController implements ITransportHandler {
         RoleTransporter role = (RoleTransporter) npc.roleInterface;
         TransportLocation location = new TransportLocation();
         location.readNBT(compound);
-        location.category = category;
         if (role.hasTransport())
             location.id = role.transportId;
-        if (location.id < 0 || !locations.get(location.id).name.equals(location.name)) {
-            while (containsLocationName(location.name))
-                location.name += "_";
-        }
-        if (location.id < 0)
-            location.id = getUniqueIdLocation();
 
-        category.locations.put(location.id, location);
-        locations.put(location.id, location);
-        saveCategories();
-
-        return location;
+        return store(category, location);
     }
 
     public ITransportCategory[] categories() {
