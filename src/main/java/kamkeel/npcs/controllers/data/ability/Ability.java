@@ -30,6 +30,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.util.AxisAlignedBB;
@@ -1590,6 +1591,21 @@ public abstract class Ability implements IAbility, IAbilityAction {
         }
 
         return nbt;
+    }
+
+    /** Removes every script a client sent, at any depth; scripts are saved only by the script packets. */
+    public static void removeScriptData(NBTTagCompound nbt) {
+        nbt.removeTag("ScriptData");
+        for (Object key : nbt.func_150296_c()) {
+            NBTBase tag = nbt.getTag((String) key);
+            if (tag instanceof NBTTagCompound) {
+                removeScriptData((NBTTagCompound) tag);
+            } else if (tag instanceof NBTTagList && ((NBTTagList) tag).func_150303_d() == 10) {
+                NBTTagList list = (NBTTagList) tag;
+                for (int i = 0; i < list.tagCount(); i++)
+                    removeScriptData(list.getCompoundTagAt(i));
+            }
+        }
     }
 
     public void readNBT(NBTTagCompound nbt) {

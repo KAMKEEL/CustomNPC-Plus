@@ -16,6 +16,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import noppes.npcs.CustomNpcs;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.constants.EnumGuiType;
@@ -191,6 +192,12 @@ public class MailActionPacket extends AbstractPacket {
             if (!s.equals(playerMP.getCommandSenderName()))
                 s += " (" + playerMP.getCommandSenderName() + ")";
             mail.readNBT(ByteBufUtils.readBigNBT(data));
+            // A player's letter offers no quest, and holds only what the letter window can write.
+            mail.questId = -1;
+            mail.questTitle = "";
+            mail.beenRead = false;
+            if (mail.subject.length() > 500 || !fitsTheLetterWindow(mail.message))
+                return;
             mail.sender = s;
             mail.items = ((ContainerMail) playerMP.openContainer).mail.items;
 
@@ -204,6 +211,17 @@ public class MailActionPacket extends AbstractPacket {
             NBTTagCompound comp = new NBTTagCompound();
             comp.setString("username", mailReceiver);
             NoppesUtilServer.sendGuiClose(playerMP, 1, comp);
+        }
+
+        private static boolean fitsTheLetterWindow(NBTTagCompound message) {
+            NBTTagList pages = message.getTagList("pages", 8);
+            if (pages.tagCount() > 50)
+                return false;
+            for (int i = 0; i < pages.tagCount(); i++) {
+                if (pages.getStringTagAt(i).length() > 256)
+                    return false;
+            }
+            return true;
         }
 
         @Override

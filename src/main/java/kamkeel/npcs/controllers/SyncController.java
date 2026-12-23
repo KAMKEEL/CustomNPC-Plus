@@ -117,7 +117,7 @@ public class SyncController {
     // ═══════════════════════════════════════════════════════════════════════
 
     public static void beginLogin(EntityPlayerMP player) {
-        playerSyncState.computeIfAbsent(player.getUniqueID(), PlayerSyncState::new);
+        playerSyncState.computeIfAbsent(player.getUniqueID(), PlayerSyncState::new).awaitHandshake();
         PacketHandler.Instance.sendToPlayer(new LoginPacket(getServerCacheKey(), getServerRevisionSnapshot()), player);
     }
 
@@ -179,6 +179,9 @@ public class SyncController {
                                                       Map<SyncType, Integer> clientRevisions) {
         String currentServerKey = getServerCacheKey();
         PlayerSyncState state = playerSyncState.computeIfAbsent(player.getUniqueID(), PlayerSyncState::new);
+        // Answered once per login: a report sent again would buy the whole cached copy again.
+        if (!state.takeHandshake())
+            return;
 
         boolean serverIdentityMismatch = !currentServerKey.equals(serverKey);
         boolean previousServerMismatch = !currentServerKey.isEmpty() && (previousServerKey == null || !currentServerKey.equals(
@@ -497,6 +500,7 @@ public class SyncController {
 
     private static final class PlayerSyncState {
         private final Map<SyncType, Integer> revisions = new HashMap<>();
+        private boolean awaitingHandshake;
 
         private PlayerSyncState(UUID ignored) {
         }
@@ -517,6 +521,16 @@ public class SyncController {
 
         private synchronized void reset() {
             revisions.clear();
+        }
+
+        private synchronized void awaitHandshake() {
+            awaitingHandshake = true;
+        }
+
+        private synchronized boolean takeHandshake() {
+            boolean awaited = awaitingHandshake;
+            awaitingHandshake = false;
+            return awaited;
         }
     }
 }

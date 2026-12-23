@@ -10,6 +10,7 @@ import kamkeel.npcs.network.PacketUtil;
 import kamkeel.npcs.network.enums.EnumItemPacketType;
 import kamkeel.npcs.network.enums.EnumRequestPacket;
 import kamkeel.npcs.util.ByteBufUtils;
+import kamkeel.npcs.controllers.data.ability.Ability;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.CustomNpcsPermissions;
@@ -65,6 +66,7 @@ public final class AbilitiesNpcSavePacket extends AbstractPacket {
 
         NBTTagCompound compound = ByteBufUtils.readNBT(in);
         if (compound == null) return;
+        Ability.removeScriptData(compound);
         npc.abilities.readFromNBT(compound);
     }
 }

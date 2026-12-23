@@ -67,6 +67,7 @@ public final class CustomAbilitySavePacket extends AbstractPacket {
 
         NBTTagCompound compound = ByteBufUtils.readNBT(in);
         if (compound == null) return;
+        Ability.removeScriptData(compound);
         Ability ability = AbilityController.Instance.fromNBT(compound);
         if (ability != null) {
             AbilityController.Instance.saveCustomAbility(ability);

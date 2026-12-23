@@ -280,6 +280,11 @@ public class NoppesUtilPlayer {
         ContainerNPCBankInterface container = (ContainerNPCBankInterface) con;
         Bank bank = BankController.getInstance().getBank(container.bankid);
 
+        // Only the next tab is for sale: a later tab's price would buy the next one.
+        BankData owned = PlayerDataController.Instance.getBankData(player, bank.id).getBank(bank.id);
+        if (container.slot != Math.max(bank.startSlots, owned.unlockedSlots))
+            return;
+
         ItemStack item = bank.currencyInventory.getStackInSlot(container.slot);
         if (item == null)
             return;

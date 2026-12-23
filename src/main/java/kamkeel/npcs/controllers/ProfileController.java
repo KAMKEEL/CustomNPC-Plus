@@ -532,6 +532,11 @@ public class ProfileController implements IProfileHandler {
             if (EventHooks.onProfileChange(handler, scriptPlayer, profile, newSlotId, prevSlot, false))
                 return ProfileOperation.error(MSG_CANCELLED);
 
+            // A window still open over the outgoing slot, such as a bank's, would keep its stacks
+            // after the slot is saved, and taking them out then would copy them.
+            if (profile.player instanceof EntityPlayerMP && profile.player.openContainer != profile.player.inventoryContainer)
+                ((EntityPlayerMP) profile.player).closeScreen();
+
             // Persist the outgoing slot using its original id. Previously we relied on
             // profile.currentSlotId inside saveSlotData, but scripts firing during the
             // transition could change the active slot before the save completed and

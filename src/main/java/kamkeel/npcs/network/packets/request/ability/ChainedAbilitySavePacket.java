@@ -13,6 +13,7 @@ import kamkeel.npcs.network.enums.EnumItemPacketType;
 import kamkeel.npcs.network.enums.EnumRequestPacket;
 import kamkeel.npcs.network.packets.data.large.GuiDataPacket;
 import kamkeel.npcs.util.ByteBufUtils;
+import kamkeel.npcs.controllers.data.ability.Ability;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -67,6 +68,7 @@ public final class ChainedAbilitySavePacket extends AbstractPacket {
 
         NBTTagCompound compound = ByteBufUtils.readNBT(in);
         if (compound == null) return;
+        Ability.removeScriptData(compound);
         ChainedAbility chain = new ChainedAbility();
         chain.readNBT(compound);
 

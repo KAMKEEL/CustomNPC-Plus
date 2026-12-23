@@ -42,6 +42,9 @@ public class SaveSignPacket extends LargeAbstractPacket {
     @Override
     protected void handleCompleteData(ByteBuf data, EntityPlayer player) throws IOException {
         int x = data.readInt(), y = data.readInt(), z = data.readInt();
+        // Only a sign within reach, so a player far away cannot write one another just placed.
+        if (player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > 64)
+            return;
         if (player.worldObj.blockExists(x, y, z)) {
             TileEntity tile = player.worldObj.getTileEntity(x, y, z);
             if (!(tile instanceof TileBigSign))

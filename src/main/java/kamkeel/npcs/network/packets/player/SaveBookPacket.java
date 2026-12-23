@@ -52,6 +52,9 @@ public class SaveBookPacket extends LargeAbstractPacket {
     @Override
     protected void handleCompleteData(ByteBuf data, EntityPlayer player) throws IOException {
         int x = data.readInt(), y = data.readInt(), z = data.readInt();
+        // Only a book within reach, as its window's container asks.
+        if (player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > 64)
+            return;
 
         if (player.worldObj.blockExists(x, y, z)) {
             TileEntity tileentity = player.worldObj.getTileEntity(x, y, z);
@@ -62,7 +65,7 @@ public class SaveBookPacket extends LargeAbstractPacket {
                 return;
             boolean sign = data.readBoolean();
             ItemStack book = ItemStack.loadItemStackFromNBT(ByteBufUtils.readBigNBT(data));
-            if (book == null)
+            if (book == null || book.getTagCompound() == null || book.getTagCompound().getTagList("pages", 8).tagCount() > 50)
                 return;
             if (book.getItem() == Items.writable_book && !sign && ItemWritableBook.func_150930_a(book.getTagCompound())) {
                 tile.book.setTagInfo("pages", book.getTagCompound().getTagList("pages", 8));
