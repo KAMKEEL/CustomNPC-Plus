@@ -4,12 +4,14 @@ import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import noppes.npcs.CustomNpcs;
+import noppes.npcs.LogWriter;
 import noppes.npcs.controllers.data.Bank;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.HashMap;
 
 public class BankController {
@@ -67,6 +69,7 @@ public class BankController {
                 loadBanks(file);
             }
         } catch (Exception e) {
+            keepDamaged(new File(saveDir, "bank.dat"), e);
             try {
                 File file = new File(saveDir, "bank.dat_old");
                 if (file.exists()) {
@@ -74,7 +77,24 @@ public class BankController {
                 }
 
             } catch (Exception ee) {
+                keepDamaged(new File(saveDir, "bank.dat_old"), ee);
             }
+        }
+    }
+
+    /**
+     * Copies a bank file that would not read, as the next two saves replace it. The copy is named
+     * by the file's own time, so a server that restarts on it keeps one copy.
+     */
+    private void keepDamaged(File file, Exception problem) {
+        File copy = new File(file.getParentFile(), file.getName() + "_damaged_" + file.lastModified());
+        LogWriter.error("Could not read " + file.getName() + ", a copy is kept as " + copy.getName(), problem);
+        try {
+            if (!copy.exists()) {
+                Files.copy(file.toPath(), copy.toPath());
+            }
+        } catch (IOException e) {
+            LogWriter.error("Could not copy " + file.getName(), e);
         }
     }
 
