@@ -11,8 +11,6 @@ import net.minecraft.nbt.NBTTagString;
 import noppes.npcs.api.INbt;
 import noppes.npcs.util.NBTJsonUtil;
 
-import java.util.Iterator;
-
 public class ScriptNbt implements INbt {
     private NBTTagCompound compound;
 
@@ -200,10 +198,8 @@ public class ScriptNbt implements INbt {
     }
 
     public void clear() {
-        Iterator var1 = this.compound.func_150296_c().iterator();
-
-        while (var1.hasNext()) {
-            String name = (String) var1.next();
+        // The key set is the compound's own, so removing while walking it threw past one key.
+        for (String name : this.getKeys()) {
             this.compound.removeTag(name);
         }
 
