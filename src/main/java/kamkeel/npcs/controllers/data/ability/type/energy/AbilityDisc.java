@@ -68,12 +68,15 @@ public class AbilityDisc extends AbilityEnergyProjectile<EntityAbilityDisc> impl
     @Override
     protected EntityAbilityDisc createEntity(EntityLivingBase caster, EntityLivingBase target,
                                              Vec3 spawnPos, EnergyDisplayData resolved, int index) {
-        return new EntityAbilityDisc(
+        EntityAbilityDisc disc = new EntityAbilityDisc(
             caster.worldObj, caster, target,
             spawnPos.xCoord, spawnPos.yCoord, spawnPos.zCoord,
             discRadius, discThickness,
             resolved, combatData, homingData, lightningData, lifespanData,
             boomerang, boomerangDelay);
+        // Only the charge was given this, so a vertical disc flew flat
+        disc.setVertical(vertical);
+        return disc;
     }
 
     @Override

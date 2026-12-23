@@ -95,6 +95,8 @@ public class EntityAbilityOrb extends EntityEnergyProjectile {
             updateMovement();
             checkBlockCollision();
             checkEntityCollision();
+            // Spent on a block or a body: moving on would burst it a second time
+            if (isDead) return;
             this.moveEntity(motionX, motionY, motionZ);
         }
 
