@@ -147,6 +147,9 @@ public class JobSpawner extends JobInterface {
 
     @Override
     public void aiUpdateTask() {
+        // A summon of an old NPC kind replaces itself on its first tick; look for it before calling another
+        if (spawned.isEmpty())
+            spawned = getNearbySpawned();
         if (spawned.isEmpty()) {
             if (spawnType == 0) {
                 if (spawnEntity(number + 1) == null && !doesntDie)
