@@ -24,7 +24,7 @@ public class EntityRainbowFX extends EntityFX {
             0F, 0, 1.0f
         },
         {
-            0, 4375F, 0, 1.0f
+            0.4375F, 0, 1.0f
         },
         {
             0.5625F, 0, 1.0f
