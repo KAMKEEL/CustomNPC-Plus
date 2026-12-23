@@ -147,6 +147,10 @@ public class LinkedNpcController {
 
     private void cleanTags(NBTTagCompound compound) {
         compound.removeTag("MovingPathNew");
+        // Each linked NPC keeps the spawner token it drew, so they never take each other's summons
+        compound.removeTag("SpawnerToken");
+        if (compound.hasKey("TransformJob"))
+            compound.getCompoundTag("TransformJob").removeTag("SpawnerToken");
     }
 
     public LinkedData getData(String name) {
