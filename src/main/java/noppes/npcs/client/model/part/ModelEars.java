@@ -48,12 +48,14 @@ public class ModelEars extends ModelPartInterface {
         this.addChild(bunny);
 
         ModelRenderer earleft = new ModelRenderer(base, 56, 0);
+        earleft.setTextureSize(64, 32);
         earleft.mirror = true;
         earleft.addBox(-1.466667F, -4F, 0F, 3, 7, 1);
         earleft.setRotationPoint(2.533333F, -11F, 0F);
         bunny.addChild(earleft);
 
         ModelRenderer earright = new ModelRenderer(base, 56, 0);
+        earright.setTextureSize(64, 32);
         earright.addBox(-1.5F, -4F, 0F, 3, 7, 1);
         earright.setRotationPoint(-2.466667F, -11F, 0F);
         bunny.addChild(earright);

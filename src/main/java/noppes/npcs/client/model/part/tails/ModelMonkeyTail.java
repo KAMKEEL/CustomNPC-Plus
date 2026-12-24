@@ -36,17 +36,17 @@ public class ModelMonkeyTail extends ModelRenderer {
         super(base);
         float heightFactor = -11.0f;
 
-        (this.monkey_large = new ModelRenderer(base, 38, 54)).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
+        (this.monkey_large = new ModelRenderer(base, 38, 54)).setTextureSize(64, 64).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
         this.setRotation(this.monkey_large, -0.5235988f, 0.0f, 0.0f);
-        (this.ml1 = new ModelRenderer(base, 38, 54)).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
+        (this.ml1 = new ModelRenderer(base, 38, 54)).setTextureSize(64, 64).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
         this.setRotation(this.ml1, 0.5235988f, 8.727E-4f, 0.0f);
-        (this.ml2 = new ModelRenderer(base, 38, 54)).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
+        (this.ml2 = new ModelRenderer(base, 38, 54)).setTextureSize(64, 64).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
         this.setRotation(this.ml2, 0.0f, 0.0f, 0.0f);
-        (this.ml3 = new ModelRenderer(base, 38, 54)).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
+        (this.ml3 = new ModelRenderer(base, 38, 54)).setTextureSize(64, 64).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
         this.setRotation(this.ml3, 0.0f, 0.0f, 0.0f);
-        (this.ml4 = new ModelRenderer(base, 38, 54)).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
+        (this.ml4 = new ModelRenderer(base, 38, 54)).setTextureSize(64, 64).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
         this.setRotation(this.ml4, 0.0f, 0.0f, 0.0f);
-        (this.ml5 = new ModelRenderer(base, 38, 54)).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
+        (this.ml5 = new ModelRenderer(base, 38, 54)).setTextureSize(64, 64).addBox(-2.0f, -2.0f, 0.0f, 4, 4, 6);
         this.setRotation(this.ml5, 0.0f, 0.0f, 0.0f);
 
         this.monkey_large.rotateAngleX = 0.65f;
@@ -64,17 +64,17 @@ public class ModelMonkeyTail extends ModelRenderer {
         this.monkey_large.addChild(this.ml1);
 
         (this.monkey = new ModelRenderer(base, 0, 0)).addBox(-0.0f, -0.0f, -0.0f, 0, 0, 0, 0.02f);
-        this.m1 = new ModelRenderer(base, 32, 48).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
+        this.m1 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
         this.setRotation(this.m1, -0.5235988f, 0.0f, 0.0f);
-        this.m2 = new ModelRenderer(base, 32, 48).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
+        this.m2 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
         this.setRotation(this.m2, 0.5235988f, 8.727E-4f, 0.0f);
-        this.m3 = new ModelRenderer(base, 32, 48).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
+        this.m3 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
         this.setRotation(this.m3, 0.0f, 0.0f, 0.0f);
-        this.m4 = new ModelRenderer(base, 32, 48).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
+        this.m4 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
         this.setRotation(this.m4, 0.0f, 0.0f, 0.0f);
-        this.m5 = new ModelRenderer(base, 32, 48).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
+        this.m5 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
         this.setRotation(this.m5, 0.0f, 0.0f, 0.0f);
-        this.m6 = new ModelRenderer(base, 32, 48).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
+        this.m6 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-1.0f, -1.0f, 0.0f, 2, 2, 4);
         this.setRotation(this.m6, 0.0f, 0.0f, 0.0f);
 
         this.m5.addChild(this.m6);
@@ -98,16 +98,16 @@ public class ModelMonkeyTail extends ModelRenderer {
 
         (this.monkey_wrapped = new ModelRenderer(base, 0, 0)).addBox(-0.0f, -0.0f, -0.0f, 0, 0, 0, 0.02f);
         this.monkey_wrapped.setRotationPoint(0.0f, 0.0f + heightFactor, 0.0f);
-        this.mw1 = new ModelRenderer(base, 32, 48).addBox(3.5f, 8.0f, -2.5f, 1, 2, 5);
+        this.mw1 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(3.5f, 8.0f, -2.5f, 1, 2, 5);
         this.mw1.setRotationPoint(0.0f, 0.0f, 0.0f);
         this.setRotation(this.mw1, 0.0f, 0.0f, 0.0f);
-        this.mw2 = new ModelRenderer(base, 32, 48).addBox(-4.433333f, 8.0f, -2.5f, 1, 2, 5);
+        this.mw2 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-4.433333f, 8.0f, -2.5f, 1, 2, 5);
         this.mw2.setRotationPoint(0.0f, 0.0f, 0.0f);
         this.setRotation(this.mw2, 0.0f, 0.0f, 0.0f);
-        this.mw3 = new ModelRenderer(base, 32, 48).addBox(-3.433333f, 8.0f, 1.5f, 7, 2, 1);
+        this.mw3 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-3.433333f, 8.0f, 1.5f, 7, 2, 1);
         this.mw3.setRotationPoint(0.0f, 0.0f, 0.0f);
         this.setRotation(this.mw3, 0.0f, 0.0f, 0.0f);
-        this.mw4 = new ModelRenderer(base, 32, 48).addBox(-3.433333f, 8.0f, -2.5f, 7, 2, 1);
+        this.mw4 = new ModelRenderer(base, 32, 48).setTextureSize(64, 64).addBox(-3.433333f, 8.0f, -2.5f, 7, 2, 1);
         this.mw4.setRotationPoint(0.0f, 0.0f, 0.0f);
         this.setRotation(this.mw4, 0.0f, 0.0f, 0.0f);
 
