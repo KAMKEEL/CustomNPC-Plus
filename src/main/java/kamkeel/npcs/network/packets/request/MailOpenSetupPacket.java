@@ -14,6 +14,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.CustomNpcs;
+import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.constants.EnumGuiType;
 import noppes.npcs.containers.ContainerMail;
 import noppes.npcs.controllers.data.PlayerMail;
@@ -54,6 +55,11 @@ public final class MailOpenSetupPacket extends AbstractPacket {
             return;
 
         if (!PacketUtil.verifyItemPacket(packetName, EnumItemPacketType.WAND, player))
+            return;
+
+        // The letter comes from the client with its items, and both editors open this window.
+        if (!CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.GLOBAL_DIALOG)
+            && !CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.GLOBAL_QUEST))
             return;
 
         PlayerMail mail = new PlayerMail();

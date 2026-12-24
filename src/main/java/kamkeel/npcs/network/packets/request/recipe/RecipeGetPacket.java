@@ -11,6 +11,7 @@ import kamkeel.npcs.network.enums.EnumItemPacketType;
 import kamkeel.npcs.network.enums.EnumRequestPacket;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.controllers.RecipeController;
 import noppes.npcs.controllers.data.RecipeAnvil;
@@ -40,6 +41,11 @@ public final class RecipeGetPacket extends AbstractPacket {
     @Override
     public PacketChannel getChannel() {
         return PacketHandler.REQUEST_PACKET;
+    }
+
+    @Override
+    public CustomNpcsPermissions.Permission getPermission() {
+        return CustomNpcsPermissions.GLOBAL_RECIPE;
     }
 
 
