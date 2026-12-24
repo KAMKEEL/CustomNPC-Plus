@@ -5,11 +5,13 @@ import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
 import noppes.npcs.CustomNpcsPermissions;
+import noppes.npcs.controllers.PlayerDataController;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -110,6 +112,11 @@ public abstract class CommandKamkeelBase extends CommandBase {
         canRun(sender, sc.usage(), args);
         try {
             m.invoke(this, sender, args);
+        } catch (InvocationTargetException e) {
+            // A subcommand that needs the player online says so itself
+            if (e.getCause() instanceof CommandException)
+                throw (CommandException) e.getCause();
+            e.printStackTrace();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -123,7 +130,8 @@ public abstract class CommandKamkeelBase extends CommandBase {
             if (command.startsWith("<")) {
                 required.add(command);
             }
-            if (command.equals("<player>") && args.length > i) {
+            // An absent player with saved data is let through, the subcommands edit that data
+            if (command.equals("<player>") && args.length > i && PlayerDataController.Instance.hasPlayer(args[i]).isEmpty()) {
                 CommandBase.getPlayer(sender, args[i]); //throws PlayerNotFoundException if no player is found
             }
 
