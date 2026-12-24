@@ -6,11 +6,16 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import noppes.npcs.AnimationMixinFunctions;
 import noppes.npcs.client.ClientEventHandler;
+import noppes.npcs.client.model.util.ModelScaleRenderer;
 import noppes.npcs.constants.EnumAnimationPart;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
@@ -52,6 +57,45 @@ public abstract class MixinModelRenderer {
     public ModelBase baseModel;
 
     /**
+     * Where the part stood before {@link #postRender} held it for an animation, or null.
+     */
+    @Unique
+    private float[] cnpc$unposed;
+
+    /**
+     * An item or a hat hangs from its part through here. The part goes back to where it stood after its
+     * own render, so it has to be held again. An NPC's own scaled parts are held already.
+     */
+    @Inject(method = "postRender", at = @At("HEAD"))
+    private void cnpc$holdPart(float scale, CallbackInfo callbackInfo) {
+        ModelRenderer part = (ModelRenderer) (Object) this;
+        if (ClientEventHandler.renderingNpc == null || part instanceof ModelScaleRenderer
+            || !ClientEventHandler.renderingNpc.display.animationData.isActive()) {
+            return;
+        }
+        cnpc$unposed = new float[]{rotationPointX, rotationPointY, rotationPointZ,
+            rotateAngleX, rotateAngleY, rotateAngleZ};
+        try {
+            AnimationMixinFunctions.applyValues(part);
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Inject(method = "postRender", at = @At("RETURN"))
+    private void cnpc$letPartGo(float scale, CallbackInfo callbackInfo) {
+        if (cnpc$unposed == null) {
+            return;
+        }
+        rotationPointX = cnpc$unposed[0];
+        rotationPointY = cnpc$unposed[1];
+        rotationPointZ = cnpc$unposed[2];
+        rotateAngleX = cnpc$unposed[3];
+        rotateAngleY = cnpc$unposed[4];
+        rotateAngleZ = cnpc$unposed[5];
+        cnpc$unposed = null;
+    }
+
+    /**
      * @author Someone
      * @reason Because we need it
      */
@@ -59,9 +103,10 @@ public abstract class MixinModelRenderer {
     @SideOnly(Side.CLIENT)
     public void render(float p_78785_1_) {
         if (ClientEventHandler.partNames.isEmpty()) {
-            String[] headNames = new String[]{"field_78116_c", "bipedHead", "bipedHeadwear", "head", "Head", "headwear",
+            // A released game's fields: the biped's, then the heads of an animal, a creeper and a snowman
+            String[] headNames = new String[]{"field_78116_c", "field_78114_d", "field_78150_a", "field_78135_a", "field_78195_c", "bipedHead", "bipedHeadwear", "head", "Head", "headwear",
                 "bipedHeadg", "bipedHeadt", "bipedHeadgh", "bipedHeadv", "bipedHeadb", "bipedHeadt2"};
-            String[] bodyNames = new String[]{"field_78115_e", "bipedBody", "B1", "body", "Body", "UpperBody", "Body1", "BodyBase"};
+            String[] bodyNames = new String[]{"field_78115_e", "field_78134_c", "bipedBody", "B1", "body", "Body", "UpperBody", "Body1", "BodyBase"};
             String[] larmNames = new String[]{"field_78113_g", "bipedLeftArm", "LA", "leftarm", "ArmL", "Arm1L", "ArmL1"};
             String[] rarmNames = new String[]{"field_78112_f", "bipedRightArm", "RA", "rightarm", "ArmR", "Arm1R", "ArmR1"};
             String[] llegNames = new String[]{"field_78124_i", "bipedLeftLeg", "LL", "leftleg", "LegL", "Leg1L", "LegL1"};
