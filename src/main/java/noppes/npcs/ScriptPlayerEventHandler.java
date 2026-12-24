@@ -225,8 +225,9 @@ public class ScriptPlayerEventHandler {
         }
 
         if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_AIR) {
-            if (pd.hadInteract) {
-                pd.hadInteract = false;
+            pd.airClickFollowsBlock = pd.hadInteract;
+            pd.hadInteract = false;
+            if (pd.airClickFollowsBlock) {
                 return;
             }
             noppes.npcs.scripted.event.player.PlayerEvent.RightClickEvent rightClickEvent = new noppes.npcs.scripted.event.player.PlayerEvent.RightClickEvent(ip, 0, null);

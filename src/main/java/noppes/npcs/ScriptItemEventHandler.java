@@ -178,8 +178,8 @@ public class ScriptItemEventHandler {
         }
 
         if (e.action == PlayerInteractEvent.Action.RIGHT_CLICK_AIR) {
-            if (pd.hadInteract) {
-                pd.hadInteract = false;
+            // ScriptPlayerEventHandler is registered first, so it has already judged this click
+            if (pd.airClickFollowsBlock) {
                 return;
             }
             if (EventHooks.onScriptItemRightClick(
@@ -188,7 +188,6 @@ public class ScriptItemEventHandler {
             }
 
         } else if (e.action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) {
-            pd.hadInteract = true;
             IWorld iw = (IWorld) NpcAPI.Instance().getIWorld(e.world);
             Object blockCtx = NpcAPI.Instance().getIBlock(iw, e.x, e.y, e.z);
             if (EventHooks.onScriptItemRightClick(
