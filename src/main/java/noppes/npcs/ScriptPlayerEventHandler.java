@@ -369,6 +369,10 @@ public class ScriptPlayerEventHandler {
             return;
 
         if (event.player.worldObj instanceof WorldServer && event.player instanceof EntityPlayerMP) {
+            // A new entity has none of the gear's modifiers, and a saved one may be out of date.
+            if (ConfigMain.AttributesEnabled)
+                AttributeController.getTracker(event.player).recalcAttributes(event.player);
+
             // Fully reset ability state on dimension change (no cooldown rollover)
             PlayerData playerData = PlayerData.get(event.player);
             if (playerData != null) {
@@ -736,6 +740,10 @@ public class ScriptPlayerEventHandler {
             return;
 
         if (event.player.worldObj instanceof WorldServer && event.player instanceof EntityPlayerMP) {
+            // A new entity has none of the gear's modifiers, and a saved one may be out of date.
+            if (ConfigMain.AttributesEnabled)
+                AttributeController.getTracker(event.player).recalcAttributes(event.player);
+
             // Reset ability state for reconstructed entity and re-sync to client.
             // The death handler already interrupted the ability (with events/cooldowns),
             // so this just cleans up transient state and syncs the new entity.
@@ -756,6 +764,10 @@ public class ScriptPlayerEventHandler {
             return;
 
         if (event.player.worldObj instanceof WorldServer && event.player instanceof EntityPlayerMP) {
+            // A new entity has none of the gear's modifiers, and a saved one may be out of date.
+            if (ConfigMain.AttributesEnabled)
+                AttributeController.getTracker(event.player).recalcAttributes(event.player);
+
             PlayerDataScript handler = ScriptController.Instance.getPlayerScripts(event.player);
             IPlayer scriptPlayer = (IPlayer) NpcAPI.Instance().getIEntity(event.player);
             EventHooks.onPlayerLogin(handler, scriptPlayer);
