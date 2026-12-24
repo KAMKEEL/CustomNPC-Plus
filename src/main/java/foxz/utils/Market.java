@@ -65,18 +65,25 @@ public class Market {
         load(role, name);
     }
 
+    /**
+     * What a market is known by. Names that differ only in case share one file, so they are one market.
+     */
+    public static String key(String name) {
+        return name.toLowerCase();
+    }
+
     public static NBTTagCompound getMarketCache(final String name) {
         synchronized (marketCache) {
-            if (!marketCache.containsKey(name)) {
+            if (!marketCache.containsKey(key(name))) {
                 return null;
             }
-            return marketCache.get(name).getObject();
+            return marketCache.get(key(name)).getObject();
         }
     }
 
     public static void putMarketCache(final String name, final NBTTagCompound role) {
         synchronized (marketCache) {
-            marketCache.put(name, new MarketCachedObject(role));
+            marketCache.put(key(name), new MarketCachedObject(role));
         }
     }
 
@@ -126,7 +133,7 @@ public class Market {
     }
 
     private static File getFile(String name) {
-        String filename = name.toLowerCase();
+        String filename = key(name);
         if (ConfigMain.MarketDatFormat) {
             filename += ".dat";
         } else {

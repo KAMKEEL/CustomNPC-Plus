@@ -36,7 +36,7 @@ public class MarketRegistry {
     public static void registerTrader(String marketName, RoleTrader trader) {
         if (marketName == null || marketName.isEmpty() || trader == null) return;
 
-        Set<RoleTrader> traders = marketTraders.computeIfAbsent(marketName,
+        Set<RoleTrader> traders = marketTraders.computeIfAbsent(Market.key(marketName),
             k -> Collections.newSetFromMap(new WeakHashMap<>()));
 
         synchronized (traders) {
@@ -51,12 +51,12 @@ public class MarketRegistry {
     public static void unregisterTrader(String marketName, RoleTrader trader) {
         if (marketName == null || marketName.isEmpty() || trader == null) return;
 
-        Set<RoleTrader> traders = marketTraders.get(marketName);
+        Set<RoleTrader> traders = marketTraders.get(Market.key(marketName));
         if (traders != null) {
             synchronized (traders) {
                 traders.remove(trader);
                 if (traders.isEmpty()) {
-                    marketTraders.remove(marketName);
+                    marketTraders.remove(Market.key(marketName));
                 }
             }
         }
@@ -86,7 +86,7 @@ public class MarketRegistry {
     public static void registerViewer(String marketName, EntityPlayerMP player) {
         if (marketName == null || marketName.isEmpty() || player == null) return;
 
-        Set<EntityPlayerMP> viewers = marketViewers.computeIfAbsent(marketName,
+        Set<EntityPlayerMP> viewers = marketViewers.computeIfAbsent(Market.key(marketName),
             k -> Collections.newSetFromMap(new WeakHashMap<>()));
 
         synchronized (viewers) {
@@ -101,12 +101,12 @@ public class MarketRegistry {
     public static void unregisterViewer(String marketName, EntityPlayerMP player) {
         if (marketName == null || marketName.isEmpty() || player == null) return;
 
-        Set<EntityPlayerMP> viewers = marketViewers.get(marketName);
+        Set<EntityPlayerMP> viewers = marketViewers.get(Market.key(marketName));
         if (viewers != null) {
             synchronized (viewers) {
                 viewers.remove(player);
                 if (viewers.isEmpty()) {
-                    marketViewers.remove(marketName);
+                    marketViewers.remove(Market.key(marketName));
                 }
             }
         }
@@ -128,7 +128,7 @@ public class MarketRegistry {
         if (marketData == null) return;
 
         // Update all traders' internal stock data
-        Set<RoleTrader> traders = marketTraders.get(marketName);
+        Set<RoleTrader> traders = marketTraders.get(Market.key(marketName));
         if (traders != null) {
             NBTTagCompound stockData = marketData.getCompoundTag("Stock");
 
@@ -156,11 +156,11 @@ public class MarketRegistry {
     public static void syncMarketViewers(String marketName) {
         if (marketName == null || marketName.isEmpty()) return;
 
-        Set<EntityPlayerMP> viewers = marketViewers.get(marketName);
+        Set<EntityPlayerMP> viewers = marketViewers.get(Market.key(marketName));
         if (viewers == null || viewers.isEmpty()) return;
 
         // Find any trader with this market to use for sync (they all have same data now)
-        Set<RoleTrader> traders = marketTraders.get(marketName);
+        Set<RoleTrader> traders = marketTraders.get(Market.key(marketName));
         if (traders == null || traders.isEmpty()) return;
 
         RoleTrader syncSource = null;
@@ -192,7 +192,7 @@ public class MarketRegistry {
      * Get count of traders registered to a market (for debugging/info).
      */
     public static int getTraderCount(String marketName) {
-        Set<RoleTrader> traders = marketTraders.get(marketName);
+        Set<RoleTrader> traders = marketTraders.get(Market.key(marketName));
         return traders != null ? traders.size() : 0;
     }
 
@@ -200,7 +200,7 @@ public class MarketRegistry {
      * Get count of viewers for a market (for debugging/info).
      */
     public static int getViewerCount(String marketName) {
-        Set<EntityPlayerMP> viewers = marketViewers.get(marketName);
+        Set<EntityPlayerMP> viewers = marketViewers.get(Market.key(marketName));
         return viewers != null ? viewers.size() : 0;
     }
 
