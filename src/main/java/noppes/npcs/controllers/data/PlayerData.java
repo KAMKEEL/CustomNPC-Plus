@@ -87,6 +87,8 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
 
     public boolean isGUIOpen = false;
     public boolean hadInteract = false;
+    // The server tick of the last block click
+    public int blockClickTick = 0;
     // Whether the air click being handled is the tail of a block click. ScriptPlayerEventHandler sets it
     public boolean airClickFollowsBlock = false;
 

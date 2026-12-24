@@ -26,6 +26,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.ContainerPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.ForgeHooks;
@@ -225,7 +226,10 @@ public class ScriptPlayerEventHandler {
         }
 
         if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_AIR) {
-            pd.airClickFollowsBlock = pd.hadInteract;
+            // One press sends both clicks at once, so they arrive in one tick or on either side of its end.
+            // A held button presses again only after four ticks
+            int since = MinecraftServer.getServer().getTickCounter() - pd.blockClickTick;
+            pd.airClickFollowsBlock = pd.hadInteract && since >= 0 && since <= 1;
             pd.hadInteract = false;
             if (pd.airClickFollowsBlock) {
                 return;
@@ -234,6 +238,7 @@ public class ScriptPlayerEventHandler {
             event.setCanceled(EventHooks.onPlayerRightClick(handler, rightClickEvent));
         } else if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) {
             pd.hadInteract = true;
+            pd.blockClickTick = MinecraftServer.getServer().getTickCounter();
             IWorld iw = (IWorld) NpcAPI.Instance().getIWorld(event.world);
             Object blockCtx = NpcAPI.Instance().getIBlock(iw, event.x, event.y, event.z);
             noppes.npcs.scripted.event.player.PlayerEvent.RightClickEvent rightClickEvent = new noppes.npcs.scripted.event.player.PlayerEvent.RightClickEvent(ip, 2, blockCtx);
