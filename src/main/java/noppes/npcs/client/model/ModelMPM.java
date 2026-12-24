@@ -965,6 +965,12 @@ public class ModelMPM extends ModelNPCMale {
             }
 
             GL11.glPushMatrix();
+            if (isBodyHeld(npc)) {
+                GL11.glTranslatef(bipedBody.rotationPointX * f, bipedBody.rotationPointY * f, bipedBody.rotationPointZ * f);
+                GL11.glRotatef((float) Math.toDegrees(bipedBody.rotateAngleZ), 0.0F, 0.0F, 1.0F);
+                GL11.glRotatef((float) Math.toDegrees(bipedBody.rotateAngleY), 0.0F, 1.0F, 0.0F);
+                GL11.glRotatef((float) Math.toDegrees(bipedBody.rotateAngleX), 1.0F, 0.0F, 0.0F);
+            }
             GL11.glTranslatef(0.0F, 0.0F, 0.125F);
             double d = (npc.field_20066_r + (npc.field_20063_u - npc.field_20066_r) * (double) f) - (npc.prevPosX + (npc.posX - npc.prevPosX) * (double) f);
             double d1 = (npc.field_20065_s + (npc.field_20062_v - npc.field_20065_s) * (double) f) - (npc.prevPosY + (npc.posY - npc.prevPosY) * (double) f);
@@ -990,6 +996,19 @@ public class ModelMPM extends ModelNPCMale {
             super.renderCloak(0.0625F);
             GL11.glPopMatrix();
         }
+    }
+
+    /**
+     * Whether an animation or a model rotation holds the body this frame, so the cape goes with it.
+     */
+    private boolean isBodyHeld(EntityCustomNpc npc) {
+        AnimationData animationData = npc.display.animationData;
+        if (animationData.isActive()) {
+            Animation animation = animationData.animation;
+            Frame frame = animation.frames.get(animation.currentFrame);
+            return frame.frameParts.get(EnumAnimationPart.BODY) != null;
+        }
+        return npc.modelData.enableRotation && isRotationActive(npc) && !npc.modelData.rotation.body.disabled;
     }
 
     @Override
