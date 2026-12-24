@@ -661,6 +661,8 @@ public class AbilityHotbarComponent extends HudComponent {
     private void cycle(int direction) {
         if (!enabled) return;
         if (mc.thePlayer == null || mc.currentScreen != null) return;
+        // A hotbar set to hide has read nothing until it is first shown.
+        if (activeIndices.length == 0) updateAbilities();
         if (activeIndices.length == 0) return;
 
         activeCenter = ((activeCenter + direction) % activeIndices.length + activeIndices.length) % activeIndices.length;
