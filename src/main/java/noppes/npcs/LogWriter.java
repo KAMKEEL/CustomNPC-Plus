@@ -151,6 +151,7 @@ public class LogWriter {
                 if (!CustomNpcs.KillsIgnore) {
                     scriptLogCalculator(KillsCacheMap, npcUUID, message);
                 }
+                break;
             case DIALOG_CLOSE:
                 if (!CustomNpcs.DialogCloseIgnore) {
                     scriptLogCalculator(DialogCloseCacheMap, npcUUID, message);
