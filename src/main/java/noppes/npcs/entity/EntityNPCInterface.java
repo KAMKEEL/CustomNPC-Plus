@@ -1619,6 +1619,8 @@ public abstract class EntityNPCInterface extends EntityCreature implements IEnti
     public void setDead() {
         hasDied = true;
         if (worldObj.isRemote || stats.spawnCycle == 3) {
+            if (worldObj.isRemote)
+                leaveOnlyOwnChunk();
             this.spawnExplosionParticle();
             delete();
         } else {
@@ -1642,6 +1644,20 @@ public abstract class EntityNPCInterface extends EntityCreature implements IEnti
             if (advanced.job != EnumJobType.None && jobInterface != null)
                 jobInterface.killed();
         }
+    }
+
+    /**
+     * The game takes a dead entity out of its chunk by entity id. The copy a client kept from before its
+     * player respawned is in no chunk, so its removal took out the new copy, which could then not be clicked.
+     */
+    private void leaveOnlyOwnChunk() {
+        if (!addedToChunk)
+            return;
+        for (Object held : worldObj.getChunkFromChunkCoords(chunkCoordX, chunkCoordZ).entityLists[chunkCoordY]) {
+            if (held == this)
+                return;
+        }
+        addedToChunk = false;
     }
 
     public void delete() {
