@@ -87,6 +87,8 @@ public class ModelMPM extends ModelNPCMale {
     public boolean currentlyPlayerTexture;
 
     public boolean isArmor;
+    /** Drawn again in the hurt or general tint, which the parts must not replace with their own colour. */
+    public boolean isTintPass;
     public boolean isAlexArmor;
     public float alpha = 1;
 

@@ -11,7 +11,6 @@ import noppes.npcs.client.model.part.legs.ModelMermaidLegs2;
 import noppes.npcs.client.model.part.legs.ModelNagaLegs;
 import noppes.npcs.client.model.util.ModelScaleRenderer;
 import noppes.npcs.constants.EnumAnimation;
-import noppes.npcs.controllers.data.TintData;
 import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.data.ModelPartData;
 import org.lwjgl.opengl.GL11;
@@ -379,8 +378,7 @@ public class ModelLegs extends ModelScaleRenderer {
                 y *= 2f;
             }
         }
-        TintData tintData = entity.display.tintData;
-        boolean showColor = !base.isArmor && tintData.processColor(entity.hurtTime > 0 || entity.deathTime > 0);
+        boolean showColor = !base.isArmor && !base.isTintPass;
         if (showColor) {
             float red = (entity.modelData.legParts.color >> 16 & 255) / 255f;
             float green = (entity.modelData.legParts.color >> 8 & 255) / 255f;

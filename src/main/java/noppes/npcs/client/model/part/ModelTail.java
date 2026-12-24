@@ -16,7 +16,6 @@ import noppes.npcs.client.model.part.tails.ModelSquirrelTail;
 import noppes.npcs.client.model.part.tails.ModelTailFin;
 import noppes.npcs.client.model.util.ModelScaleRenderer;
 import noppes.npcs.constants.EnumAnimation;
-import noppes.npcs.controllers.data.TintData;
 import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.data.ModelPartData;
 import org.lwjgl.opengl.GL11;
@@ -182,8 +181,7 @@ public class ModelTail extends ModelScaleRenderer {
                 base.currentlyPlayerTexture = true;
             }
         }
-        TintData tintData = entity.display.tintData;
-        boolean showColor = !base.isArmor && tintData.processColor(entity.hurtTime > 0 || entity.deathTime > 0);
+        boolean showColor = !base.isArmor && !base.isTintPass;
         if (showColor) {
             float red = (color >> 16 & 255) / 255f;
             float green = (color >> 8 & 255) / 255f;

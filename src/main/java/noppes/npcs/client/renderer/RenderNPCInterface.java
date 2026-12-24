@@ -382,7 +382,7 @@ public class RenderNPCInterface extends RenderLiving {
                     GL11.glColor4f(r, g, b, 0.4F);
                     GL11.glPopMatrix();
                     GL11.glPushMatrix();
-                    this.mainModel.render(p_76986_1_, f7, f6, f4, f3 - f2, f13, f5);
+                    this.renderTintPass(p_76986_1_, f7, f6, f4, f3 - f2, f13, f5);
 
                     for (int l = 0; l < 4; ++l) {
                         if (this.inheritRenderPass(p_76986_1_, l, p_76986_9_) >= 0) {
@@ -400,7 +400,7 @@ public class RenderNPCInterface extends RenderLiving {
                     GL11.glColor4f(f8, f9, f15, f10);
                     GL11.glPopMatrix();
                     GL11.glPushMatrix();
-                    this.mainModel.render(p_76986_1_, f7, f6, f4, f3 - f2, f13, f5);
+                    this.renderTintPass(p_76986_1_, f7, f6, f4, f3 - f2, f13, f5);
 
                     for (int i1 = 0; i1 < 4; ++i1) {
                         if (this.inheritRenderPass(p_76986_1_, i1, p_76986_9_) >= 0) {
@@ -445,6 +445,19 @@ public class RenderNPCInterface extends RenderLiving {
         }
 
         return p_77034_1_ + p_77034_3_ * f3;
+    }
+
+    /** The model once more in the tint colour already set, its parts keeping that colour. */
+    private void renderTintPass(EntityNPCInterface npc, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch, float scale) {
+        ModelMPM model = this.mainModel instanceof ModelMPM ? (ModelMPM) this.mainModel : null;
+        if (model != null)
+            model.isTintPass = true;
+        try {
+            this.mainModel.render(npc, limbSwing, limbSwingAmount, age, headYaw, headPitch, scale);
+        } finally {
+            if (model != null)
+                model.isTintPass = false;
+        }
     }
 
     protected int getColorMultiplier(EntityLivingBase p_77030_1_, float p_77030_2_, float p_77030_3_) {

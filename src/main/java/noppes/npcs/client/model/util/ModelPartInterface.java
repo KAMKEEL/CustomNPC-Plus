@@ -6,7 +6,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import noppes.npcs.client.ClientProxy;
 import noppes.npcs.client.model.ModelMPM;
-import noppes.npcs.controllers.data.TintData;
 import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.data.ModelData;
 import noppes.npcs.entity.data.ModelPartData;
@@ -58,8 +57,7 @@ public abstract class ModelPartInterface extends ModelRenderer {
                 base.currentlyPlayerTexture = true;
             }
         }
-        TintData tintData = entity.display.tintData;
-        boolean showColor = !base.isArmor && tintData.processColor(entity.hurtTime > 0 || entity.deathTime > 0);
+        boolean showColor = !base.isArmor && !base.isTintPass;
         if (showColor) {
             float red = (color >> 16 & 255) / 255f;
             float green = (color >> 8 & 255) / 255f;
