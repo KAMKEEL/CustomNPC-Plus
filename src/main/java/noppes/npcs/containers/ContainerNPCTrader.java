@@ -86,6 +86,9 @@ public class ContainerNPCTrader extends ContainerNpcInterface {
         if (slot == null || slot.getStack() == null)
             return null;
         ItemStack item = slot.getStack();
+        // A stack a script emptied stays in the slot with nothing left to sell
+        if (item.stackSize <= 0)
+            return null;
         if (!canGivePlayer(item, entityplayer))
             return null;
         if (!isSlotEnabled(i, entityplayer))
