@@ -540,6 +540,8 @@ public class RenderNPCInterface extends RenderLiving {
                 } catch (Exception ignored) {
                 }
             }
+            // An overlay on a hidden NPC turns it off, and the armour, its glint and its tint need it
+            GL11.glDepthMask(true);
             // Counted here once per frame, also for a stand-in whose model was not drawn
             npc.display.overlayRenderTicks++;
         }
