@@ -70,6 +70,10 @@ public class ScriptEnergyPanel<T extends EntityEnergyPanel> extends ScriptEnergy
 
     public void spawn() {
         if (!entity.addedToChunk && entity.worldObj != null) {
+            // A motion the script set itself is kept
+            if (isLaunched() && entity.motionX == 0 && entity.motionY == 0 && entity.motionZ == 0) {
+                entity.launch();
+            }
             entity.worldObj.spawnEntityInWorld(entity);
         }
     }

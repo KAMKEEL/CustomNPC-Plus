@@ -66,13 +66,19 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         this.panelData = panel != null ? panel.copy() : new EnergyPanelData();
         this.currentHealth = this.barrierData.maxHealth;
 
-        // For launched panels, set initial velocity
         if (mode == PanelMode.LAUNCHED) {
-            float yawRad = (float) Math.toRadians(yaw);
-            this.motionX = -Math.sin(yawRad) * panel.launchSpeed;
-            this.motionY = 0;
-            this.motionZ = Math.cos(yawRad) * panel.launchSpeed;
+            launch();
         }
+    }
+
+    /**
+     * Sends the panel the way it faces at its launch speed.
+     */
+    public void launch() {
+        float yawRad = (float) Math.toRadians(panelYaw);
+        this.motionX = -Math.sin(yawRad) * panelData.launchSpeed;
+        this.motionY = 0;
+        this.motionZ = Math.cos(yawRad) * panelData.launchSpeed;
     }
 
     // ==================== POSITION / BOUNDING BOX ====================
