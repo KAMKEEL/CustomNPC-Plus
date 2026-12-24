@@ -633,8 +633,6 @@ public class ModelMPM extends ModelNPCMale {
         super.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entity);
 
         if (!isArmor) {
-            hair.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entity);
-            beard.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entity);
             wings.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entity);
             tail.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entity);
             skirt.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entity);
@@ -786,6 +784,11 @@ public class ModelMPM extends ModelNPCMale {
         }
         ((ModelScaleRenderer) this.bipedHead).setConfig(head, x, y, z);
         ((ModelScaleRenderer) this.bipedHead).render(f);
+        if (!isArmor) {
+            // They hang from the pitch the head is drawn at, so only now that every pose has turned it
+            hair.setRotationAngles(0, 0, 0, 0, 0, f, entity);
+            beard.setRotationAngles(0, 0, 0, 0, 0, f, entity);
+        }
 
         GL11.glPopMatrix();
     }

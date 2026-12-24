@@ -25,10 +25,9 @@ public class ModelHair extends ModelPartInterface {
         ModelRenderer parent = this.base.bipedHead;
         if (parent.rotateAngleX < 0) {
             rotateAngleX = -parent.rotateAngleX * 1.2f;
-            if (parent.rotateAngleX > -1) {
-                rotationPointY = -parent.rotateAngleX * 1.5f;
-                rotationPointZ = -parent.rotateAngleX * 1.5f;
-            }
+            float moved = Math.min(-parent.rotateAngleX, 1) * 1.5f;
+            rotationPointY = moved;
+            rotationPointZ = moved;
         } else {
             rotateAngleX = 0;
             rotationPointY = 0;
