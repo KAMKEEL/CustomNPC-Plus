@@ -165,7 +165,8 @@ public class Party implements IParty {
             }
 
             PlayerData playerData = PlayerDataController.Instance.getPlayerDataCache(uuid.toString());
-            playerData.partyUUID = null;
+            if (playerData != null)
+                playerData.partyUUID = null;
             return true;
         }
         return false;

@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static kamkeel.npcs.util.ColorUtil.sendError;
+
 public abstract class CommandKamkeelBase extends CommandBase {
     public Map<String, Method> subcommands = new HashMap<String, Method>();
     public Map<String, CommandKamkeelBase> nestedCommands = new HashMap<String, CommandKamkeelBase>();
@@ -117,6 +119,7 @@ public abstract class CommandKamkeelBase extends CommandBase {
             if (e.getCause() instanceof CommandException)
                 throw (CommandException) e.getCause();
             e.printStackTrace();
+            sendError(sender, "The command failed, see the server log");
         } catch (Exception e) {
             e.printStackTrace();
         }

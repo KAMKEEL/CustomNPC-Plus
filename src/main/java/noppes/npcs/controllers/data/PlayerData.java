@@ -84,6 +84,10 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
 
     private EntityNPCInterface activeCompanion = null;
     public int companionID = 0;
+    // The companion of a player who is not here, kept as saved until there is a world to put it in
+    private NBTTagCompound savedCompanion = null;
+    // Whether this is the record of a player who is not here, loaded to be edited
+    public boolean loadedOffline = false;
 
     public boolean isGUIOpen = false;
     public boolean hadInteract = false;
@@ -103,6 +107,7 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
         // Clear any stale transient ability state that leaked via the PlayerData cache.
         // Must happen before the animation check since it may clear ability animation state.
         abilityData.resetOnLogin();
+        spawnSavedCompanion();
 
         // Handle animation state from previous session
         AnimationData animationData = this.animationData;
@@ -133,6 +138,12 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
         // Interrupt executing ability (fires events, rolls cooldown), then clear
         // all transient state so nothing leaks via the PlayerData cache.
         abilityData.resetOnDisconnect();
+        // The companion leaves the world once its owner is gone
+        if (hasCompanion()) {
+            NBTTagCompound companion = new NBTTagCompound();
+            if (activeCompanion.writeToNBTOptional(companion))
+                savedCompanion = companion;
+        }
         this.partyInvites.clear();
         this.actionManager.clear();
         this.hadInteract = false;
@@ -172,9 +183,17 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
         }
         companionID = data.getInteger("PlayerCompanionId");
         profileSlot = data.getInteger("ProfileSlot");
-        if (data.hasKey("PlayerCompanion") && !hasCompanion()) {
+        savedCompanion = data.hasKey("PlayerCompanion") ? data.getCompoundTag("PlayerCompanion") : null;
+        if (player != null)
+            spawnSavedCompanion();
+        isGUIOpen = data.getBoolean("isGUIOpen");
+        DBCAddon.instance.readFromNBT(this, data);
+    }
+
+    private void spawnSavedCompanion() {
+        if (savedCompanion != null && !hasCompanion()) {
             EntityCustomNpc npc = new EntityCustomNpc(player.worldObj);
-            npc.readEntityFromNBT(data.getCompoundTag("PlayerCompanion"));
+            npc.readEntityFromNBT(savedCompanion);
             npc.setPosition(player.posX, player.posY, player.posZ);
             if (npc.advanced.role == EnumRoleType.Companion) {
                 setCompanion(npc);
@@ -182,8 +201,7 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
                 player.worldObj.spawnEntityInWorld(npc);
             }
         }
-        isGUIOpen = data.getBoolean("isGUIOpen");
-        DBCAddon.instance.readFromNBT(this, data);
+        savedCompanion = null;
     }
 
     public NBTTagCompound getNBT() {
@@ -218,6 +236,8 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
             NBTTagCompound nbt = new NBTTagCompound();
             if (activeCompanion.writeToNBTOptional(nbt))
                 compound.setTag("PlayerCompanion", nbt);
+        } else if (savedCompanion != null) {
+            compound.setTag("PlayerCompanion", savedCompanion);
         }
         DBCAddon.instance.writeToNBT(this, compound);
         return compound;
@@ -448,7 +468,7 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
     public synchronized void save() {
         // Don't Save this is a Modification of a Profile's PlayerData
         Profile profile = ProfileController.Instance.getProfile(UUID.fromString(uuid));
-        if (profile != null && profile.currentSlotId != this.profileSlot) {
+        if (!loadedOffline && profile != null && profile.currentSlotId != this.profileSlot) {
             ProfileController.Instance.saveOffline(profile, UUID.fromString(uuid));
             return;
         }

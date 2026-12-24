@@ -568,10 +568,9 @@ public class NoppesUtilServer {
             if (file.exists())
                 file.delete();
             PlayerDataController.Instance.nameUUIDs.remove(name);
+            PlayerDataController.Instance.removePlayerDataCache(playerdata.uuid);
             PlayerDataController.Instance.savePlayerDataMap();
             if (pl != null) {
-                PlayerDataController.Instance.removePlayerDataCache(pl.getUniqueID().toString());
-
                 int currentSlot = playerdata.profileSlot;
 
                 playerdata.setNBT(new NBTTagCompound());

@@ -297,9 +297,18 @@ public class PlayerDataController {
 
     public PlayerData getPlayerData(EntityPlayer player) {
         PlayerData data = getPlayerDataCache(player.getUniqueID().toString());
-        if (data != null) {
+        if (data != null && !data.loadedOffline) {
             data.player = player;
             return data;
+        }
+
+        // Edited while the player was away: the edits go into a record made for the player
+        NBTTagCompound edited = null;
+        UUID party = null;
+        if (data != null) {
+            edited = data.getNBT();
+            party = data.partyUUID;
+            removePlayerDataCache(player.getUniqueID().toString());
         }
 
         data = (PlayerData) player.getExtendedProperties("CustomNpcsData");
@@ -307,7 +316,11 @@ public class PlayerDataController {
             player.registerExtendedProperties("CustomNpcsData", data = new PlayerData());
             data.player = player;
             data.scriptData = new PlayerDataScript(player);
-            data.load();
+            if (edited != null) {
+                data.partyUUID = party;
+                data.setNBT(edited);
+            } else
+                data.load();
         }
 
         data.player = player;
@@ -347,14 +360,24 @@ public class PlayerDataController {
         return "";
     }
 
+    // The record last saved, which the file may not hold yet as it is written on another thread
+    private PlayerData loadOffline(String uuid) {
+        PlayerData data = new PlayerData();
+        data.loadedOffline = true;
+        PlayerData cached = getPlayerDataCache(uuid);
+        data.setNBT(cached != null ? cached.getNBT() : loadPlayerData(uuid));
+        if (cached != null)
+            data.partyUUID = cached.partyUUID;
+        return data;
+    }
+
     public PlayerData getDataFromUsername(String username) {
         EntityPlayer player = MinecraftServer.getServer().getConfigurationManager().func_152612_a(username);
         PlayerData data = null;
         if (player == null) {
             for (String name : nameUUIDs.keySet()) {
                 if (name.equalsIgnoreCase(username)) {
-                    data = new PlayerData();
-                    data.setNBT(PlayerDataController.Instance.loadPlayerData(nameUUIDs.get(name)));
+                    data = getData(UUID.fromString(nameUUIDs.get(name)));
                     break;
                 }
             }
@@ -368,8 +391,7 @@ public class PlayerDataController {
         EntityPlayer player = getPlayerFromUUID(uuid);
         PlayerData data;
         if (player == null) {
-            data = new PlayerData();
-            data.setNBT(PlayerDataController.Instance.loadPlayerData(uuid.toString()));
+            data = loadOffline(uuid.toString());
         } else
             data = PlayerData.get(player);
         return data;
