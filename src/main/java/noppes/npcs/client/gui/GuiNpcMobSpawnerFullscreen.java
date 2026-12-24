@@ -958,15 +958,7 @@ public class GuiNpcMobSpawnerFullscreen extends GuiDirectory implements IGuiData
                         PacketClient.sendClient(new CloneMovePacket(
                             cloneName, fromTab, fromFolder, toTab, toFolder));
                     } else if (ClientCloneController.Instance != null) {
-                        if (fromFolder != null && toFolder != null) {
-                            ClientCloneController.Instance.moveClone(cloneName, fromFolder, toFolder);
-                        } else if (fromFolder != null) {
-                            ClientCloneController.Instance.moveClone(cloneName, fromFolder, toTab);
-                        } else if (toFolder != null) {
-                            ClientCloneController.Instance.moveClone(cloneName, fromTab, toFolder);
-                        } else {
-                            ClientCloneController.Instance.moveClone(cloneName, fromTab, toTab);
-                        }
+                        ClientCloneController.Instance.moveClone(player, cloneName, fromTab, fromFolder, toTab, toFolder);
                     }
                 }
             }

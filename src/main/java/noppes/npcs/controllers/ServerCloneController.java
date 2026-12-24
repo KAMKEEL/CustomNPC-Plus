@@ -404,7 +404,33 @@ public class ServerCloneController implements ICloneHandler {
 
     // ==================== Move Operations ====================
 
+    public boolean hasClone(String name, int tab) {
+        return new File(new File(getDir(), tab + ""), name + ".json").exists();
+    }
+
+    public boolean hasClone(String name, String folderName) {
+        return new File(getFolderDir(folderName), name + ".json").exists();
+    }
+
+    /**
+     * Moves a clone between tabs and folders; a null folder means its tab counts. One that would
+     * replace another of its name stays where it is, and the sender is told.
+     */
+    public boolean moveClone(ICommandSender sender, String cloneName, int fromTab, String fromFolder, int toTab, String toFolder) {
+        boolean same = fromFolder != null ? fromFolder.equals(toFolder) : toFolder == null && fromTab == toTab;
+        if (!same && (toFolder != null ? hasClone(cloneName, toFolder) : hasClone(cloneName, toTab))) {
+            if (sender != null)
+                sender.addChatMessage(new ChatComponentText(String.format("'%s' was not moved: %s already has a clone of that name",
+                    cloneName, toFolder != null ? toFolder : "tab " + toTab)));
+            return false;
+        }
+        if (fromFolder != null)
+            return toFolder != null ? moveClone(cloneName, fromFolder, toFolder) : moveClone(cloneName, fromFolder, toTab);
+        return toFolder != null ? moveClone(cloneName, fromTab, toFolder) : moveClone(cloneName, fromTab, toTab);
+    }
+
     public boolean moveClone(String cloneName, int fromTab, String toFolder) {
+        if (hasClone(cloneName, toFolder)) return false;
         NBTTagCompound data = getCloneData(null, cloneName, fromTab);
         if (data == null) return false;
 
@@ -418,6 +444,7 @@ public class ServerCloneController implements ICloneHandler {
     }
 
     public boolean moveClone(String cloneName, String fromFolder, int toTab) {
+        if (hasClone(cloneName, toTab)) return false;
         NBTTagCompound data = getCloneData(null, cloneName, fromFolder);
         if (data == null) return false;
 
@@ -433,6 +460,7 @@ public class ServerCloneController implements ICloneHandler {
     public boolean moveClone(String cloneName, String fromFolder, String toFolder) {
         if (fromFolder.equals(toFolder))
             return getCloneData(null, cloneName, fromFolder) != null;
+        if (hasClone(cloneName, toFolder)) return false;
         NBTTagCompound data = getCloneData(null, cloneName, fromFolder);
         if (data == null) return false;
 
@@ -448,6 +476,7 @@ public class ServerCloneController implements ICloneHandler {
     public boolean moveClone(String cloneName, int fromTab, int toTab) {
         if (fromTab == toTab)
             return getCloneData(null, cloneName, fromTab) != null;
+        if (hasClone(cloneName, toTab)) return false;
         NBTTagCompound data = getCloneData(null, cloneName, fromTab);
         if (data == null) return false;
 

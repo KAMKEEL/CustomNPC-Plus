@@ -79,16 +79,7 @@ public final class CloneMovePacket extends AbstractPacket {
         String toFolder = ByteBufUtils.readString(in);
         if (toFolder.isEmpty()) toFolder = null;
 
-        boolean success = false;
-        if (fromFolder != null && toFolder != null) {
-            success = ServerCloneController.Instance.moveClone(cloneName, fromFolder, toFolder);
-        } else if (fromFolder != null) {
-            success = ServerCloneController.Instance.moveClone(cloneName, fromFolder, toTab);
-        } else if (toFolder != null) {
-            success = ServerCloneController.Instance.moveClone(cloneName, fromTab, toFolder);
-        } else {
-            success = ServerCloneController.Instance.moveClone(cloneName, fromTab, toTab);
-        }
+        boolean success = ServerCloneController.Instance.moveClone(player, cloneName, fromTab, fromFolder, toTab, toFolder);
 
         NBTTagCompound compound = new NBTTagCompound();
         compound.setBoolean("MoveSuccess", success);

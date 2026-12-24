@@ -499,16 +499,7 @@ public class CloneCommand extends CommandKamkeelBase {
             }
         }
 
-        boolean success;
-        if (fromFolder != null && toFolder != null) {
-            success = ServerCloneController.Instance.moveClone(cloneName, fromFolder, toFolder);
-        } else if (fromFolder != null) {
-            success = ServerCloneController.Instance.moveClone(cloneName, fromFolder, toTab);
-        } else if (toFolder != null) {
-            success = ServerCloneController.Instance.moveClone(cloneName, fromTab, toFolder);
-        } else {
-            success = ServerCloneController.Instance.moveClone(cloneName, fromTab, toTab);
-        }
+        boolean success = ServerCloneController.Instance.moveClone(sender, cloneName, fromTab, fromFolder, toTab, toFolder);
 
         if (success) {
             String from = fromFolder != null ? fromFolder : String.valueOf(fromTab);
