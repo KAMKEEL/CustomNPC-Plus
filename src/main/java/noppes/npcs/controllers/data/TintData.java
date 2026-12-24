@@ -81,4 +81,18 @@ public class TintData implements ITintData {
     public void setGeneralAlpha(int generalAlpha) {
         this.generalAlpha = generalAlpha;
     }
+
+    /**
+     * Not used here any more; kept for addons built against it.
+     *
+     * @deprecated a part asks {@code ModelMPM.isTintPass} whether to use its own colour
+     */
+    @Deprecated
+    public boolean processColor(boolean isHurt) {
+        if (isHurt) {
+            return (isTintEnabled() && (!isHurtTintEnabled() && !isGeneralTintEnabled()));
+        } else {
+            return !(isTintEnabled() && isGeneralTintEnabled());
+        }
+    }
 }
