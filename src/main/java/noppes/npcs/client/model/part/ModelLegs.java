@@ -11,6 +11,8 @@ import noppes.npcs.client.model.part.legs.ModelMermaidLegs2;
 import noppes.npcs.client.model.part.legs.ModelNagaLegs;
 import noppes.npcs.client.model.util.ModelScaleRenderer;
 import noppes.npcs.constants.EnumAnimation;
+import noppes.npcs.constants.EnumAnimationPart;
+import noppes.npcs.controllers.data.FramePart;
 import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.data.ModelPartData;
 import org.lwjgl.opengl.GL11;
@@ -233,6 +235,7 @@ public class ModelLegs extends ModelScaleRenderer {
         if (this.entity == null) return;
 
         ModelPartData part = this.entity.modelData.legParts;
+        rotationPointX = 0;
         rotationPointZ = 0;
         rotationPointY = 0;
 
@@ -326,6 +329,28 @@ public class ModelLegs extends ModelScaleRenderer {
             mermaid2.setRotationAngles(limbSwing, limbSwingAmount, par3, par4, par5, par6, entity);
         } else if (part.type == 5) {
             digitigrade.setRotationAngles(limbSwing, limbSwingAmount, par3, par4, par5, par6, entity);
+        }
+    }
+
+    /**
+     * Takes the special legs along with the biped's legs once an animation or a model rotation has moved those.
+     * All of them move with the hips, half way between the two legs; digitigrade legs then follow a leg each.
+     */
+    public void followLegs(EntityCustomNpc npc) {
+        int type = npc.modelData.legParts.type;
+        FramePart right = base.getAnimatedPart(npc, EnumAnimationPart.RIGHT_LEG);
+        FramePart left = base.getAnimatedPart(npc, EnumAnimationPart.LEFT_LEG);
+        float[] hips = new float[3];
+        for (int i = 0; i < 3; i++) {
+            hips[i] = ((right == null ? 0 : right.prevPivots[i]) + (left == null ? 0 : left.prevPivots[i])) / 2;
+        }
+        // The horse is drawn at 0.9 of its size, which would shorten the way it moves
+        float size = type == 3 ? 0.9f : 1;
+        rotationPointX += hips[0] / size;
+        rotationPointY += hips[1] / size;
+        rotationPointZ += hips[2] / size;
+        if (type == 5) {
+            digitigrade.followLegs(npc, right, left, hips);
         }
     }
 

@@ -954,6 +954,9 @@ public class ModelMPM extends ModelNPCMale {
 
     public void renderCloak(EntityCustomNpc npc, float f) {
         if (!npc.display.cloakTexture.isEmpty() && !isArmor) {
+        if (!isArmor) {
+            this.legs.followLegs(entity);
+        }
             ImageData imageData = ClientCacheHandler.getImageData(npc.display.cloakTexture);
             if (!imageData.imageLoaded())
                 return;
@@ -965,7 +968,7 @@ public class ModelMPM extends ModelNPCMale {
             }
 
             GL11.glPushMatrix();
-            if (isBodyHeld(npc)) {
+            if (isPartHeld(npc, EnumAnimationPart.BODY)) {
                 GL11.glTranslatef(bipedBody.rotationPointX * f, bipedBody.rotationPointY * f, bipedBody.rotationPointZ * f);
                 GL11.glRotatef((float) Math.toDegrees(bipedBody.rotateAngleZ), 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef((float) Math.toDegrees(bipedBody.rotateAngleY), 0.0F, 1.0F, 0.0F);
@@ -999,16 +1002,43 @@ public class ModelMPM extends ModelNPCMale {
     }
 
     /**
-     * Whether an animation or a model rotation holds the body this frame, so the cape goes with it.
+     * Whether an animation or a model rotation holds a part this frame, so what hangs from it goes with it.
      */
-    private boolean isBodyHeld(EntityCustomNpc npc) {
-        AnimationData animationData = npc.display.animationData;
-        if (animationData.isActive()) {
-            Animation animation = animationData.animation;
-            Frame frame = animation.frames.get(animation.currentFrame);
-            return frame.frameParts.get(EnumAnimationPart.BODY) != null;
+    public boolean isPartHeld(EntityCustomNpc npc, EnumAnimationPart part) {
+        if (npc.display.animationData.isActive()) {
+            return getAnimatedPart(npc, part) != null;
         }
-        return npc.modelData.enableRotation && isRotationActive(npc) && !npc.modelData.rotation.body.disabled;
+        if (!npc.modelData.enableRotation || !isRotationActive(npc)) {
+            return false;
+        }
+        switch (part) {
+            case HEAD:
+                return !npc.modelData.rotation.head.disabled;
+            case BODY:
+                return !npc.modelData.rotation.body.disabled;
+            case RIGHT_ARM:
+                return !npc.modelData.rotation.rarm.disabled;
+            case LEFT_ARM:
+                return !npc.modelData.rotation.larm.disabled;
+            case RIGHT_LEG:
+                return !npc.modelData.rotation.rleg.disabled;
+            case LEFT_LEG:
+                return !npc.modelData.rotation.lleg.disabled;
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * What the animation playing does to a part this frame, or null when nothing plays or it leaves the part alone.
+     */
+    public FramePart getAnimatedPart(EntityCustomNpc npc, EnumAnimationPart part) {
+        AnimationData animationData = npc.display.animationData;
+        if (!animationData.isActive()) {
+            return null;
+        }
+        Animation animation = animationData.animation;
+        return animation.frames.get(animation.currentFrame).frameParts.get(part);
     }
 
     @Override

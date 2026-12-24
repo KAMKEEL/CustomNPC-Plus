@@ -3,6 +3,9 @@ package noppes.npcs.client.model.part.legs;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import noppes.npcs.client.model.ModelMPM;
+import noppes.npcs.constants.EnumAnimationPart;
+import noppes.npcs.controllers.data.FramePart;
+import noppes.npcs.entity.EntityCustomNpc;
 
 public class ModelDigitigradeLegs extends ModelRenderer {
 
@@ -88,8 +91,10 @@ public class ModelDigitigradeLegs extends ModelRenderer {
     }
 
     public void setRotationAngles(float par1, float par2, float par3, float par4, float par5, float par6, Entity entity) {
-        rightleg.rotateAngleX = base.bipedRightLeg.rotateAngleX - 0.3f;
-        leftleg.rotateAngleX = base.bipedLeftLeg.rotateAngleX - 0.3f;
+        setRotation(rightleg, base.bipedRightLeg.rotateAngleX - 0.3f, 0F, 0F);
+        setRotation(leftleg, base.bipedLeftLeg.rotateAngleX - 0.3f, 0F, 0F);
+        rightleg.rotationPointX = -2.1F;
+        leftleg.rotationPointX = 2.1F;
         rightleg.rotationPointY = base.bipedRightLeg.rotationPointY;
         leftleg.rotationPointY = base.bipedLeftLeg.rotationPointY;
         rightleg.rotationPointZ = base.bipedRightLeg.rotationPointZ;
@@ -99,6 +104,23 @@ public class ModelDigitigradeLegs extends ModelRenderer {
             rightleg.rotationPointY--;
         }
 
+    }
+
+    /**
+     * Turns each leg as the biped's leg is held and moves it by what that leg moves past the hips.
+     */
+    public void followLegs(EntityCustomNpc npc, FramePart right, FramePart left, float[] hips) {
+        follow(rightleg, base.bipedRightLeg, base.isPartHeld(npc, EnumAnimationPart.RIGHT_LEG), right, hips);
+        follow(leftleg, base.bipedLeftLeg, base.isPartHeld(npc, EnumAnimationPart.LEFT_LEG), left, hips);
+    }
+
+    private void follow(ModelRenderer leg, ModelRenderer bipedLeg, boolean held, FramePart part, float[] hips) {
+        if (held) {
+            setRotation(leg, bipedLeg.rotateAngleX - 0.3f, bipedLeg.rotateAngleY, bipedLeg.rotateAngleZ);
+        }
+        leg.rotationPointX += (part == null ? 0 : part.prevPivots[0]) - hips[0];
+        leg.rotationPointY += (part == null ? 0 : part.prevPivots[1]) - hips[1];
+        leg.rotationPointZ += (part == null ? 0 : part.prevPivots[2]) - hips[2];
     }
 
     private void setRotation(ModelRenderer model, float x, float y, float z) {
