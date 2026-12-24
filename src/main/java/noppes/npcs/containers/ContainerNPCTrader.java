@@ -60,6 +60,12 @@ public class ContainerNPCTrader extends ContainerNpcInterface {
         }
     }
 
+    // A trader gone for good has left its market, so a sale would write its old stock over the market's
+    @Override
+    public boolean canInteractWith(EntityPlayer player) {
+        return !npc.isDead && super.canInteractWith(player);
+    }
+
     @Override
     public void onContainerClosed(EntityPlayer player) {
         super.onContainerClosed(player);
@@ -80,7 +86,8 @@ public class ContainerNPCTrader extends ContainerNpcInterface {
             par3 = 0;
         if (i < 0 || i >= 18)
             return super.slotClick(i, j, par3, entityplayer);
-        if (j == 1)
+        // The window closes on the player's next tick, and a click can come before that
+        if (j == 1 || npc.isDead)
             return null;
         Slot slot = (Slot) inventorySlots.get(i);
         if (slot == null || slot.getStack() == null)
