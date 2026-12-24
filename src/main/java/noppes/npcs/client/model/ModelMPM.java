@@ -264,8 +264,9 @@ public class ModelMPM extends ModelNPCMale {
 
             if (isArmor) {
                 this.bipedLeftArm.setRotationPoint(5.0F, 2.5F + par2, 0.0F);
-                this.bipedRightArm.addBox(-4.5F, -2.0F, -2.0F, 4, 12, 4, par1);
-                this.bipedLeftArm.addBox(0.25F, -2.0F, -2.0F, 4, 12, 4, par1);
+                // Placed so that three quarters of their width covers a three wide arm, see renderArms
+                this.bipedRightArm.addBox(-2.8333F, -2.0F, -2.0F, 4, 12, 4, par1);
+                this.bipedLeftArm.addBox(-1.4167F, -2.0F, -2.0F, 4, 12, 4, par1);
             } else {
                 this.bipedLeftArm.setRotationPoint(5.0F, 2.5F + par2, 0.0F);
                 this.bipedRightArm.addBox(-2.0F, -2.0F, -2.0F, 3, 12, 4, par1);
@@ -783,12 +784,12 @@ public class ModelMPM extends ModelNPCMale {
             }
         }
         ((ModelScaleRenderer) this.bipedHead).setConfig(head, x, y, z);
-        ((ModelScaleRenderer) this.bipedHead).render(f);
         if (!isArmor) {
             // They hang from the pitch the head is drawn at, so only now that every pose has turned it
             hair.setRotationAngles(0, 0, 0, 0, 0, f, entity);
             beard.setRotationAngles(0, 0, 0, 0, 0, f, entity);
         }
+        ((ModelScaleRenderer) this.bipedHead).render(f);
 
         GL11.glPopMatrix();
     }
@@ -827,11 +828,16 @@ public class ModelMPM extends ModelNPCMale {
         float y = entity.modelData.getBodyY() + (1 - arms.scaleY) * -0.1f;
         float z = 0;
 
-        GL11.glPushMatrix();
-
         if (isAlexArmor) {
-            GL11.glScalef(0.75F, 1.0F, 1.0F);
+            // Squeezed across the arm and not across the model, so a turned or moved arm keeps its shape and place
+            ModelScalePart squeezed = new ModelScalePart();
+            squeezed.scaleX = arms.scaleX * 0.75F;
+            squeezed.scaleY = arms.scaleY;
+            squeezed.scaleZ = arms.scaleZ;
+            arms = squeezed;
         }
+
+        GL11.glPushMatrix();
 
         if (entity.currentAnimation == EnumAnimation.DANCING) {
             float dancing = entity.ticksExisted / 4f;
@@ -948,6 +954,9 @@ public class ModelMPM extends ModelNPCMale {
         }
 
         this.legs.setConfig(legs, x, y, z);
+        if (!isArmor) {
+            this.legs.followLegs(entity);
+        }
         this.legs.render(f);
         if (!isArmor) {
             this.tail.setConfig(legs, 0, y, z);
@@ -957,9 +966,6 @@ public class ModelMPM extends ModelNPCMale {
 
     public void renderCloak(EntityCustomNpc npc, float f) {
         if (!npc.display.cloakTexture.isEmpty() && !isArmor) {
-        if (!isArmor) {
-            this.legs.followLegs(entity);
-        }
             ImageData imageData = ClientCacheHandler.getImageData(npc.display.cloakTexture);
             if (!imageData.imageLoaded())
                 return;
