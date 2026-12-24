@@ -86,7 +86,7 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
     public int companionID = 0;
 
     public boolean isGUIOpen = false;
-    public boolean hadInteract = true;
+    public boolean hadInteract = false;
 
     public boolean updateClient = false;
 
@@ -131,6 +131,7 @@ public class PlayerData implements IExtendedEntityProperties, IPlayerData {
         abilityData.resetOnDisconnect();
         this.partyInvites.clear();
         this.actionManager.clear();
+        this.hadInteract = false;
     }
 
     @Override
