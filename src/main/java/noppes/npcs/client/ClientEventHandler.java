@@ -298,6 +298,7 @@ public class ClientEventHandler {
 
         equippedItemPose = PlayerModelAnimation.capture(model);
         PlayerModelAnimation.apply(model);
+        PlayerModelAnimation.standAt(event.entityPlayer);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
@@ -311,6 +312,7 @@ public class ClientEventHandler {
         }
         equippedItemPose.restore();
         equippedItemPose = null;
+        PlayerModelAnimation.standNowhere();
     }
 
     @SubscribeEvent

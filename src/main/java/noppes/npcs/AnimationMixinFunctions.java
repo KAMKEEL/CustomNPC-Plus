@@ -142,6 +142,11 @@ public class AnimationMixinFunctions {
 
     private static EnumAnimationPart pivotEqualPart(ModelRenderer renderer) {
         if (renderer.baseModel instanceof ModelBiped) {
+            // The cape shares its pivot with the head and the body, and PlayerModelAnimation.hangCape places it
+            if (renderer == ((ModelBiped) renderer.baseModel).bipedCloak) {
+                return null;
+            }
+
             ModelRenderer head = ((ModelBiped) renderer.baseModel).bipedHead;
             ModelRenderer body = ((ModelBiped) renderer.baseModel).bipedBody;
             ModelRenderer larm = ((ModelBiped) renderer.baseModel).bipedLeftArm;

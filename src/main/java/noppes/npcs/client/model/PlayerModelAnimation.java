@@ -4,14 +4,26 @@ import kamkeel.npcs.addon.DBCAddon;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import noppes.npcs.AnimationMixinFunctions;
+import java.nio.FloatBuffer;
 import java.util.HashSet;
 import java.util.Set;
 import noppes.npcs.client.ClientCacheHandler;
 import noppes.npcs.client.ClientEventHandler;
+import noppes.npcs.constants.EnumAnimationPart;
 import noppes.npcs.controllers.data.AnimationData;
+import noppes.npcs.controllers.data.Frame;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.vector.Matrix4f;
 
 public final class PlayerModelAnimation {
+    /** Where the player's model stands and where the game puts its cape, while an animation holds its body. */
+    private static final FloatBuffer MODEL_AT = BufferUtils.createFloatBuffer(16);
+    private static final FloatBuffer CAPE_AT = BufferUtils.createFloatBuffer(16);
+    private static boolean standing;
+
     private PlayerModelAnimation() {
     }
 
@@ -52,6 +64,44 @@ public final class PlayerModelAnimation {
                 + " (renderingPlayer=" + (ClientEventHandler.renderingPlayer != null)
                 + ", renderingNpc=" + (ClientEventHandler.renderingNpc != null) + ")");
         }
+    }
+
+    /**
+     * Remembers where the player's model stands, for {@link #hangCape} to put the cape on its body.
+     */
+    public static void standAt(EntityPlayer player) {
+        AnimationData data = ClientCacheHandler.playerAnimations.get(player.getUniqueID());
+        standing = data != null && data.animation != null && data.isActive()
+            && ((Frame) data.animation.currentFrame()).frameParts.containsKey(EnumAnimationPart.BODY);
+        if (standing) {
+            GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, MODEL_AT);
+        }
+    }
+
+    public static void standNowhere() {
+        standing = false;
+    }
+
+    /**
+     * The game hangs a player's cape from the model, so it stayed behind when an animation moved the body.
+     * This puts the body's place under the one the game has just given the cape, which its caller pops.
+     */
+    public static void hangCape(ModelBiped model, float scale) {
+        if (!standing || ClientEventHandler.renderingNpc != null) {
+            return;
+        }
+        Matrix4f at = new Matrix4f();
+        at.load(MODEL_AT);
+        MODEL_AT.rewind();
+        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, CAPE_AT);
+        Matrix4f cape = new Matrix4f();
+        cape.load(CAPE_AT);
+        CAPE_AT.rewind();
+        Matrix4f.mul(Matrix4f.invert(at, null), cape, cape).store(CAPE_AT);
+        CAPE_AT.rewind();
+        GL11.glLoadMatrix(MODEL_AT);
+        model.bipedBody.postRender(scale);
+        GL11.glMultMatrix(CAPE_AT);
     }
 
     private static ModelRenderer[] parts(ModelBiped model) {

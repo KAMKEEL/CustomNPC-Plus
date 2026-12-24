@@ -54,6 +54,7 @@ public class CustomNPCsMixinPlugin implements IMixinConfigPlugin {
             }
             if (ConfigMixin.AnimationMixin) {
                 mixins.add("MixinModelRenderer");
+                mixins.add("MixinModelBiped");
                 if (OptionalModelMixins.lateLoaderAvailable()) {
                     System.out.println("[CustomNPC+] UniMixins is here; the other mods' model mixins load late");
                 } else {
