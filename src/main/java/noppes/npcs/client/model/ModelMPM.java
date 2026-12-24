@@ -394,7 +394,8 @@ public class ModelMPM extends ModelNPCMale {
                 }
                 entityModel.render(entity, par2, par3, par4, par5, par6, par7);
 
-                if (!npc.display.skinOverlayData.overlayList.isEmpty()) {
+                // A tint pass draws the body only; an overlay would undo the state it is drawn in
+                if (!isTintPass && !npc.display.skinOverlayData.overlayList.isEmpty()) {
                     for (ISkinOverlay overlayData : npc.display.skinOverlayData.overlayList.values()) {
                         try {
                             if (((SkinOverlay) overlayData).texture.isEmpty())
