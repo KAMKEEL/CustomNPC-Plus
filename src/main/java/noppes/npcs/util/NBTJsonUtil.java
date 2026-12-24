@@ -130,6 +130,8 @@ public class NBTJsonUtil {
             s += json.cut(1);
         }
         s = s.trim().toLowerCase();
+        // Java reads these two only as they are written, NaN and Infinity
+        s = s.replace("nan", "NaN").replace("infinity", "Infinity");
         if (s.isEmpty() || s.contains("bytes]"))
             return null;
         try {
