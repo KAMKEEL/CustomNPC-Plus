@@ -44,7 +44,11 @@ public class ScriptEnergyBarrier<T extends EntityEnergyBarrier> extends ScriptEn
     }
 
     public void setMaxHealth(float maxHealth) {
+        boolean full = entity.getCurrentHealth() >= entity.getBarrierData().maxHealth;
         entity.getBarrierData().setMaxHealth(maxHealth);
+        // An unhurt barrier stays unhurt
+        if (full)
+            entity.setCurrentHealth(entity.getBarrierData().maxHealth);
     }
 
     public boolean isUseHealth() {

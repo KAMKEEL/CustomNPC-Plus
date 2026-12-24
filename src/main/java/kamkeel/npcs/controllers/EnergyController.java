@@ -141,6 +141,7 @@ public class EnergyController implements IEnergyHandler {
     public EntityEnergyPanel createPanelInternal(World world, Entity owner, double x, double y, double z) {
         EntityEnergyPanel entity = new EntityEnergyPanel(world);
         entity.setPosition(x, y, z);
+        entity.setCurrentHealth(entity.getBarrierData().maxHealth);
         entity.setOwnerEntityId(owner.getEntityId());
         return entity;
     }
