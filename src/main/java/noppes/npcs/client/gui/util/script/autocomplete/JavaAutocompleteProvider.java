@@ -12,6 +12,7 @@ import noppes.npcs.client.gui.util.script.interpreter.type.TypeChecker;
 import noppes.npcs.client.gui.util.script.interpreter.type.TypeInfo;
 import noppes.npcs.client.gui.util.script.interpreter.type.TypeResolver;
 
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.*;
 
@@ -116,8 +117,7 @@ public class JavaAutocompleteProvider implements AutocompleteProvider {
         // Unified method enumeration — works for Java types, ScriptTypeInfo, and intersection bounds
         for (MethodInfo method : receiverType.getAllMethods()) {
             if (isStaticContext && !Modifier.isStatic(method.getModifiers())) continue;
-            String sig = method.getName() + "(" + method.getParameterCount() + ")";
-            if (addedMethods.add(sig))
+            if (isNewMethod(method, addedMethods))
                 items.add(AutocompleteItem.fromMethod(method, context.methodsOnly));
         }
         
@@ -143,6 +143,18 @@ public class JavaAutocompleteProvider implements AutocompleteProvider {
                 items.add(AutocompleteItem.fromField(enumConstant.getFieldInfo()));
             }
         }
+    }
+
+    /**
+     * Remembers a method by name and parameter count. Java overloads with the same count are told
+     * apart by their parameter types.
+     */
+    protected static boolean isNewMethod(MethodInfo method, Set<String> addedMethods) {
+        boolean newCount = addedMethods.add(method.getName() + "(" + method.getParameterCount() + ")");
+        Method javaMethod = method.getJavaMethod();
+        if (javaMethod == null) return newCount;
+        return !javaMethod.isBridge()
+                && addedMethods.add(javaMethod.getName() + Arrays.toString(javaMethod.getParameterTypes()));
     }
 
     /**

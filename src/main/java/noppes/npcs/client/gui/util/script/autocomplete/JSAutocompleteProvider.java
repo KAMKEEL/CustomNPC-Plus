@@ -84,11 +84,13 @@ public class JSAutocompleteProvider extends JavaAutocompleteProvider {
         Set<String> addedFields = new HashSet<>();
 
         // ---- SHARED: unified method enumeration (TypeInfo.getAllMethods covers reflection + synthetics) ----
-        for (MethodInfo method : receiverType.getAllMethods()) {
+        // A pure JS type adds its own methods below, with every overload.
+        JSTypeInfo pureJSType = javaClass == null && !(receiverType instanceof ScriptTypeInfo)
+                ? receiverType.getJSTypeInfo() : null;
+        for (MethodInfo method : pureJSType != null ? receiverType.getSyntheticMethods() : receiverType.getAllMethods()) {
             if (isStaticContext && !Modifier.isStatic(method.getModifiers()))
                 continue;
-            String sig = method.getName() + "(" + method.getParameterCount() + ")";
-            if (addedMethods.add(sig))
+            if (isNewMethod(method, addedMethods))
                 items.add(AutocompleteItem.fromMethod(method, context.methodsOnly));
         }
 
@@ -129,6 +131,15 @@ public class JSAutocompleteProvider extends JavaAutocompleteProvider {
             }
         }
 
+        // --- JS-SPECIFIC: pure JS type (javaClass == null, not ScriptTypeInfo) ---
+        // Before the Object methods, so the type's own toString etc. wins.
+        if (pureJSType != null) {
+            addMethodsFromType(pureJSType, receiverType, items, addedMethods, context.methodsOnly, isStaticContext);
+            if (!context.methodsOnly && ConfigScript.ShowImplementationFieldsInAutocomplete) {
+                addFieldsFromType(pureJSType, receiverType, items, addedFields, isStaticContext);
+            }
+        }
+
         // --- JS-SPECIFIC: Object methods from JS registry (single unified path) ---
         // Add Object.class JS methods for instance access, unless receiver IS Object itself.
         // Uses name comparison instead of Class identity for robustness across classloaders.
@@ -142,17 +153,6 @@ public class JSAutocompleteProvider extends JavaAutocompleteProvider {
                             items.add(AutocompleteItem.fromJSMethod(m, receiverType, 1, context.methodsOnly));
                         }
                     }
-                }
-            }
-        }
-
-        // --- JS-SPECIFIC: pure JS type fallback (javaClass == null, not ScriptTypeInfo) ---
-        if (javaClass == null && !(receiverType instanceof ScriptTypeInfo)) {
-            JSTypeInfo jsTypeInfo = receiverType.getJSTypeInfo();
-            if (jsTypeInfo != null) {
-                addMethodsFromType(jsTypeInfo, receiverType, items, addedMethods, context.methodsOnly, isStaticContext);
-                if (!context.methodsOnly && ConfigScript.ShowImplementationFieldsInAutocomplete) {
-                    addFieldsFromType(jsTypeInfo, receiverType, items, addedFields, isStaticContext);
                 }
             }
         }
@@ -245,6 +245,9 @@ public class JSAutocompleteProvider extends JavaAutocompleteProvider {
             }
         }
         
+        // Methods another source already added are not added again
+        Set<String> before = new HashSet<>(added);
+
         // For each base method name, add all overloads
         for (String baseName : baseNames) {
             added.add(baseName);
@@ -261,6 +264,9 @@ public class JSAutocompleteProvider extends JavaAutocompleteProvider {
             // Add one autocomplete item per overload
             for (JSMethodInfo method : overloads) {
                 if (isStaticContext && !method.isStatic()) continue;
+                String sig = method.getName() + "(" + method.getParameterCount() + ")";
+                if (before.contains(sig)) continue;
+                added.add(sig);
                 items.add(AutocompleteItem.fromJSMethod(method, contextType, depth, forMethodReference));
             }
         }
