@@ -83,6 +83,12 @@ public class NBTJsonUtil {
             return compound;
         }
         if (json.startsWith("[")) {
+            // An older version wrote a byte array as its size, such as [4 bytes]
+            int close = json.indexOf("]");
+            if (close > 0 && close < 24 && json.substring(0, close).matches("\\[\\d+ bytes")) {
+                json.cut(close + 1);
+                return new NBTTagByteArray(new byte[0]);
+            }
             json.cut(1);
             NBTTagList list = new NBTTagList();
             NBTBase value = ReadValue(json);
