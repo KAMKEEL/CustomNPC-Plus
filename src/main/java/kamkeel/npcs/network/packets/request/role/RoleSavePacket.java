@@ -14,6 +14,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.CustomNpcsPermissions;
+import noppes.npcs.roles.RoleFollower;
 import noppes.npcs.roles.RoleTrader;
 
 import java.io.IOException;
@@ -65,12 +66,16 @@ public final class RoleSavePacket extends AbstractPacket {
             return;
 
         NBTTagCompound roleCompound = ByteBufUtils.readNBT(in);
+        boolean hired = npc.roleInterface instanceof RoleFollower && ((RoleFollower) npc.roleInterface).hasOwner();
         if (npc.roleInterface instanceof RoleTrader) {
             // An admin edit wins over the linked market; the market is written from it afterwards.
             ((RoleTrader) npc.roleInterface).readFromNBT(roleCompound, false);
         } else {
             npc.roleInterface.readFromNBT(roleCompound);
         }
+        // The dismiss button freed only the client's copy
+        if (hired && !((RoleFollower) npc.roleInterface).hasOwner())
+            npc.roleInterface.killed();
         npc.updateClient = true;
     }
 }

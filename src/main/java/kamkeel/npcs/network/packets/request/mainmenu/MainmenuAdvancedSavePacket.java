@@ -14,6 +14,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.CustomNpcsPermissions;
+import noppes.npcs.roles.RoleFollower;
+import noppes.npcs.roles.RoleInterface;
 
 import java.io.IOException;
 
@@ -63,7 +65,9 @@ public final class MainmenuAdvancedSavePacket extends AbstractPacket {
         if (!PacketUtil.verifyItemPacket(packetName, EnumItemPacketType.WAND, player))
             return;
 
+        RoleInterface before = npc.roleInterface;
         npc.advanced.readToNBT(ByteBufUtils.readNBT(in));
+        RoleFollower.replaced(before);
         npc.updateAI = true;
         npc.updateClient = true;
     }

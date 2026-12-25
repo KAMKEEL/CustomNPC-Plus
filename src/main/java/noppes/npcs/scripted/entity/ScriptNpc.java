@@ -38,6 +38,8 @@ import noppes.npcs.controllers.data.DialogOption;
 import noppes.npcs.controllers.data.Line;
 import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.EntityNPCInterface;
+import noppes.npcs.roles.RoleFollower;
+import noppes.npcs.roles.RoleInterface;
 import noppes.npcs.roles.RoleMount;
 import noppes.npcs.scripted.NpcAPI;
 import noppes.npcs.scripted.constants.AnimationType;
@@ -521,7 +523,9 @@ public class ScriptNpc<T extends EntityNPCInterface> extends ScriptLiving<T> imp
         for (EnumRoleType e : EnumRoleType.values()) {
             if (e.ordinal() == role) {
                 npc.advanced.role = e;
+                RoleInterface before = npc.roleInterface;
                 npc.advanced.setRole(role);
+                RoleFollower.replaced(before);
                 break;
             }
         }

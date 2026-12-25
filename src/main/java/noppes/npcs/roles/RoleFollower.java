@@ -99,6 +99,14 @@ public class RoleFollower extends RoleInterface {
         return ownerUUID != null && !ownerUUID.isEmpty();
     }
 
+    /**
+     * Ends the hire of an NPC that an edit or a script gave another role, so it despawns again.
+     */
+    public static void replaced(RoleInterface before) {
+        if (before instanceof RoleFollower && before.npc.roleInterface != before && ((RoleFollower) before).hasOwner())
+            before.killed();
+    }
+
     @Override
     public void killed() {
         ownerUUID = null;
