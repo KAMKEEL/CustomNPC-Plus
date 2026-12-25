@@ -8,6 +8,8 @@ import kamkeel.npcs.controllers.data.ability.util.AbilityTargetHelper;
 import kamkeel.npcs.controllers.data.ability.enums.TargetFilter;
 import kamkeel.npcs.controllers.data.ability.enums.TargetingMode;
 import kamkeel.npcs.controllers.data.ability.gui.AbilityFieldDefs;
+import kamkeel.npcs.controllers.data.telegraph.Telegraph;
+import kamkeel.npcs.controllers.data.telegraph.TelegraphInstance;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -73,6 +75,32 @@ public class AbilityHeavyHit extends Ability implements IAbilityHeavyHit {
     @Override
     public float getTelegraphWidth() {
         return hitWidth * 2.0f; // Total width (hitWidth is distance to each side)
+    }
+
+    /**
+     * The hit lands after its delay, wherever the caster faces then.
+     */
+    @Override
+    public boolean keepTelegraphDuringActive() {
+        return hitDelayTicks > 0;
+    }
+
+    @Override
+    public boolean commitTelegraph(TelegraphInstance telegraph, EntityLivingBase caster, EntityLivingBase target) {
+        return false;
+    }
+
+    @Override
+    public TelegraphInstance createTelegraph(EntityLivingBase caster, EntityLivingBase target) {
+        TelegraphInstance instance = super.createTelegraph(caster, target);
+        if (instance != null && hitDelayTicks > 0) {
+            Telegraph telegraph = instance.getTelegraph();
+            telegraph.setDurationTicks(getWindUpTicks() + hitDelayTicks);
+            telegraph.setWarningStartTick(telegraph.getWarningStartTick() + hitDelayTicks);
+            instance.setRemainingTicks(telegraph.getDurationTicks());
+            instance.setTotalTicks(telegraph.getDurationTicks());
+        }
+        return instance;
     }
 
     @Override

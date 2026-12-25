@@ -820,8 +820,8 @@ public abstract class AbstractDataAbilities {
                 if (phaseChanged && (oldPhase == AbilityPhase.WINDUP || oldPhase == AbilityPhase.BURST_DELAY)) {
                     // Just entered ACTIVE phase - lock telegraph positions
                     for (TelegraphInstance telegraph : currentAbility.getTelegraphInstances()) {
-                        telegraph.lockPosition();
-                        if (currentAbility.keepTelegraphDuringActive()) {
+                        if (currentAbility.commitTelegraph(telegraph, entity, target)
+                            && currentAbility.keepTelegraphDuringActive()) {
                             TelegraphLockPacket.sendToTracking(telegraph.getInstanceId(), entity);
                         }
                     }

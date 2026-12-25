@@ -1090,19 +1090,9 @@ public abstract class Ability implements IAbility, IAbilityAction {
             // AOE_SELF abilities: telegraph follows caster during windup
             instance.setEntityIdToFollow(caster.getEntityId());
 
-            // For LINE/CONE telegraphs: track direction during windup
-            // Only track if rotation is NOT locked during windup (NPC can still turn)
+            // A LINE or CONE strikes the way its caster faces, so it turns with the caster
             if (telegraphType == TelegraphType.LINE || telegraphType == TelegraphType.CONE) {
-                if (!isRotationLockedDuringWindup()) {
-                    if (target != null) {
-                        // Face the target entity
-                        instance.setTargetEntityId(target.getEntityId());
-                    } else {
-                        // No target (AOE_SELF etc.): track caster's own rotationYaw
-                        instance.setTrackFollowedEntityYaw(true);
-                    }
-                }
-                // If rotation is locked, yaw stays fixed at creation time
+                instance.setTrackFollowedEntityYaw(true);
             }
         } else if (target != null) {
             // AOE_TARGET abilities: telegraph follows target during windup
@@ -1110,6 +1100,17 @@ public abstract class Ability implements IAbility, IAbilityAction {
         }
 
         return instance;
+    }
+
+    /**
+     * As the ability commits, stops a telegraph where it will hit.
+     * Override for abilities whose hit still follows the caster.
+     *
+     * @return true if clients that keep the telegraph must stop it too
+     */
+    public boolean commitTelegraph(TelegraphInstance telegraph, EntityLivingBase caster, EntityLivingBase target) {
+        telegraph.lockPosition();
+        return true;
     }
 
     /**
