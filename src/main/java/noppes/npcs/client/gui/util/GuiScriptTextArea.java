@@ -2581,6 +2581,8 @@ public class GuiScriptTextArea extends GuiNpcTextField {
             String before = getSelectionBeforeText();
             String after = getSelectionAfterText();
             int cursorPos = selection.getCursorPosition();
+            // A selection is replaced, so nothing after it is stepped over
+            boolean canStepOver = !selection.hasSelection() && after.length() > 0 && after.charAt(0) == c;
 
             // Diamond/generic angle bracket handling
             if (c == '<') {
@@ -2602,7 +2604,7 @@ public class GuiScriptTextArea extends GuiNpcTextField {
             }
 
             if (c == '>') {
-                if (after.length() > 0 && after.charAt(0) == '>') {
+                if (canStepOver) {
                     if (shouldSkipAngleBracketClose(before)) {
                         selection.reset(before.length() + 1);
                         scrollToCursor();
@@ -2612,7 +2614,7 @@ public class GuiScriptTextArea extends GuiNpcTextField {
                 }
             }
 
-            if ((c == ')' || c == ']' || c == '}') && after.length() > 0 && after.charAt(0) == c) {
+            if ((c == ')' || c == ']' || c == '}') && canStepOver) {
                 selection.reset(before.length() + 1);
                 scrollToCursor();
                 autocompleteManager.onCharTyped(c, text, cursorPos);
@@ -2620,7 +2622,7 @@ public class GuiScriptTextArea extends GuiNpcTextField {
             }
 
             if (c == '"' || c == '\'') {
-                if (after.length() > 0 && after.charAt(0) == c) {
+                if (canStepOver) {
                     // Move caret forward by one (skip over existing closer)
                     selection.reset(before.length() + 1);
                     scrollToCursor();
