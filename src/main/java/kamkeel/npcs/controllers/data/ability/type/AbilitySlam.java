@@ -55,6 +55,9 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
     private static final int PLAYER_LANDING_GRACE_TICKS = 10;
     private static final int NPC_LANDING_GRACE_TICKS = 3;
 
+    /** What the air leaves of a body's sideways speed each tick. */
+    private static final double AIR_DRAG = 0.91;
+
     // Runtime state
     private transient double targetX, targetY, targetZ;
     private transient double startY;       // Y position at launch for rise detection
@@ -298,6 +301,45 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
      * leapHeight = exact peak height in blocks above launch point.
      * leapSpeed = velocity multiplier (faster motion, same height).
      */
+    /**
+     * How many ticks a body with that upward speed takes to come down to that height from here.
+     */
+    private int ticksUntilDown(double vy, double height) {
+        double y = 0;
+        int ticks = 0;
+        do {
+            y += vy;
+            vy = (vy - 0.08) * 0.98;
+            ticks++;
+        } while (ticks < maxAirTicks && (vy >= 0 || y > height));
+        return ticks;
+    }
+
+    /**
+     * The first tick's speed that covers the distance in that many ticks, as the air takes 9% each tick.
+     */
+    private static double speedToCover(double distance, int ticks) {
+        return distance * (1.0 - AIR_DRAG) / (1.0 - Math.pow(AIR_DRAG, ticks));
+    }
+
+    /**
+     * Keeps an NPC on its way to the mark: fast enough to be there as it lands, and no further.
+     */
+    private void steerToMark(EntityLivingBase caster) {
+        double dx = targetX - caster.posX;
+        double dz = targetZ - caster.posZ;
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        double speed = 0;
+        if (distance > 0.001) {
+            double now = Math.sqrt(caster.motionX * caster.motionX + caster.motionZ * caster.motionZ);
+            double needed = speedToCover(distance, ticksUntilDown(caster.motionY, targetY - caster.posY));
+            speed = Math.min(distance, Math.max(now, needed)) / distance;
+        }
+        caster.motionX = dx * speed;
+        caster.motionZ = dz * speed;
+        caster.velocityChanged = true;
+    }
+
     private void launchTowardTarget(EntityLivingBase caster) {
         double dx = targetX - caster.posX;
         double dy = targetY - caster.posY;
@@ -343,20 +385,17 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
         double speedFactor = Math.max(0.1, leapSpeed);
         int flightTicks = (int) Math.max(10, Math.min(horizontalDist * 1.5 / speedFactor, 40));
 
-        // Minecraft applies drag of 0.91 per tick to horizontal motion in air
-        // Total distance traveled with initial velocity v0 over n ticks:
-        // distance = v0 * (1 - drag^n) / (1 - drag)
-        // Solving for v0: v0 = distance * (1 - drag) / (1 - drag^n)
-        double drag = 0.91;
-        double dragPowN = Math.pow(drag, flightTicks);
-        double vHorizontal = horizontalDist * (1.0 - drag) / (1.0 - dragPowN);
-
         // Adjust vertical velocity for height difference between start and target
         if (dy > 0) {
             vy += dy / flightTicks * 1.5; // Going up - need more velocity
         } else if (dy < 0) {
             vy += dy / flightTicks * 0.3; // Going down - gravity helps
         }
+
+        // An NPC is steered onto its mark as it flies, so its speed only sets how soon it is above it.
+        // Nothing steers a player, who flies for as long as the arc takes to come down.
+        double vHorizontal = speedToCover(horizontalDist,
+            isPlayerCaster(caster) ? ticksUntilDown(vy, dy) : flightTicks);
 
         // Normalize horizontal direction and apply velocity
         double dirX = dx / horizontalDist;
@@ -432,6 +471,10 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
         // the navigator during ACTIVE, so AI pathfinding could add motion.
         if (!isPreview() && caster instanceof EntityNPCInterface) {
             ((EntityNPCInterface) caster).getNavigator().clearPathEntity();
+        }
+
+        if (!isPreview() && !playerCaster && !caster.worldObj.isRemote) {
+            steerToMark(caster);
         }
 
         // Check if slam trajectory is blocked by a solid barrier
