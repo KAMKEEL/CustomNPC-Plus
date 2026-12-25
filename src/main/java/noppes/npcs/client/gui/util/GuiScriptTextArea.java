@@ -1419,6 +1419,7 @@ public class GuiScriptTextArea extends GuiNpcTextField {
             if (!e.isPress() || !isActive.get())
                 return;
 
+            autocompleteManager.dismiss();
             String clipboardRaw = NoppesStringUtils.getClipboardContents();
             if (clipboardRaw == null)
                 clipboardRaw = "";
@@ -1816,7 +1817,10 @@ public class GuiScriptTextArea extends GuiNpcTextField {
 
         if (handleNavigationKeys(i)) return true;
         if (handleInsertionKeys(i)) return true;
-        if (handleDeletionKeys(i)) return true;
+        if (handleDeletionKeys(i)) {
+            autocompleteManager.onDeleteKey(text, selection.getCursorPosition());
+            return true;
+        }
         if (handleCharacterInput(c)) return true;
 
         return true;
@@ -2430,8 +2434,6 @@ public class GuiScriptTextArea extends GuiNpcTextField {
             setText(s + getSelectionAfterText(), true); // Use atomic undo
             selection.reset(selection.getStartSelection());
             scrollToCursor();
-            // Notify autocomplete of deletion
-            autocompleteManager.onDeleteKey(text, selection.getCursorPosition());
             return true;
         }
 
@@ -3521,6 +3523,9 @@ public class GuiScriptTextArea extends GuiNpcTextField {
             selection.markActivity();
             searchBar.updateMatches();
             
+            // The list belongs to the word being typed: an undo, a cut or a format ends it
+            if (!allowAtomic) autocompleteManager.dismiss();
+
             // Update autocomplete manager with current container
             autocompleteManager.setContainer(this.container);
 

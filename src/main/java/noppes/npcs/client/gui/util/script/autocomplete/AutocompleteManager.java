@@ -225,9 +225,7 @@ public class AutocompleteManager {
         }
         
         // Any other character closes autocomplete
-        if (active && !Character.isWhitespace(c)) {
-            dismiss();
-        }
+        dismiss();
     }
     
     /**
