@@ -131,6 +131,7 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
 
         // Handle charging animation (both sides for smooth rendering)
         if (isCharging()) {
+            growing = true;
             chargeTick++;
             float progress = getChargeProgress();
             panelData.panelWidth = targetPanelWidth * progress;
@@ -141,6 +142,14 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
                 updateHeld();
             }
             return; // Don't tick duration/death during charging
+        }
+
+        if (growing) {
+            growing = false;
+            if (worldObj.isRemote) {
+                panelData.panelWidth = targetPanelWidth;
+                panelData.panelHeight = targetPanelHeight;
+            }
         }
 
         ticksAlive++;
@@ -744,6 +753,16 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
 
     public float getPanelYaw() {
         return panelYaw;
+    }
+
+    /** Its width this frame, which grows evenly while it charges. */
+    public float getInterpolatedWidth(float partialTicks) {
+        return isCharging() ? targetPanelWidth * getInterpolatedChargeProgress(partialTicks) : panelData.panelWidth;
+    }
+
+    /** Its height this frame, which grows evenly while it charges. */
+    public float getInterpolatedHeight(float partialTicks) {
+        return isCharging() ? targetPanelHeight * getInterpolatedChargeProgress(partialTicks) : panelData.panelHeight;
     }
 
     public float getPrevPanelYaw() {

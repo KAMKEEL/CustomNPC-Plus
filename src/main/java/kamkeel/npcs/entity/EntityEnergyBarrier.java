@@ -118,6 +118,8 @@ public abstract class EntityEnergyBarrier extends EntityEnergyAbility {
     protected float currentHealth;
     protected int ticksAlive = 0;
     protected long barrierDeathTime = -1;
+    /** Whether it grew last tick; a client that counted late takes the full size as it ends. */
+    protected boolean growing = false;
 
     // ==================== LAST PLACE ====================
     private static final double TELEPORT_DISTANCE = 4.0; // Blocks in a tick that are no longer a step

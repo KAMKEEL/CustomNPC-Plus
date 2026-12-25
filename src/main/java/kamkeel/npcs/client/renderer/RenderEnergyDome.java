@@ -25,7 +25,7 @@ public class RenderEnergyDome extends RenderEnergyBarrier {
         x = at.xCoord;
         y = at.yCoord;
         z = at.zCoord;
-        float radius = dome.getDomeRadius();
+        float radius = dome.getInterpolatedDomeRadius(partialTicks);
         float healthPercent = dome.getHealthPercent();
 
         setupRenderState();

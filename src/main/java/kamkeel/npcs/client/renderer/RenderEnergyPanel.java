@@ -27,8 +27,8 @@ public class RenderEnergyPanel extends RenderEnergyBarrier {
         y = at.yCoord;
         z = at.zCoord;
 
-        float width = panel.getPanelData().panelWidth;
-        float height = panel.getPanelData().panelHeight;
+        float width = panel.getInterpolatedWidth(partialTicks);
+        float height = panel.getInterpolatedHeight(partialTicks);
         float healthPercent = panel.getHealthPercent();
 
         // Interpolate panel yaw for smooth rotation between ticks

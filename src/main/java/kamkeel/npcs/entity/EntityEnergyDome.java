@@ -97,12 +97,20 @@ public class EntityEnergyDome extends EntityEnergyBarrier {
 
         // Handle charging animation (both sides for smooth rendering)
         if (isCharging()) {
+            growing = true;
             chargeTick++;
             float progress = getChargeProgress();
             this.setDomeRadius(targetDomeRadius * progress);
             // Refresh BB for current charge radius
             this.setPosition(posX, posY, posZ);
             return; // Don't tick duration/death during charging
+        }
+
+        if (growing) {
+            growing = false;
+            if (worldObj.isRemote) {
+                setDomeRadius(targetDomeRadius);
+            }
         }
 
         ticksAlive++;
@@ -646,6 +654,11 @@ public class EntityEnergyDome extends EntityEnergyBarrier {
 
     public float getDomeRadius() {
         return domeRadius;
+    }
+
+    /** Its radius this frame, which grows evenly while it charges. */
+    public float getInterpolatedDomeRadius(float partialTicks) {
+        return isCharging() ? Math.max(0.1f, targetDomeRadius * getInterpolatedChargeProgress(partialTicks)) : domeRadius;
     }
 
     public void setDomeRadius(float radius) {
