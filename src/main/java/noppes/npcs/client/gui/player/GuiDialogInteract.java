@@ -464,8 +464,10 @@ public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
     private void drawLinedOptions(int j) {
         int offset = optionStart;
 
-        if (j >= offset) {
-            int selected = (j - offset - ClientProxy.Font.height() - dialog.optionOffsetY) / (ClientProxy.Font.height() + dialog.optionSpaceY);
+        // Replies that all share one line have no row for the mouse to pick, so the lit one stays
+        int step = ClientProxy.Font.height() + dialog.optionSpaceY;
+        if (j >= offset && step != 0) {
+            int selected = (j - offset - ClientProxy.Font.height() - dialog.optionOffsetY) / step;
             if (selected < options.size())
                 this.selected = selected;
         }
