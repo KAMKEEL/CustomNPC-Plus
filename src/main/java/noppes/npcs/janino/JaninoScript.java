@@ -191,11 +191,16 @@ public abstract class JaninoScript<T> implements IScriptUnit {
             return imports.toArray(new String[0]);
         }
 
+        Set<String> names = new HashSet<>();
         for (IHookDefinition def : ScriptHookController.Instance.getAllHookDefinitions(context)) {
             if (code.contains(def.hookName() + "(")) {
                 String[] hookImports = def.requiredImports();
                 if (hookImports != null) {
-                    Collections.addAll(imports, hookImports);
+                    for (String hookImport : hookImports) {
+                        // Janino refuses two imports with one short name, so the first is kept
+                        String name = hookImport.substring(Math.max(hookImport.lastIndexOf('.'), hookImport.lastIndexOf('$')) + 1);
+                        if (name.equals("*") || names.add(name)) imports.add(hookImport);
+                    }
                 }
             }
         }
