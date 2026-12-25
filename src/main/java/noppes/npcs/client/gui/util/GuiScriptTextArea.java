@@ -2329,8 +2329,10 @@ public class GuiScriptTextArea extends GuiNpcTextField {
             // If the current line is whitespace-only, remove it by deleting the
             // preceding newline and the line's content, but preserve any trailing
             // newline so the following line (e.g. a closing brace) stays in place.
+            // A wrapped part of a longer line has no newline before it to delete.
             LineData currCheck = selection.findCurrentLine(container.lines);
-            if (currCheck != null && currCheck.text.trim().length() == 0) {
+            boolean startsLine = currCheck != null && getLogicalLineStart(currCheck.start) == currCheck.start;
+            if (startsLine && currCheck.text.trim().length() == 0) {
                 int removeStart = ValueUtil.clamp(currCheck.start - 1, 0, text.length());
                 int contentEnd = Math.min(currCheck.start + currCheck.text.length(), text.length());
                 String before = text.substring(0, removeStart);
@@ -2343,8 +2345,8 @@ public class GuiScriptTextArea extends GuiNpcTextField {
             }
 
             // 3) indent-aware merge: find current line and compute expected indent
-            LineData curr = selection.findCurrentLine(container.lines);
-            if (curr != null && curr.start > 0) {
+            LineData curr = currCheck;
+            if (startsLine && curr.start > 0) {
                 int col = selection.getCursorPosition() - curr.start;
                 int actualIndent = IndentHelper.getLineIndent(curr.text);
                 int expectedIndent = IndentHelper.getExpectedIndent(curr, container.lines);
