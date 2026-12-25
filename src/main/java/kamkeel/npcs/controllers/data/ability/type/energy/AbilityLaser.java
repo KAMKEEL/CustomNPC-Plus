@@ -90,7 +90,9 @@ public class AbilityLaser extends AbilityEnergyProjectile<EntityAbilityLaser> im
             return null;
         }
 
-        Telegraph telegraph = Telegraph.line(getTelegraphLength(), getTelegraphWidth());
+        // The laser starts just outside its caster's body, and its length counts from there
+        float start = caster.width * 0.5f + Math.max(0.1f, laserWidth * 0.5f) + 0.05f;
+        Telegraph telegraph = Telegraph.line(getTelegraphLength() + start, getTelegraphWidth());
         telegraph.setDurationTicks(getWindUpTicks());
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
@@ -102,6 +104,7 @@ public class AbilityLaser extends AbilityEnergyProjectile<EntityAbilityLaser> im
         instance.setCasterEntityId(caster.getEntityId());
         instance.setEntityIdToFollow(caster.getEntityId());
         instance.setTrackFollowedEntityYaw(true);
+        instance.setPathStop(TelegraphInstance.PathStop.LOOK, 0.0f);
         return instance;
     }
 
@@ -112,7 +115,7 @@ public class AbilityLaser extends AbilityEnergyProjectile<EntityAbilityLaser> im
 
     @Override
     public float getTelegraphWidth() {
-        return laserWidth * 2.0f;
+        return Math.max(laserWidth, EntityAbilityLaser.LEAST_HIT_WIDTH);
     }
 
     // ==================== ABSTRACT IMPLEMENTATIONS ====================

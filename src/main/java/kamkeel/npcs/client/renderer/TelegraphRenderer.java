@@ -125,7 +125,7 @@ public class TelegraphRenderer {
                 renderRing(telegraph.getRadius(), telegraph.getInnerRadius(), red, green, blue, alpha);
                 break;
             case LINE:
-                renderLine(telegraph.getLength(), telegraph.getWidth(), red, green, blue, alpha);
+                renderLine(instance.getInterpolatedLength(partialTicks), telegraph.getWidth(), red, green, blue, alpha);
                 break;
             case CONE:
                 renderCone(telegraph.getLength(), telegraph.getAngle(), telegraph.getInnerRadius(), red, green, blue, alpha);
@@ -425,7 +425,7 @@ public class TelegraphRenderer {
                 renderRing(telegraph.getRadius(), telegraph.getInnerRadius(), red, green, blue, alpha);
                 break;
             case LINE:
-                renderLine(telegraph.getLength(), telegraph.getWidth(), red, green, blue, alpha);
+                renderLine(instance.getInterpolatedLength(partialTicks), telegraph.getWidth(), red, green, blue, alpha);
                 break;
             case CONE:
                 renderCone(telegraph.getLength(), telegraph.getAngle(), telegraph.getInnerRadius(), red, green, blue, alpha);

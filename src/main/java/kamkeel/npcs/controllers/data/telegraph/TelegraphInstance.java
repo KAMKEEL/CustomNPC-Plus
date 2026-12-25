@@ -2,7 +2,10 @@ package kamkeel.npcs.controllers.data.telegraph;
 
 import kamkeel.npcs.controllers.data.ability.Ability;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import java.util.UUID;
@@ -35,6 +38,12 @@ public class TelegraphInstance {
     private int targetEntityId = -1;  // For LINE telegraphs: entity to face (yaw tracking)
     private boolean trackFollowedEntityYaw = false; // Track followed entity's rotationYaw when no targetEntity
 
+    // Path: a line that ends where a block stops what it warns of
+    private PathStop pathStop = PathStop.NOTHING;
+    private float reachBeyond = 0.0f; // Length kept past the block, for a body that hits ahead of itself
+    private float length = -1.0f;
+    private float prevLength = -1.0f;
+
     // Timing
     private int remainingTicks;
     private int totalTicks;
@@ -45,6 +54,18 @@ public class TelegraphInstance {
     // Server-side tracking (for removal)
     private transient World world;
     private transient int dimensionId;
+
+    /**
+     * What ends a LINE telegraph before its full length.
+     */
+    public enum PathStop {
+        /** Nothing: the whole line is shown. */
+        NOTHING,
+        /** The first block along the look of the entity it follows. */
+        LOOK,
+        /** The first block the entity it follows cannot step onto. */
+        BODY
+    }
 
     public TelegraphInstance() {
         this.instanceId = UUID.randomUUID().toString().substring(0, 8);
@@ -116,6 +137,12 @@ public class TelegraphInstance {
             }
         }
 
+        prevLength = length;
+        length = openLength(world);
+        if (prevLength < 0) {
+            prevLength = length;
+        }
+
         // Check for warning phase transition
         if (!isWarning && telegraph != null) {
             if (remainingTicks <= telegraph.getWarningStartTick()) {
@@ -124,6 +151,35 @@ public class TelegraphInstance {
         }
 
         return true;
+    }
+
+    /**
+     * How long the line is from here, facing this way, before a block ends it.
+     */
+    private float openLength(World world) {
+        if (telegraph == null) return 0.0f;
+        float full = telegraph.getLength();
+        if (pathStop == PathStop.NOTHING || world == null) return full;
+        Entity caster = world.getEntityByID(entityIdToFollow);
+        if (!(caster instanceof EntityLivingBase)) return length < 0 ? full : length;
+
+        double yawRad = Math.toRadians(yaw);
+        double dirX = -Math.sin(yawRad);
+        double dirZ = Math.cos(yawRad);
+        if (pathStop == PathStop.BODY) {
+            return (float) Ability.openDistance((EntityLivingBase) caster, dirX, dirZ, full - reachBeyond) + reachBeyond;
+        }
+
+        double pitchRad = Math.toRadians(caster.rotationPitch);
+        double flat = Math.cos(pitchRad) * full;
+        double eyeY = caster.posY - caster.yOffset + caster.getEyeHeight() - 0.15;
+        MovingObjectPosition hit = world.func_147447_a(Vec3.createVectorHelper(x, eyeY, z),
+            Vec3.createVectorHelper(x + dirX * flat, eyeY - Math.sin(pitchRad) * full, z + dirZ * flat),
+            false, true, false);
+        if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) return (float) flat;
+        double dx = hit.hitVec.xCoord - x;
+        double dz = hit.hitVec.zCoord - z;
+        return (float) Math.sqrt(dx * dx + dz * dz) + reachBeyond;
     }
 
     /**
@@ -194,6 +250,14 @@ public class TelegraphInstance {
     }
 
     /**
+     * Get the length a LINE telegraph is drawn with.
+     */
+    public float getInterpolatedLength(float partialTicks) {
+        if (pathStop == PathStop.NOTHING) return telegraph == null ? 0.0f : telegraph.getLength();
+        return length < 0 ? 0.0f : prevLength + (length - prevLength) * partialTicks;
+    }
+
+    /**
      * Get interpolated yaw for smooth rendering.
      * Handles angle wrapping for smooth rotation.
      */
@@ -226,6 +290,8 @@ public class TelegraphInstance {
         nbt.setInteger("casterEntityId", casterEntityId);
         nbt.setInteger("targetEntityId", targetEntityId);
         nbt.setBoolean("trackFollowedYaw", trackFollowedEntityYaw);
+        nbt.setInteger("pathStop", pathStop.ordinal());
+        nbt.setFloat("reachBeyond", reachBeyond);
 
         nbt.setInteger("remainingTicks", remainingTicks);
         nbt.setInteger("totalTicks", totalTicks);
@@ -252,6 +318,8 @@ public class TelegraphInstance {
         this.casterEntityId = nbt.getInteger("casterEntityId");
         this.targetEntityId = nbt.getInteger("targetEntityId");
         this.trackFollowedEntityYaw = nbt.hasKey("trackFollowedYaw") && nbt.getBoolean("trackFollowedYaw");
+        this.pathStop = PathStop.values()[nbt.getInteger("pathStop")];
+        this.reachBeyond = nbt.getFloat("reachBeyond");
 
         this.remainingTicks = nbt.getInteger("remainingTicks");
         this.totalTicks = nbt.getInteger("totalTicks");
@@ -350,6 +418,20 @@ public class TelegraphInstance {
 
     public void setTrackFollowedEntityYaw(boolean track) {
         this.trackFollowedEntityYaw = track;
+    }
+
+    public PathStop getPathStop() {
+        return pathStop;
+    }
+
+    /**
+     * End the line where a block stops what it warns of.
+     *
+     * @param beyond length kept past that block
+     */
+    public void setPathStop(PathStop pathStop, float beyond) {
+        this.pathStop = pathStop;
+        this.reachBeyond = beyond;
     }
 
     public int getRemainingTicks() {

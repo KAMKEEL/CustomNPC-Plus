@@ -31,6 +31,11 @@ import java.util.List;
  */
 public class EntityAbilityLaser extends EntityEnergyProjectile {
 
+    /**
+     * The narrowest a laser hits, so a thin one does not pass through what it is seen to touch.
+     */
+    public static final float LEAST_HIT_WIDTH = 0.65f;
+
     // Laser-specific properties (target value)
     private float laserWidth = 0.2f;
 
@@ -460,8 +465,7 @@ public class EntityAbilityLaser extends EntityEnergyProjectile {
         AxisAlignedBB bb = entity.boundingBox;
         if (bb == null) return false;
 
-        // Minimum effective width keeps thin lasers from visually clipping targets without hitting.
-        double effectiveWidth = Math.max(laserWidth, 0.65);
+        double effectiveWidth = Math.max(laserWidth, LEAST_HIT_WIDTH);
         double expand = effectiveWidth * 0.5;
         AxisAlignedBB expanded = bb.expand(expand, expand, expand);
 

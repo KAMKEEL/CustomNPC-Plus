@@ -2660,6 +2660,31 @@ public abstract class Ability implements IAbility, IAbilityAction {
     }
 
     /**
+     * How far a body goes that way, stepping up as it walks, before a block it cannot step onto.
+     *
+     * @return the open distance, at most the one asked for
+     */
+    public static double openDistance(EntityLivingBase walker, double dirX, double dirZ, double distance) {
+        if (walker.worldObj == null || walker.boundingBox == null) return distance;
+        double stride = 0.5;
+        double stepHeight = Math.max(walker.stepHeight, 0.5);
+        AxisAlignedBB box = walker.boundingBox.copy();
+        for (double gone = 0; gone < distance; gone += stride) {
+            double stepped = Math.min(stride, distance - gone);
+            box.offset(dirX * stepped, 0, dirZ * stepped);
+            double floor = box.minY;
+            java.util.List<?> blocks = walker.worldObj.func_147461_a(box);
+            for (Object each : blocks) {
+                double top = ((AxisAlignedBB) each).maxY;
+                if (top > box.minY + stepHeight) return gone;
+                floor = Math.max(floor, top);
+            }
+            box.offset(0, floor - box.minY, 0);
+        }
+        return distance;
+    }
+
+    /**
      * Check if a caster's movement in a given direction is blocked by a solid enemy barrier.
      * Tests a short segment from the caster's current position along the movement direction
      * against all active dome and panel barriers.
