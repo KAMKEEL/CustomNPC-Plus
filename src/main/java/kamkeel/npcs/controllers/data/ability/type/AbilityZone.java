@@ -98,6 +98,13 @@ public abstract class AbilityZone extends Ability {
 
     public abstract float getZoneRadius();
 
+    /**
+     * How far from its middle a zone may hurt, which its telegraph shows.
+     */
+    public float getStrikeRadius() {
+        return getZoneRadius();
+    }
+
     @Override
     public List<TelegraphInstance> createTelegraphs(EntityLivingBase caster, EntityLivingBase target) {
         int windUp = getWindUpTicks();
@@ -114,7 +121,7 @@ public abstract class AbilityZone extends Ability {
         }
 
         List<TelegraphInstance> telegraphs = new ArrayList<>();
-        float zoneRadius = getZoneRadius();
+        float zoneRadius = getStrikeRadius();
 
         for (double[] pos : preCalculatedPositions) {
             Telegraph telegraph;

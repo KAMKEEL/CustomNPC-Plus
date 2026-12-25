@@ -55,6 +55,11 @@ public class AbilityTrap extends AbilityZone implements IAbilityTrap {
     }
 
     @Override
+    public float getStrikeRadius() {
+        return Math.max(triggerRadius, damageRadius);
+    }
+
+    @Override
     public List<TelegraphInstance> createTelegraphs(EntityLivingBase caster, EntityLivingBase target) {
         // A hidden trap gives its place away with no warning
         if (!visible) {
