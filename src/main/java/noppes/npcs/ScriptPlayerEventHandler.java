@@ -175,7 +175,7 @@ public class ScriptPlayerEventHandler {
                     PlayerData.get(player).skinOverlays.updateClient();
                 }
 
-                if (player.ticksExisted % (TrackedQuestUpdateFrequency * 20) == 0) {
+                if (TrackedQuestUpdateFrequency > 0 && player.ticksExisted % (TrackedQuestUpdateFrequency * 20) == 0) {
                     PlayerQuestData questData = playerData.questData;
                     if (questData != null) {
                         if (questData.getTrackedQuest() != null && ((Quest) questData.getTrackedQuest()).type == EnumQuestType.Item) {
