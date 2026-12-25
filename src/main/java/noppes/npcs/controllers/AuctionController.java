@@ -520,6 +520,11 @@ public class AuctionController implements IAuctionHandler {
                 return "Auction cancellation was prevented.";
             }
 
+            // The script may have cancelled or bought it itself
+            if (!listing.status.canCancel()) {
+                return "This auction cannot be cancelled.";
+            }
+
             // Handle penalty if there are bids
             if (listing.hasBids()) {
                 long penalty = (long) (listing.currentBid * ConfigMarket.CancellationPenaltyPercent);
@@ -645,10 +650,6 @@ public class AuctionController implements IAuctionHandler {
 
             PlayerTradeData currency = playerData.tradeData;
 
-            // Store previous bidder info
-            UUID previousBidder = listing.highBidderUUID;
-            long previousBid = listing.currentBid;
-
             // Full bid amount charged since we don't allow rebidding
             long amountToCharge = bidAmount;
 
@@ -663,6 +664,22 @@ public class AuctionController implements IAuctionHandler {
             if (EventHooks.onAuctionBid(bidHandler, bidEvent)) {
                 return "Bid was cancelled.";
             }
+
+            // The script may have ended the listing, or bid on it itself
+            if (!listing.status.canBid()) {
+                return "This auction has ended.";
+            }
+            if (listing.isHighBidder(playerUUID)) {
+                return "You are already the highest bidder. Use buyout if you want to purchase immediately.";
+            }
+            minBid = listing.getMinimumBid(ConfigMarket.MinBidIncrementPercent);
+            if (bidAmount < minBid) {
+                return "Bid must be at least " + minBid + " " + ConfigMarket.CurrencyName + ".";
+            }
+
+            // Store previous bidder info
+            UUID previousBidder = listing.highBidderUUID;
+            long previousBid = listing.currentBid;
 
             // Deduct bid from new bidder FIRST
             if (!currency.withdraw(amountToCharge)) {
@@ -764,6 +781,15 @@ public class AuctionController implements IAuctionHandler {
             if (EventHooks.onAuctionBuyout(buyoutHandler, buyoutEvent)) {
                 return "Buyout was cancelled.";
             }
+
+            // The script may have ended the listing, or changed whose bid is held against the price
+            if (!listing.status.canBid()) {
+                return "This auction has ended.";
+            }
+            isCurrentBidder = listing.isHighBidder(playerUUID);
+            amountToCharge = isCurrentBidder
+                ? (listing.buyoutPrice - listing.currentBid)
+                : listing.buyoutPrice;
 
             // Deduct buyout amount
             if (!currency.withdraw(amountToCharge)) {
