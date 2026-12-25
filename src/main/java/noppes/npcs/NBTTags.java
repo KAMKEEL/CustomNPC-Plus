@@ -521,6 +521,21 @@ public class NBTTags {
         return list;
     }
 
+    /**
+     * Where a text from that letter on must end to fit one tag, which holds 65535 bytes. A letter
+     * takes one to three bytes, and one tag over it stops the whole chunk from being saved.
+     */
+    public static int textEnd(String text, int from) {
+        int bytes = 0;
+        for (int i = from; i < text.length(); i++) {
+            char c = text.charAt(i);
+            bytes += c >= 1 && c <= 0x7F ? 1 : c <= 0x7FF ? 2 : 3;
+            if (bytes > 65535)
+                return i;
+        }
+        return text.length();
+    }
+
     public static NBTTagList NBTLongStringMap(Map<Long, String> map) {
         NBTTagList nbttaglist = new NBTTagList();
         if (map == null) {
@@ -532,7 +547,8 @@ public class NBTTags {
                 long slot = ((Long) var2.next()).longValue();
                 NBTTagCompound nbttagcompound = new NBTTagCompound();
                 nbttagcompound.setLong("Long", slot);
-                nbttagcompound.setString("String", (String) map.get(Long.valueOf(slot)));
+                String text = (String) map.get(Long.valueOf(slot));
+                nbttagcompound.setString("String", text == null ? "" : text.substring(0, textEnd(text, 0)));
                 nbttaglist.appendTag(nbttagcompound);
             }
 

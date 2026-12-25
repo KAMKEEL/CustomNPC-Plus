@@ -4,6 +4,7 @@ import cpw.mods.fml.common.eventhandler.Event;
 import jdk.nashorn.api.scripting.ScriptObjectMirror;
 import net.minecraft.nbt.NBTTagCompound;
 import noppes.npcs.CustomNpcs;
+import noppes.npcs.LogWriter;
 import noppes.npcs.NBTTags;
 import noppes.npcs.config.ConfigScript;
 import noppes.npcs.constants.EnumScriptType;
@@ -33,6 +34,8 @@ public class ScriptContainer implements IScriptUnit {
     private static String CurrentType;
     public String fullscript = "";
     public String script = "";
+    /** The script the log last named as too long to save. */
+    private String toldTooLong = null;
     public TreeMap<Long, String> console = new TreeMap<>();
     public boolean errored = false;
     public List<String> scripts = new ArrayList<>();
@@ -116,28 +119,17 @@ public class ScriptContainer implements IScriptUnit {
 
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
         compound.setString(IScriptUnit.NBT_TYPE_KEY, IScriptUnit.TYPE_ECMASCRIPT);
-        if (this.script.length() < 65535) {
-            compound.setString("Script", this.script);
-        } else {
-            if (ConfigScript.ExpandedScriptLimit > 0) {
-                int i = 0;
-                int length = this.script.length();
-                while (length > 0 && i <= ConfigScript.ExpandedScriptLimit) {
-                    String str = "";
-                    if (i == 0) {
-                        compound.setString("Script", this.script.substring(0, 65535));
-                        str = this.script.substring(0, 65535);
-                    } else {
-                        int end = (length - 65535) >= 0 ? 65535 * (i + 1) : 65535 * i + length;
-                        str = this.script.substring(65535 * i, end);
-                        compound.setString("ExpandedScript" + (i - 1), str);
-                    }
-                    i++;
-                    length -= str.length();
-                }
-            } else {
-                compound.setString("Script", this.script.substring(0, 65535));
-            }
+        int saved = NBTTags.textEnd(this.script, 0);
+        compound.setString("Script", this.script.substring(0, saved));
+        for (int i = 0; i < ConfigScript.ExpandedScriptLimit && saved < this.script.length(); i++) {
+            int end = NBTTags.textEnd(this.script, saved);
+            compound.setString("ExpandedScript" + i, this.script.substring(saved, end));
+            saved = end;
+        }
+        if (saved < this.script.length() && !this.script.equals(this.toldTooLong)) {
+            this.toldTooLong = this.script;
+            LogWriter.error("A script of " + this.script.length() + " letters is saved up to letter " + saved
+                + ", raise 'Script Tag Limit' to save it whole");
         }
         //compound.setString("Type", this.type);
         compound.setTag("Console", NBTTags.NBTLongStringMap(this.console));
