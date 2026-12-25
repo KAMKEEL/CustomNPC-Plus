@@ -44,6 +44,13 @@ public class PartyController implements IPartyHandler {
         return Instance;
     }
 
+    /**
+     * A party ends with its world, as the next single player world runs in the same game
+     */
+    public void clear() {
+        this.parties.clear();
+    }
+
     public Party createParty() {
         Party party = new Party();
         this.parties.put(party.getPartyUUID(), party);

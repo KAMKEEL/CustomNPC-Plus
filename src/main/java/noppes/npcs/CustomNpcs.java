@@ -81,6 +81,7 @@ import noppes.npcs.controllers.GlobalDataController;
 import noppes.npcs.controllers.LinkedItemController;
 import noppes.npcs.controllers.LinkedNpcController;
 import noppes.npcs.controllers.MagicController;
+import noppes.npcs.controllers.PartyController;
 import noppes.npcs.controllers.PlayerDataController;
 import noppes.npcs.controllers.QuestController;
 import noppes.npcs.controllers.RecipeController;
@@ -459,6 +460,7 @@ public class CustomNpcs {
         EntityEnergyProjectile.clearAllProjectiles();
         EntityEnergyBarrier.clearAllBarriers();
         EnergyChargeTracker.Instance.clear();
+        PartyController.Instance().clear();
 
         if (FMLCommonHandler.instance().getSide().isClient())
             clientJaninoCompiler = null;
