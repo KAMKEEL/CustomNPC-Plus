@@ -3205,6 +3205,7 @@ public class GuiScriptTextArea extends GuiNpcTextField {
     }
 
     private void addText(String s) {
+        s = s.replace("\r", "").replace("\t", "    "); // As setText does, so that the caret counts them
         int insertPos = selection.getStartSelection();
         this.setText(this.getSelectionBeforeText() + s + this.getSelectionAfterText(), true); // Use atomic undo for typing
         selection.afterTextInsert(insertPos + s.length());
