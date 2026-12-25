@@ -563,17 +563,27 @@ public abstract class AbilityEnergyProjectile<E extends EntityEnergyProjectile> 
             return null;
         }
 
-        Telegraph telegraph = Telegraph.circle(getProjectileTelegraphRadius());
+        // A held facing throws along the look, so nothing lands under the target unless the shot homes
+        boolean alongLook = isRotationLockedDuringActive() && !homingData.homing;
+        float blast = combatData.explosive ? combatData.getExplosionRadius() : 0.0f;
+        Telegraph telegraph = alongLook
+            ? Telegraph.line(lifespanData.maxDistance, Math.max(getProjectileTelegraphRadius() * 4.0f / 3.0f, blast * 2.0f))
+            : Telegraph.circle(Math.max(getProjectileTelegraphRadius(), blast));
         telegraph.setDurationTicks(getWindUpTicks());
         telegraph.setColor(windUpColor);
         telegraph.setWarningColor(activeColor);
         telegraph.setWarningStartTick(Math.max(5, getWindUpTicks() / 4));
         telegraph.setHeightOffset(telegraphHeightOffset);
 
-        double groundY = findGroundLevel(caster.worldObj, target.posX, target.posY, target.posZ);
-        TelegraphInstance instance = new TelegraphInstance(telegraph, target.posX, groundY, target.posZ, caster.rotationYaw);
+        EntityLivingBase under = alongLook ? caster : target;
+        double groundY = findGroundLevel(caster.worldObj, under.posX, under.posY, under.posZ);
+        TelegraphInstance instance = new TelegraphInstance(telegraph, under.posX, groundY, under.posZ, caster.rotationYaw);
         instance.setCasterEntityId(caster.getEntityId());
-        instance.setEntityIdToFollow(target.getEntityId());
+        instance.setEntityIdToFollow(under.getEntityId());
+        if (alongLook) {
+            instance.setTrackFollowedEntityYaw(true);
+            instance.setPathStop(TelegraphInstance.PathStop.LOOK, blast);
+        }
 
         return instance;
     }
