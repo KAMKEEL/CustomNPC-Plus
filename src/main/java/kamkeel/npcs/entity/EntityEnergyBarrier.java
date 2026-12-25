@@ -119,6 +119,10 @@ public abstract class EntityEnergyBarrier extends EntityEnergyAbility {
     protected int ticksAlive = 0;
     protected long barrierDeathTime = -1;
 
+    // ==================== LAST PLACE ====================
+    private static final double TELEPORT_DISTANCE = 4.0; // Blocks in a tick that are no longer a step
+    protected double lastPlaceX, lastPlaceY, lastPlaceZ;
+
     // ==================== DATA WATCHER INDICES ====================
     protected static final int DW_HEALTH_PERCENT = 21;
     protected static final int DW_HIT_FLASH = 22;
@@ -133,6 +137,24 @@ public abstract class EntityEnergyBarrier extends EntityEnergyAbility {
         super.entityInit(); // DW_CHARGING = 20
         this.dataWatcher.addObject(DW_HEALTH_PERCENT, 1.0f);
         this.dataWatcher.addObject(DW_HIT_FLASH, (byte) 0);
+    }
+
+    /**
+     * Keeps where it stands as a tick begins. A shot is tested along its way as seen from the
+     * barrier, so one that a moving barrier reaches between two ticks is still met outside.
+     */
+    protected void keepLastPlace() {
+        lastPlaceX = posX;
+        lastPlaceY = posY;
+        lastPlaceZ = posZ;
+    }
+
+    /**
+     * Whether it came from its last place by a step. A first tick or a teleport has no way.
+     */
+    protected boolean hasStepped() {
+        return ticksExisted > 0
+            && getDistanceSq(lastPlaceX, lastPlaceY, lastPlaceZ) <= TELEPORT_DISTANCE * TELEPORT_DISTANCE;
     }
 
     // ==================== ABSTRACT METHODS ====================

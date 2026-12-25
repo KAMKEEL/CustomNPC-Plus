@@ -15,6 +15,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import noppes.npcs.NpcDamageSource;
@@ -37,6 +38,7 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
 
     private static final double FLIGHT_SNAP = 8.0;     // Blocks off at which a launched panel jumps back
     private static final double FLIGHT_SHARE = 0.25;   // Share of that way it is led back a tick
+    private static final float MAX_TURN = 45.0f;       // Degrees in a tick that are no longer a turn
     private static final float HELD_DISTANCE = 1.5f; // Blocks a held panel stands before its caster
 
     // ==================== PANEL-SPECIFIC PROPERTIES ====================
@@ -115,6 +117,7 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
 
     @Override
     public void onUpdate() {
+        keepLastPlace();
         this.prevPosX = this.posX;
         this.prevPosY = this.posY;
         this.prevPosZ = this.posZ;
@@ -355,11 +358,17 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         double cos = Math.cos(yawRad);
         double sin = Math.sin(yawRad);
 
-        // Signed distance from prevPos and currPos to panel plane
-        double relPrevX = prevX - this.posX;
-        double relPrevY = prevY - this.posY;
-        double relPrevZ = prevZ - this.posZ;
-        double prevDist = relPrevX * normalX + relPrevZ * normalZ;
+        // Signed distance from prevPos to the plane the panel stood on last tick, and from
+        // currPos to its present one. A launched panel's step is in the motion given already.
+        boolean stepped = mode != PanelMode.LAUNCHED && hasStepped()
+            && Math.abs(MathHelper.wrapAngleTo180_float(panelYaw - prevPanelYaw)) <= MAX_TURN;
+        double prevYawRad = stepped ? Math.toRadians(prevPanelYaw) : yawRad;
+        double prevCos = Math.cos(prevYawRad);
+        double prevSin = Math.sin(prevYawRad);
+        double relPrevX = prevX - (stepped ? lastPlaceX : this.posX);
+        double relPrevY = prevY - (stepped ? lastPlaceY : this.posY);
+        double relPrevZ = prevZ - (stepped ? lastPlaceZ : this.posZ);
+        double prevDist = relPrevZ * prevCos - relPrevX * prevSin;
 
         double relCurrX = currX - this.posX;
         double relCurrY = currY - this.posY;
@@ -374,9 +383,7 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
                 if (Math.abs(localRight) > halfW) return false;
                 if (Math.abs(relCurrY) > halfH) return false;
                 // Check incoming direction
-                double motX = currX - prevX;
-                double motZ = currZ - prevZ;
-                double dot = motX * normalX + motZ * normalZ;
+                double dot = currDist - prevDist;
                 if (currDist > 0 && dot >= 0) return false;
                 if (currDist < 0 && dot <= 0) return false;
                 return true;
@@ -385,25 +392,17 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         }
 
         // Segment crosses plane — compute intersection parameter t
-        double rayDirX = currX - prevX;
-        double rayDirZ = currZ - prevZ;
-        double denom = rayDirX * normalX + rayDirZ * normalZ;
+        double denom = currDist - prevDist;
         if (Math.abs(denom) < 1e-10) return false; // Parallel to plane
 
         double t = -prevDist / denom;
         if (t < 0.0 || t > 1.0) return false;
 
-        // Compute intersection point
-        double hitX = prevX + (currX - prevX) * t;
-        double hitY = prevY + (currY - prevY) * t;
-        double hitZ = prevZ + (currZ - prevZ) * t;
-
-        // Transform hit point to panel-local space and check bounds
-        double relHitX = hitX - this.posX;
-        double relHitY = hitY - this.posY;
-        double relHitZ = hitZ - this.posZ;
-
-        double localRight = relHitX * cos + relHitZ * sin;
+        // Intersection point in panel-local space, checked against its bounds
+        double prevRight = relPrevX * prevCos + relPrevZ * prevSin;
+        double currRight = relCurrX * cos + relCurrZ * sin;
+        double localRight = prevRight + (currRight - prevRight) * t;
+        double relHitY = relPrevY + (relCurrY - relPrevY) * t;
         if (Math.abs(localRight) > halfW) return false;
         if (Math.abs(relHitY) > halfH) return false;
 

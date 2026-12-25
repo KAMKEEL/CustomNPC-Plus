@@ -74,6 +74,7 @@ public class EntityEnergyDome extends EntityEnergyBarrier {
 
     @Override
     public void onUpdate() {
+        keepLastPlace();
         this.prevPosX = this.posX;
         this.prevPosY = this.posY;
         this.prevPosZ = this.posZ;
@@ -148,15 +149,16 @@ public class EntityEnergyDome extends EntityEnergyBarrier {
         if (isCharging()) return false;
         if (projOwnerEntityId == this.ownerEntityId) return false;
 
-        // Ray: P(t) = prev + t * (curr - prev), t in [0, 1]
-        double rayDirX = currX - prevX;
-        double rayDirY = currY - prevY;
-        double rayDirZ = currZ - prevZ;
+        // Vector from the dome's last center to ray origin (prevPos)
+        boolean stepped = hasStepped();
+        double ocX = prevX - (stepped ? lastPlaceX : this.posX);
+        double ocY = prevY - (stepped ? lastPlaceY : this.posY);
+        double ocZ = prevZ - (stepped ? lastPlaceZ : this.posZ);
 
-        // Vector from dome center to ray origin (prevPos)
-        double ocX = prevX - this.posX;
-        double ocY = prevY - this.posY;
-        double ocZ = prevZ - this.posZ;
+        // Ray as the dome sees it: P(t) = oc + t * ray, t in [0, 1], ending off its present center
+        double rayDirX = currX - this.posX - ocX;
+        double rayDirY = currY - this.posY - ocY;
+        double rayDirZ = currZ - this.posZ - ocZ;
 
         double r = domeRadius;
 
