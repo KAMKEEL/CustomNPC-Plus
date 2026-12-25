@@ -416,7 +416,7 @@ public class NPCSpawning {
             return false;
         }
 
-        entityliving.setPosition(event.attemptPosition.getX(), event.attemptPosition.getY(), event.attemptPosition.getZ());
+        entityliving.setPosition(event.attemptPosition.getX() + 0.5, event.attemptPosition.getY(), event.attemptPosition.getZ() + 0.5);
         world.spawnEntityInWorld(entityliving);
 
         return true;
