@@ -1005,6 +1005,8 @@ public class NpcAPI extends AbstractNpcAPI {
     private static HttpURLConnection getConnection(String requestMethod, String url, String userAgent, String contentType) throws IOException {
         URL obj = new URL(url);
         HttpURLConnection con = (HttpURLConnection) obj.openConnection();
+        con.setConnectTimeout(5000);
+        con.setReadTimeout(5000);
 
         con.setRequestMethod(requestMethod);
         con.setRequestProperty("User-Agent", userAgent);
