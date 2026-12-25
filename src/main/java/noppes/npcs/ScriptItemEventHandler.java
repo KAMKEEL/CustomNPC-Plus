@@ -251,14 +251,15 @@ public class ScriptItemEventHandler {
         if (!isValidContext(e.entityPlayer))
             return;
 
-        if (e.output == null)
+        // Forge 1.7.10 fills its event one place off: right is the result, output the left item, left the right item
+        if (e.right == null)
             return;
 
-        IItemStack out = NpcAPI.Instance().getIItemStack(e.output);
+        IItemStack out = NpcAPI.Instance().getIItemStack(e.right);
         if (out instanceof IItemCustomizable) {
             IPlayer ip = NoppesUtilServer.getIPlayer(e.entityPlayer);
-            IItemStack left = NpcAPI.Instance().getIItemStack(e.left);
-            IItemStack right = NpcAPI.Instance().getIItemStack(e.right);
+            IItemStack left = NpcAPI.Instance().getIItemStack(e.output);
+            IItemStack right = NpcAPI.Instance().getIItemStack(e.left);
             EventHooks.onRepairCustomItem((IItemCustomizable) out, ip, left, right, e.breakChance);
         }
     }
