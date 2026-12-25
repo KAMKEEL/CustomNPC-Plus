@@ -81,7 +81,7 @@ public class AbilityLaser extends AbilityEnergyProjectile<EntityAbilityLaser> im
     }
 
     /**
-     * LINE telegraph: positioned at caster, aimed toward target.
+     * LINE telegraph: positioned at caster, aimed along its look, which is where the laser fires.
      * Overrides the circle telegraph from AbilityEnergyProjectile.
      */
     @Override
@@ -101,9 +101,7 @@ public class AbilityLaser extends AbilityEnergyProjectile<EntityAbilityLaser> im
         TelegraphInstance instance = new TelegraphInstance(telegraph, caster.posX, groundY, caster.posZ, caster.rotationYaw);
         instance.setCasterEntityId(caster.getEntityId());
         instance.setEntityIdToFollow(caster.getEntityId());
-        if (target != null) {
-            instance.setTargetEntityId(target.getEntityId());
-        }
+        instance.setTrackFollowedEntityYaw(true);
         return instance;
     }
 
