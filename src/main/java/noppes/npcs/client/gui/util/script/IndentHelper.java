@@ -2,8 +2,11 @@ package noppes.npcs.client.gui.util.script;
 
 import noppes.npcs.client.gui.util.script.JavaTextContainer.LineData;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Helper class for indentation-related operations.
@@ -11,6 +14,13 @@ import java.util.List;
 public class IndentHelper {
 
     public static final int TAB_SIZE = 4;
+
+    // What stands for a text, or for a comment with plain lines, while the code around it is formatted
+    private static final char FILLER = '\ue000';
+    private static final Pattern FILLED = Pattern.compile("\"" + FILLER + "+\"|/\\*" + FILLER + "\\*/");
+
+    // A line of a comment, after its first, that starts with no star
+    private static final Pattern PLAIN_COMMENT_LINE = Pattern.compile("\\n[ \\t]*[^ \\t\\n*]");
 
     /**
      * Get leading whitespace count of a line
@@ -161,7 +171,8 @@ public class IndentHelper {
      */
     public static FormatResult formatText(String text, int cursorPosition, int maxLineLength) {
         // First pass: fix indentation
-        String indented = formatIndentation(text, cursorPosition);
+        List<String> kept = new ArrayList<>();
+        String indented = formatIndentation(fillKept(text, kept), cursorPosition);
 
         // Second pass: apply operator spacing and whitespace normalization
         FormatHelper helper = new FormatHelper();
@@ -180,6 +191,15 @@ public class IndentHelper {
         if (maxLineLength > 0 && settings.wrapLongLines) {
             formatted = helper.wrapLines(formatted, settings.maxLineLength);
         }
+
+        // Put back what was kept; nothing is changed should a part of it be missing
+        Matcher filled = FILLED.matcher(formatted);
+        StringBuffer whole = new StringBuffer();
+        for (String part : kept) {
+            if (!filled.find()) return new FormatResult(text, cursorPosition);
+            filled.appendReplacement(whole, Matcher.quoteReplacement(part));
+        }
+        formatted = filled.appendTail(whole).toString();
 
         // Recalculate cursor position (try to maintain relative position)
         int newCursorPos = Math.min(cursorPosition, formatted.length());
@@ -212,6 +232,38 @@ public class IndentHelper {
         }
 
         return new FormatResult(formatted, newCursorPos);
+    }
+
+    /**
+     * Fill each text, and each block comment with plain lines, with a stand-in as long as its first line.
+     * What was there is added to kept, in order.
+     */
+    private static String fillKept(String text, List<String> kept) {
+        List<int[]> ranges = new ArrayList<>();
+        MethodBlock.addExcludedRanges(text, 0, text.length(), true, ranges);
+
+        StringBuilder out = new StringBuilder(text.length());
+        int last = 0;
+        for (int[] range : ranges) {
+            String part = text.substring(range[0], range[1]);
+            boolean comment = range[2] == MethodBlock.COMMENT;
+            if (comment && !(part.startsWith("/*") && PLAIN_COMMENT_LINE.matcher(part).find())) {
+                continue;
+            }
+            kept.add(part);
+            out.append(text, last, range[0]);
+            last = range[1];
+            if (comment) {
+                out.append("/*").append(FILLER).append("*/");
+                continue;
+            }
+            int shown = part.indexOf('\n') < 0 ? part.length() : part.indexOf('\n');
+            char[] letters = new char[Math.max(3, shown)];
+            Arrays.fill(letters, FILLER);
+            letters[0] = letters[letters.length - 1] = '"';
+            out.append(letters);
+        }
+        return out.append(text.substring(last)).toString();
     }
 
     /**
