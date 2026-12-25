@@ -1916,7 +1916,9 @@ public class GuiScriptTextArea extends GuiNpcTextField {
         // TAB: indent or unindent depending on Shift
         if (i == Keyboard.KEY_TAB) {
             boolean shift = isShiftKeyDown();
-            if (shift) {
+            if (selection.hasSelection()) {
+                indentSelection(shift);
+            } else if (shift) {
                 handleShiftTab();
             } else {
                 handleTab();
@@ -3082,11 +3084,7 @@ public class GuiScriptTextArea extends GuiNpcTextField {
     // ==================== TAB HANDLING ====================
 
     private void handleTab() {
-        LineData currentLine = selection.findCurrentLine(container.lines);
-        if (currentLine == null) {
-            addText("    ");
-            return;
-        }
+        LineData currentLine = getCurrentLogicalLine();
         int tab = getTabSize();
         int indentLen = IndentHelper.getLineIndent(currentLine.text);
         int textStartPos = currentLine.start + indentLen;
@@ -3134,10 +3132,44 @@ public class GuiScriptTextArea extends GuiNpcTextField {
         }
     }
 
+    // Moves each line the selection touches one tab stop in or out, and keeps it selected
+    private void indentSelection(boolean out) {
+        int start = selection.getStartSelection();
+        int end = selection.getEndSelection();
+        int firstLine = getLogicalLineStart(start);
+        StringBuilder newText = new StringBuilder(text.substring(0, firstLine));
+        int newStart = start;
+        int lineStart = firstLine;
+        while (lineStart < end) {
+            int lineEnd = getLogicalLineEnd(lineStart);
+            String line = text.substring(lineStart, lineEnd);
+            if (!line.trim().isEmpty()) {
+                int indent = IndentHelper.getLineIndent(line);
+                int target = out ? IndentHelper.calculateShiftTabTargetIndent(indent)
+                        : IndentHelper.calculateTabTargetIndent(indent, indent, true);
+                newText.append(repeatSpace(target)).append(line.substring(indent));
+                if (lineStart == firstLine && start > firstLine)
+                    newStart = Math.max(firstLine, start + target - indent);
+            } else {
+                newText.append(line);
+            }
+            lineStart = lineEnd;
+        }
+        int newEnd = Math.max(newStart, end + newText.length() - lineStart);
+        setText(newText + text.substring(lineStart));
+        selection.reset(newEnd);
+        selection.setSelection(newStart, newEnd);
+    }
+
+    // The whole line holding the cursor, where container.lines has only a wrapped part of it
+    private LineData getCurrentLogicalLine() {
+        int start = getLogicalLineStart(selection.getCursorPosition());
+        int end = getLogicalLineEnd(start);
+        return new LineData(text.substring(start, end).replace("\n", ""), start, end);
+    }
+
     private void handleShiftTab() {
-        LineData currentLine = selection.findCurrentLine(container.lines);
-        if (currentLine == null)
-            return;
+        LineData currentLine = getCurrentLogicalLine();
         int tab = getTabSize();
         int indentLen = IndentHelper.getLineIndent(currentLine.text);
 
