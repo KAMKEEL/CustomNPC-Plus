@@ -121,7 +121,8 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
         }
         updatePrevPosition(caster);
 
-        if (getDistanceTraveled(caster) >= maxRange) {
+        double left = maxRange - getDistanceTraveled(caster);
+        if (left <= 0) {
             stopMomentum(caster);
             signalCompletion();
             return;
@@ -134,7 +135,7 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
         }
 
         // Move caster (flat: zero vertical motion)
-        applyVelocityFlat(caster, chargeSpeed);
+        applyVelocityFlat(caster, (float) Math.min(chargeSpeed, left));
 
         // Server-side collision damage (skip in preview)
         if (!caster.worldObj.isRemote && !isPreview()) {
@@ -150,6 +151,7 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
                 if (!AbilityTargetHelper.shouldAffect(caster, entity, TargetFilter.ENEMIES, false)) continue;
 
                 EntityLivingBase livingEntity = (EntityLivingBase) entity;
+                if (!isInPath(caster, livingEntity)) continue;
 
                 hitEntities.add(entity.getEntityId());
 
@@ -162,6 +164,21 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
                 }
             }
         }
+    }
+
+    /**
+     * Whether the charge reaches that body: as far to the side and ahead whatever way it runs,
+     * though the box around the caster never turns, and nothing behind where it began.
+     */
+    private boolean isInPath(EntityLivingBase caster, EntityLivingBase entity) {
+        double reach = hitWidth + (caster.width + entity.width) * 0.5;
+        double dx = entity.posX - caster.posX;
+        double dz = entity.posZ - caster.posZ;
+        double side = dx * movementDirection.zCoord - dz * movementDirection.xCoord;
+        double ahead = dx * movementDirection.xCoord + dz * movementDirection.zCoord;
+        double fromStart = (entity.posX - startX) * movementDirection.xCoord
+            + (entity.posZ - startZ) * movementDirection.zCoord;
+        return Math.abs(side) <= reach && ahead <= reach && fromStart >= 0;
     }
 
     @Override
@@ -220,8 +237,9 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
             yaw = caster.rotationYaw;
         }
 
-        // Create LINE telegraph
-        Telegraph telegraph = Telegraph.line(getTelegraphLength(), getTelegraphWidth());
+        // Create LINE telegraph, as wide and as long as the charge hits: its body reaches past its feet
+        float reach = hitWidth + caster.width * 0.5f;
+        Telegraph telegraph = Telegraph.line(getTelegraphLength() + reach, reach * 2);
         int windUp = getWindUpTicks();
         telegraph.setDurationTicks(windUp);
         telegraph.setColor(windUpColor);
@@ -235,6 +253,7 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
         instance.setCasterEntityId(caster.getEntityId());
         // Telegraph follows caster during windup - allows caster to reposition
         instance.setEntityIdToFollow(caster.getEntityId());
+        instance.setPathStop(TelegraphInstance.PathStop.BODY, reach);
 
         // NPC: the charge re-aims at its target every windup tick, so the line does too
         // Player: track their rotation so telegraph follows look direction
