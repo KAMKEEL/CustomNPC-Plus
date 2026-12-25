@@ -1282,6 +1282,13 @@ public class FormatHelper {
      */
     private String determineOperatorSpacing(Token prevPrev, Token prev, Token curr,
                                              List<Token> allTokens, int currIdx) {
+        // Two signs that touch are one operator: "- -b" must not become "--b"
+        if (prev.type == TokenType.OPERATOR
+            && (prev.value.endsWith("+") && curr.value.startsWith("+")
+            || prev.value.endsWith("-") && curr.value.startsWith("-"))) {
+            return " ";
+        }
+
         // When prev is the operator
         if (prev.type == TokenType.OPERATOR) {
             String op = prev.value;
