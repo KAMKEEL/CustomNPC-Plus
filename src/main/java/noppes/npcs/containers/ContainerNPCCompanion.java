@@ -45,6 +45,17 @@ public class ContainerNPCCompanion extends ContainerNpcInterface {
         return null;
     }
 
+    // A soul stone may hold the companion, with all it carries, already.
+    @Override
+    public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player) {
+        return role.npc.isDead ? null : super.slotClick(slot, button, mode, player);
+    }
+
+    @Override
+    public boolean canInteractWith(EntityPlayer player) {
+        return !role.npc.isDead && super.canInteractWith(player);
+    }
+
     @Override
     public void onContainerClosed(EntityPlayer entityplayer) {
         super.onContainerClosed(entityplayer);
