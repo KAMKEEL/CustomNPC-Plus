@@ -393,7 +393,7 @@ public class ScriptPlayer<T extends EntityPlayerMP> extends ScriptLivingBase<T> 
     }
 
     public void sendMessage(String message, String color, boolean bold, boolean italic, boolean underlined) {
-        sendMessage(message, color, bold, italic, underlined, false, false);
+        sendMessage(message, color, bold, italic, false, false, underlined);
     }
 
     public void sendMessage(String message, String color, boolean bold, boolean italic, boolean obfuscated, boolean strikethrough, boolean underlined) {
