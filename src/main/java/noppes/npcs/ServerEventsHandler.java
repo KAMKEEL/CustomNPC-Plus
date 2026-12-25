@@ -241,6 +241,8 @@ public class ServerEventsHandler {
         float damage = item.getItemDamage() + event.ammount;
 
         item.damageItem((int) event.ammount, player);
+        if (item.stackSize <= 0)
+            player.destroyCurrentEquippedItem();
 
         if (damage > item.getMaxDamage())
             event.ammount = damage - item.getMaxDamage();
