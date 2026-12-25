@@ -25,8 +25,8 @@ public class AnimationHelper {
 
         frametime = Math.max(1, frametime);
         long millis = Minecraft.getSystemTime();
-        int tick = (int) (millis / 50L);
-        int frameIdx = (tick / frametime) % frameCount;
+        long tick = millis / 50L;
+        int frameIdx = (int) ((tick / frametime) % frameCount);
         int frameHeight = totalHeight / frameCount;
 
         return (float) (frameIdx * frameHeight) / (float) totalHeight;

@@ -277,14 +277,14 @@ public class ImageData {
         }
 
         long millis = Minecraft.getSystemTime();
-        int tick = (int) (millis / 50L);
+        long tick = millis / 50L;
         int frameIdx;
 
         if (this.frames != null && this.frames.length > 0) {
-            frameIdx = (tick / this.frametime) % this.frames.length;
+            frameIdx = (int) ((tick / this.frametime) % this.frames.length);
             frameIdx = this.frames[frameIdx];
         } else {
-            frameIdx = (tick / this.frametime) % this.frameCount;
+            frameIdx = (int) ((tick / this.frametime) % this.frameCount);
         }
 
         int frameHeight = this.totalHeight / this.frameCount;
