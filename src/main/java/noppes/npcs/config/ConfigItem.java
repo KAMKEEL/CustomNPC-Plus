@@ -48,7 +48,7 @@ public class ConfigItem {
             GunsEnabledProperty = config.get(GUN, "Guns Enabled", true, "Set to false if you want to disable guns");
             GunsEnabled = GunsEnabledProperty.getBoolean(true);
             MachineGunAmmo = config.get(GUN, "Machine Gun Ammo", 8, "Max Clip of a Machine Gun").getInt(8);
-            MachineGunTickSpeed = config.get(GUN, "Machine Gun Fire Rate", 6, "How many ticks to shoot bullets at").getInt(6);
+            MachineGunTickSpeed = Math.max(1, config.get(GUN, "Machine Gun Fire Rate", 6, "How many ticks to shoot bullets at").getInt(6));
 
             // Convert to Legacy
             if (CustomNpcs.legacyExist) {

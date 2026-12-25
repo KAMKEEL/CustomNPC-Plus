@@ -53,7 +53,7 @@ public class ItemMachineGun extends ItemNpcInterface {
                 }
             }
         } else if (isReloading && shotsLeft < ConfigItem.MachineGunAmmo && hasItem(player, CustomItems.bulletBlack)) {
-            if (ticks % ConfigItem.MachineGunTickSpeed - 1 == 0) {
+            if (ticks % ConfigItem.MachineGunTickSpeed == 1 % ConfigItem.MachineGunTickSpeed) {
                 reloadShot(stack, player); // Add a shot and consume a bullet
                 player.worldObj.playSoundAtEntity(player, "customnpcs:gun.ak47.load", 1.0F, 1.0F); // Play reload sound
             }
