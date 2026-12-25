@@ -1789,7 +1789,8 @@ public class FormatHelper {
                 if (idx >= 0) {
                     String parentTrimmed = out.get(idx).trim();
                     char last = parentTrimmed.isEmpty() ? 0 : parentTrimmed.charAt(parentTrimmed.length() - 1);
-                    if (last != '{' && last != '}' && last != ';' && !endsInComment(parentTrimmed)) {
+                    if (last != '{' && last != '}' && last != ';' && !endsInComment(parentTrimmed)
+                            && !brokenByStep(parentTrimmed, trimmed)) {
                         shouldJoin = true;
                         parentIdx = idx;
                     }
@@ -1801,7 +1802,8 @@ public class FormatHelper {
                 while (idx >= 0 && out.get(idx).trim().isEmpty()) idx--;
                 if (idx >= 0) {
                     String parentTrimmed = out.get(idx).trim();
-                    if (!parentTrimmed.isEmpty() && !endsInComment(parentTrimmed)) {
+                    if (!parentTrimmed.isEmpty() && !endsInComment(parentTrimmed)
+                            && !brokenByStep(parentTrimmed, trimmed)) {
                         char last = parentTrimmed.charAt(parentTrimmed.length() - 1);
                         if (last == '&' || last == '|' || last == '<' || last == '+'
                                 || last == '-' || last == '?' || last == ',' || last == '>') {
@@ -2578,6 +2580,11 @@ public class FormatHelper {
             return wrapLines(formatted, maxWidth);
         }
         return formatted;
+    }
+
+    // The line break before or after ++ and -- can end a statement, as in "i++" above "foo()"
+    private static boolean brokenByStep(String parent, String line) {
+        return parent.endsWith("++") || parent.endsWith("--") || line.startsWith("++") || line.startsWith("--");
     }
 
     // Joining code onto a line that ends in a comment would turn that code into comment
