@@ -457,6 +457,9 @@ public abstract class EntityEnergyProjectile extends EntityEnergyAbility {
      */
     protected boolean checkBarrierCollision() {
         List<EntityEnergyBarrier> barriers = EntityEnergyBarrier.getActiveBarriers(worldObj);
+        if (barriers.isEmpty()) return false;
+        // How far it goes this tick, or a fast shot is inside before it is near
+        double stepLength = Math.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ);
         for (EntityEnergyBarrier barrier : barriers) {
             if (barrier.isDead) continue;
 
@@ -465,7 +468,7 @@ public abstract class EntityEnergyProjectile extends EntityEnergyAbility {
             double dy = barrier.posY - this.posY;
             double dz = barrier.posZ - this.posZ;
             double distSq = dx * dx + dy * dy + dz * dz;
-            double maxRange = barrier.getMaxExtent() + 5.0;
+            double maxRange = barrier.getMaxExtent() + 5.0 + stepLength;
             if (distSq > maxRange * maxRange) continue;
 
             if (barrier.isIncomingProjectile(this)) {
