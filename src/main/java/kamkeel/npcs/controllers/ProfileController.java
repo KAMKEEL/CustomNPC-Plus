@@ -260,7 +260,7 @@ public class ProfileController implements IProfileHandler {
      * A window still open over outgoing data, such as a bank's, would keep its stacks after the
      * data is replaced, and taking them out then would copy them.
      */
-    private static void closeWindow(EntityPlayer player) {
+    public static void closeWindow(EntityPlayer player) {
         if (player instanceof EntityPlayerMP && player.openContainer != player.inventoryContainer)
             ((EntityPlayerMP) player).closeScreen();
     }

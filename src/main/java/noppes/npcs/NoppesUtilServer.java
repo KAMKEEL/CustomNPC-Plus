@@ -2,6 +2,7 @@ package noppes.npcs;
 
 import io.netty.buffer.ByteBuf;
 import kamkeel.npcs.controllers.AbilityController;
+import kamkeel.npcs.controllers.ProfileController;
 import kamkeel.npcs.controllers.SyncController;
 import kamkeel.npcs.controllers.data.ability.Ability;
 import kamkeel.npcs.network.PacketHandler;
@@ -573,6 +574,7 @@ public class NoppesUtilServer {
             if (pl != null) {
                 int currentSlot = playerdata.profileSlot;
 
+                ProfileController.closeWindow(pl);
                 playerdata.setNBT(new NBTTagCompound());
                 playerdata.profileSlot = currentSlot;
 
@@ -600,6 +602,7 @@ public class NoppesUtilServer {
         }
         if (type == EnumPlayerData.Bank) {
             PlayerBankData data = playerdata.bankData;
+            ProfileController.closeWindow(pl);
             data.banks.remove(buffer.readInt());
             playerdata.save();
         }
@@ -1196,6 +1199,7 @@ public class NoppesUtilServer {
             playerdata.transportData.transports.remove(value);
         }
         if (enumPlayerData == EnumPlayerData.Bank) { // Bank removal
+            ProfileController.closeWindow(pl);
             playerdata.bankData.banks.remove(value);
         }
         if (enumPlayerData == EnumPlayerData.Factions) { // Faction removal
