@@ -279,7 +279,18 @@ public class EntityAbilityBeam extends EntityEnergyProjectile {
             // Client: derive head offset from entity position and origin
             // Entity position = head world position, so headOffset = pos - origin
             // Note: During charging, updateCharging() handles origin positioning
-            // After firing, origin is fixed at the charged position
+            // After firing, an anchored origin moves with the caster as the server's does
+            Entity owner = isAnchoredMode() ? getOwnerEntity() : null;
+            if (owner != null) {
+                // The server's eye height; a client gives its players another
+                float eyes = owner instanceof EntityPlayer ? 1.62f : owner.getEyeHeight();
+                startX = owner.posX;
+                startY = owner.posY - owner.yOffset + eyes * 0.7;
+                startZ = owner.posZ;
+                anchorTo(owner, startX, startY, startZ);
+            } else {
+                releaseAnchor();
+            }
             headOffsetX = posX - startX;
             headOffsetY = posY - startY;
             headOffsetZ = posZ - startZ;

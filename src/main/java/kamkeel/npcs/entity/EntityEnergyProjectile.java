@@ -667,6 +667,7 @@ public abstract class EntityEnergyProjectile extends EntityEnergyAbility {
      * Subclasses should override applyProjectileReflectionData for type-specific fields.
      */
     public void applyReflectionData(NBTTagCompound nbt) {
+        releaseAnchor();
         ownerEntityId = nbt.getInteger("OwnerId");
         double px = nbt.getDouble("PosX");
         double py = nbt.getDouble("PosY");

@@ -67,9 +67,12 @@ public class RenderEnergyBeam extends RenderEnergy {
         // We can't derive it from MC's x,y,z because syncPositionStateToCurrent() snaps
         // lastTickPos = posX on every sync packet, killing MC's position interpolation.
         // The headOffset interpolation then mismatches, causing the origin to wobble.
-        double renderOriginX = beam.getOriginX() - RenderManager.renderPosX;
-        double renderOriginY = beam.getOriginY() - RenderManager.renderPosY;
-        double renderOriginZ = beam.getOriginZ() - RenderManager.renderPosZ;
+        // An anchored origin lies on the caster, where the caster is drawn.
+        Vec3 origin = beam.getRenderPosition(beam.getOriginX() - RenderManager.renderPosX,
+            beam.getOriginY() - RenderManager.renderPosY, beam.getOriginZ() - RenderManager.renderPosZ, partialTicks);
+        double renderOriginX = origin.xCoord;
+        double renderOriginY = origin.yCoord;
+        double renderOriginZ = origin.zCoord;
 
         // Get beam properties (lerp-smoothed for smooth size transitions)
         float beamWidth = beam.getInterpolatedBeamWidth(partialTicks);
