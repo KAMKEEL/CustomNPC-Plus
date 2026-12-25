@@ -23,6 +23,10 @@ public class RenderEnergyDisc extends RenderEnergy {
             return;
         }
         EntityAbilityDisc disc = (EntityAbilityDisc) entity;
+        Vec3 at = disc.getRenderPosition(x, y, z, partialTicks);
+        x = at.xCoord;
+        y = at.yCoord;
+        z = at.zCoord;
 
         setupRenderState();
 

@@ -5,6 +5,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcs.entity.EntityEnergyDome;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Vec3;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -20,6 +21,10 @@ public class RenderEnergyDome extends RenderEnergyBarrier {
             return;
         }
         EntityEnergyDome dome = (EntityEnergyDome) entity;
+        Vec3 at = dome.getRenderPosition(x, y, z, partialTicks);
+        x = at.xCoord;
+        y = at.yCoord;
+        z = at.zCoord;
         float radius = dome.getDomeRadius();
         float healthPercent = dome.getHealthPercent();
 

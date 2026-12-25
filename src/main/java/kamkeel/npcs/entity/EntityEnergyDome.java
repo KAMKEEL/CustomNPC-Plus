@@ -90,6 +90,7 @@ public class EntityEnergyDome extends EntityEnergyBarrier {
                 this.prevPosX = owner.prevPosX + offsetX;
                 this.prevPosY = owner.prevPosY - owner.yOffset + offsetY;
                 this.prevPosZ = owner.prevPosZ + offsetZ;
+                anchorTo(owner, posX, posY, posZ);
             }
         }
 

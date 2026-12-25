@@ -5,6 +5,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcs.entity.EntityEnergySlicer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Vec3;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -21,6 +22,10 @@ public class RenderEnergySlicer extends RenderEnergy {
             return;
         }
         EntityEnergySlicer slicer = (EntityEnergySlicer) entity;
+        Vec3 at = slicer.getRenderPosition(x, y, z, partialTicks);
+        x = at.xCoord;
+        y = at.yCoord;
+        z = at.zCoord;
 
         float width = slicer.getSliceWidth();
         float thickness = slicer.getSliceThickness();

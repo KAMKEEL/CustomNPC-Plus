@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Vec3;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -20,6 +21,10 @@ public class RenderSweeper extends Render {
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
         EntityEnergySweeper sweeper = (EntityEnergySweeper) entity;
+        Vec3 at = sweeper.getRenderPosition(x, y, z, partialTicks);
+        x = at.xCoord;
+        y = at.yCoord;
+        z = at.zCoord;
 
         setupRenderState();
 

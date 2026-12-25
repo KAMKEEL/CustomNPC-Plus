@@ -145,6 +145,7 @@ public class EntityEnergySlicer extends EntityEnergyProjectile {
         if (owner instanceof EntityLivingBase) {
             Vec3 pos = kamkeel.npcs.util.AnchorPointHelper.calculateAnchorPosition((EntityLivingBase) owner, anchorData);
             setPosition(pos.xCoord, pos.yCoord, pos.zCoord);
+            anchorTo(owner, posX, posY, posZ);
         }
     }
 

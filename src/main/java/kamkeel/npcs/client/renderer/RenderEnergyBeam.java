@@ -32,6 +32,12 @@ public class RenderEnergyBeam extends RenderEnergy {
             return;
         }
         EntityAbilityBeam beam = (EntityAbilityBeam) entity;
+        if (beam.isCharging()) {
+            Vec3 at = beam.getRenderPosition(x, y, z, partialTicks);
+            x = at.xCoord;
+            y = at.yCoord;
+            z = at.zCoord;
+        }
 
         setupRenderState();
 

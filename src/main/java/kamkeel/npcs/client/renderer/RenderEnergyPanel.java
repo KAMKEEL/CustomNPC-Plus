@@ -5,6 +5,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import kamkeel.npcs.entity.EntityEnergyPanel;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Vec3;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -21,6 +22,10 @@ public class RenderEnergyPanel extends RenderEnergyBarrier {
             return;
         }
         EntityEnergyPanel panel = (EntityEnergyPanel) entity;
+        Vec3 at = panel.getRenderPosition(x, y, z, partialTicks);
+        x = at.xCoord;
+        y = at.yCoord;
+        z = at.zCoord;
 
         float width = panel.getPanelData().panelWidth;
         float height = panel.getPanelData().panelHeight;

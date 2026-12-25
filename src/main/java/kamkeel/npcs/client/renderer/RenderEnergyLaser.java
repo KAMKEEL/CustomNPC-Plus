@@ -6,6 +6,7 @@ import kamkeel.npcs.client.renderer.lightning.AttachedLightningRenderer;
 import kamkeel.npcs.entity.EntityAbilityLaser;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Vec3;
 import org.lwjgl.opengl.GL11;
 
 import java.util.HashMap;
@@ -24,6 +25,12 @@ public class RenderEnergyLaser extends RenderEnergy {
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
         EntityAbilityLaser laser = (EntityAbilityLaser) entity;
+        if (laser.isCharging()) {
+            Vec3 at = laser.getRenderPosition(x, y, z, partialTicks);
+            x = at.xCoord;
+            y = at.yCoord;
+            z = at.zCoord;
+        }
 
         setupRenderState();
 
@@ -55,6 +62,12 @@ public class RenderEnergyLaser extends RenderEnergy {
         double renderStartX = startX + offsetX;
         double renderStartY = startY + offsetY;
         double renderStartZ = startZ + offsetZ;
+        if (!laser.isPreviewMode() && laser.getAnchoredPosition(partialTicks) != null) {
+            Vec3 from = laser.getRenderPosition(x, y, z, partialTicks);
+            renderStartX = from.xCoord;
+            renderStartY = from.yCoord;
+            renderStartZ = from.zCoord;
+        }
         double renderEndX = endX + offsetX;
         double renderEndY = endY + offsetY;
         double renderEndZ = endZ + offsetZ;

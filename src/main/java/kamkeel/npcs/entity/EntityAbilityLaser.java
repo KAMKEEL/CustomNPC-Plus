@@ -174,6 +174,8 @@ public class EntityAbilityLaser extends EntityEnergyProjectile {
         // When trackOwnerOrigin is false (fireAt mode), skip owner tracking entirely.
         if (!reflected && trackOwnerOrigin) {
             updateLaserOriginAndDirection();
+        } else {
+            releaseAnchor();
         }
 
         // Expand the intended reach — runs on both sides for visual sync
@@ -285,6 +287,14 @@ public class EntityAbilityLaser extends EntityEnergyProjectile {
         }
         syncStartPositionToCurrent();
         syncPositionStateToCurrent(false);
+        anchorTo(owner, startX, startY, startZ);
+    }
+
+    /** A laser leaves its caster along the look. */
+    @Override
+    protected float getAnchorYaw(Entity owner, float partialTicks) {
+        return isCharging() ? super.getAnchorYaw(owner, partialTicks)
+            : interpolateYaw(owner.prevRotationYaw, owner.rotationYaw, partialTicks);
     }
 
     public void startMoving(EntityLivingBase target) {

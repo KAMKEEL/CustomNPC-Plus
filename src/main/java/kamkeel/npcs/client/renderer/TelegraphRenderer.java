@@ -7,7 +7,9 @@ import kamkeel.npcs.controllers.data.telegraph.TelegraphManager;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.MathHelper;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import org.lwjgl.opengl.GL11;
 
@@ -77,9 +79,30 @@ public class TelegraphRenderer {
         }
 
         // Calculate render position relative to camera using interpolated positions for smooth movement
-        double renderX = instance.getInterpolatedX(partialTicks) - playerX;
+        double worldX = instance.getInterpolatedX(partialTicks);
+        double worldZ = instance.getInterpolatedZ(partialTicks);
+        float yaw = instance.getInterpolatedYaw(partialTicks);
+
+        // Under an entity it lies where that entity is drawn, and turns as it is drawn to turn
+        Entity followed = loaded(instance.getEntityIdToFollow());
+        if (followed != null) {
+            worldX = followed.lastTickPosX + (followed.posX - followed.lastTickPosX) * partialTicks;
+            worldZ = followed.lastTickPosZ + (followed.posZ - followed.lastTickPosZ) * partialTicks;
+            if (instance.isTrackFollowedEntityYaw() && instance.getTargetEntityId() < 0) {
+                yaw = followed.prevRotationYaw + partialTicks
+                    * MathHelper.wrapAngleTo180_float(followed.rotationYaw - followed.prevRotationYaw);
+            }
+        }
+        Entity target = loaded(instance.getTargetEntityId());
+        if (target != null) {
+            double dx = target.lastTickPosX + (target.posX - target.lastTickPosX) * partialTicks - worldX;
+            double dz = target.lastTickPosZ + (target.posZ - target.lastTickPosZ) * partialTicks - worldZ;
+            yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        }
+
+        double renderX = worldX - playerX;
         double renderY = instance.getInterpolatedY(partialTicks) - playerY + telegraph.getHeightOffset();
-        double renderZ = instance.getInterpolatedZ(partialTicks) - playerZ;
+        double renderZ = worldZ - playerZ;
 
         // Get animated color
         int color = instance.getAnimatedColor(partialTicks);
@@ -92,7 +115,7 @@ public class TelegraphRenderer {
         GL11.glTranslated(renderX, renderY, renderZ);
 
         // Rotate for directional shapes using interpolated yaw for smooth rotation
-        GL11.glRotatef(-instance.getInterpolatedYaw(partialTicks), 0, 1, 0);
+        GL11.glRotatef(-yaw, 0, 1, 0);
 
         switch (telegraph.getType()) {
             case CIRCLE:
@@ -118,6 +141,11 @@ public class TelegraphRenderer {
         }
 
         GL11.glPopMatrix();
+    }
+
+    /** The entity with that id on this client, or null. */
+    private static Entity loaded(int entityId) {
+        return entityId < 0 ? null : Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
     }
 
     private void renderCircle(float radius, float r, float g, float b, float a) {

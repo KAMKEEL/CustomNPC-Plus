@@ -20,6 +20,10 @@ public class RenderEnergyOrb extends RenderEnergy {
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
         EntityAbilityOrb orb = (EntityAbilityOrb) entity;
+        Vec3 at = orb.getRenderPosition(x, y, z, partialTicks);
+        x = at.xCoord;
+        y = at.yCoord;
+        z = at.zCoord;
 
         if (shouldSkipInitialActiveRender(entity)) {
             return;

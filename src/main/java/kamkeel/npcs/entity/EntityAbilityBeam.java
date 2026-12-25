@@ -352,6 +352,7 @@ public class EntityAbilityBeam extends EntityEnergyProjectile {
             startX = pos.xCoord;
             startY = pos.yCoord;
             startZ = pos.zCoord;
+            anchorTo(owner, posX, posY, posZ);
         }
     }
 

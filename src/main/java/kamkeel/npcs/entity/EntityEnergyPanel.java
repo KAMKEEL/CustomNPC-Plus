@@ -114,6 +114,10 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
 
         super.onUpdate();
 
+        if (mode != PanelMode.HELD) {
+            releaseAnchor();
+        }
+
         // Handle charging animation (both sides for smooth rendering)
         if (isCharging()) {
             chargeTick++;
@@ -177,6 +181,7 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         this.prevPosX = owner.prevPosX + (-Math.sin(prevYawRad) * frontDist) + panelData.offsetX;
         this.prevPosY = owner.prevPosY - owner.yOffset + panelData.heightOffset + (owner.height * 0.5f);
         this.prevPosZ = owner.prevPosZ + (Math.cos(prevYawRad) * frontDist) + panelData.offsetZ;
+        anchorTo(owner, posX, posY, posZ);
     }
 
     @Override

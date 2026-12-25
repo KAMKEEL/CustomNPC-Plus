@@ -161,6 +161,7 @@ public abstract class EntityEnergyProjectile extends EntityEnergyAbility {
     protected double interpTargetX, interpTargetY, interpTargetZ;
     protected double interpTargetMotionX, interpTargetMotionY, interpTargetMotionZ;
     protected int interpSteps;
+    private boolean chargedLastTick = false;
 
     public EntityEnergyProjectile(World world) {
         super(world);
@@ -348,6 +349,13 @@ public abstract class EntityEnergyProjectile extends EntityEnergyAbility {
                 return; // Barrier interaction handled (pause + destroy/continue)
             }
         }
+
+        // A shot that has just left its caster flies from its own place
+        boolean charges = isCharging();
+        if (chargedLastTick && !charges) {
+            releaseAnchor();
+        }
+        chargedLastTick = charges;
 
         // Subclass-specific update
         updateProjectile();
@@ -1833,7 +1841,20 @@ public abstract class EntityEnergyProjectile extends EntityEnergyAbility {
         if (owner instanceof EntityLivingBase) {
             Vec3 pos = AnchorPointHelper.calculateAnchorPosition((EntityLivingBase) owner, anchorData);
             setPosition(pos.xCoord, pos.yCoord, pos.zCoord);
+            anchorTo(owner, posX, posY, posZ);
         }
+    }
+
+    /** A charge at the eyes or in front of them turns with the look, any other with the body. */
+    @Override
+    protected float getAnchorYaw(Entity owner, float partialTicks) {
+        if (!isCharging()) return 0.0f;
+        if (owner instanceof EntityLivingBase && anchorData.anchorPoint != AnchorPoint.FRONT
+            && anchorData.anchorPoint != AnchorPoint.EYE) {
+            EntityLivingBase living = (EntityLivingBase) owner;
+            return interpolateYaw(living.prevRenderYawOffset, living.renderYawOffset, partialTicks);
+        }
+        return interpolateYaw(owner.prevRotationYaw, owner.rotationYaw, partialTicks);
     }
 
     // ==================== HOMING ====================

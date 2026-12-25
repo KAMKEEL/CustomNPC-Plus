@@ -155,6 +155,7 @@ public class EntityEnergySweeper extends EntityEnergyAbility {
 
         if (owner != null) {
             this.setPosition(owner.posX, owner.posY - owner.yOffset + beamHeight / 2.0, owner.posZ);
+            anchorTo(owner, posX, posY, posZ);
         }
 
         // Check if sweep is done

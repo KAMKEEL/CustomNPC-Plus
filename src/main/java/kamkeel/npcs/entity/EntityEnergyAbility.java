@@ -8,9 +8,12 @@ import kamkeel.npcs.controllers.data.ability.Ability;
 import kamkeel.npcs.controllers.data.ability.data.energy.EnergyDisplayData;
 import kamkeel.npcs.controllers.data.ability.data.energy.EnergyLightningData;
 import kamkeel.npcs.util.ByteBufUtils;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import noppes.npcs.controllers.data.MagicData;
 
@@ -64,6 +67,13 @@ public abstract class EntityEnergyAbility extends Entity implements IEntityAddit
     protected int chargeDuration = 0;
     protected int chargeTick = 0;
     protected static final int DW_CHARGING = 20;
+
+    // ==================== ANCHOR (client drawing only) ====================
+    // Its way from the caster's feet this tick and the last, and the turn the caster had then
+    private boolean anchored = false;
+    private double anchorX, anchorY, anchorZ;
+    private double prevAnchorX, prevAnchorY, prevAnchorZ;
+    private float anchorYaw, prevAnchorYaw;
 
     public EntityEnergyAbility(World world) {
         super(world);
@@ -141,6 +151,85 @@ public abstract class EntityEnergyAbility extends Entity implements IEntityAddit
 
     public void setOwnerEntityId(int id) {
         this.ownerEntityId = id;
+    }
+
+    // ==================== ANCHOR ====================
+
+    /**
+     * Keeps, once a client tick, how a place on its caster lies from the caster's feet.
+     * Each frame reads the caster's own drawn place and adds this, so neither the order
+     * the two tick in nor a teleport shows.
+     */
+    protected void anchorTo(Entity owner, double x, double y, double z) {
+        if (!worldObj.isRemote) return;
+        prevAnchorX = anchorX;
+        prevAnchorY = anchorY;
+        prevAnchorZ = anchorZ;
+        prevAnchorYaw = anchorYaw;
+        anchorX = x - owner.posX;
+        anchorY = y - (owner.posY - owner.yOffset);
+        anchorZ = z - owner.posZ;
+        anchorYaw = getAnchorYaw(owner, 1.0f);
+        if (!anchored) {
+            anchored = true;
+            prevAnchorX = anchorX;
+            prevAnchorY = anchorY;
+            prevAnchorZ = anchorZ;
+            prevAnchorYaw = anchorYaw;
+        }
+    }
+
+    /**
+     * From now on it is drawn at its own place.
+     */
+    protected void releaseAnchor() {
+        anchored = false;
+    }
+
+    /**
+     * The turn of its caster that its way from the caster follows; 0 for one that does not turn.
+     */
+    protected float getAnchorYaw(Entity owner, float partialTicks) {
+        return 0.0f;
+    }
+
+    protected static float interpolateYaw(float previous, float current, float partialTicks) {
+        return previous + MathHelper.wrapAngleTo180_float(current - previous) * partialTicks;
+    }
+
+    /**
+     * Where its place on the caster is drawn this frame, in the world; null where it has none,
+     * or its caster is not loaded here, and it stands at its own last place.
+     */
+    @SideOnly(Side.CLIENT)
+    public Vec3 getAnchoredPosition(float partialTicks) {
+        Entity owner = anchored ? getOwnerEntity() : null;
+        if (owner == null) return null;
+        // As RenderManager places an entity, one that has not ticked yet included
+        float share = owner.ticksExisted == 0 ? 1.0f : partialTicks;
+        double x = prevAnchorX + (anchorX - prevAnchorX) * partialTicks;
+        double y = prevAnchorY + (anchorY - prevAnchorY) * partialTicks;
+        double z = prevAnchorZ + (anchorZ - prevAnchorZ) * partialTicks;
+        double turn = Math.toRadians(getAnchorYaw(owner, partialTicks)
+            - interpolateYaw(prevAnchorYaw, anchorYaw, partialTicks));
+        double cos = Math.cos(turn);
+        double sin = Math.sin(turn);
+        return Vec3.createVectorHelper(
+            owner.lastTickPosX + (owner.posX - owner.lastTickPosX) * share + x * cos - z * sin,
+            owner.lastTickPosY + (owner.posY - owner.lastTickPosY) * share - owner.yOffset + y,
+            owner.lastTickPosZ + (owner.posZ - owner.lastTickPosZ) * share + x * sin + z * cos);
+    }
+
+    /**
+     * Where to draw it from the camera: on its caster, or at the place given.
+     */
+    @SideOnly(Side.CLIENT)
+    public Vec3 getRenderPosition(double x, double y, double z, float partialTicks) {
+        // A preview in a screen is drawn where the screen puts it
+        Vec3 at = previewMode ? null : getAnchoredPosition(partialTicks);
+        return at == null ? Vec3.createVectorHelper(x, y, z)
+            : Vec3.createVectorHelper(at.xCoord - RenderManager.renderPosX,
+            at.yCoord - RenderManager.renderPosY, at.zCoord - RenderManager.renderPosZ);
     }
 
     // ==================== SOURCE ABILITY ====================
