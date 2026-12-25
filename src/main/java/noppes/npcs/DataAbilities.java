@@ -146,7 +146,7 @@ public class DataAbilities extends AbstractDataAbilities {
     protected void removeTelegraph(Ability ability) {
         List<TelegraphInstance> telegraphs = ability.getTelegraphInstances();
         for (TelegraphInstance telegraph : telegraphs) {
-            TelegraphRemovePacket.sendToTracking(telegraph.getInstanceId(), npc);
+            TelegraphRemovePacket.sendToDimension(telegraph.getInstanceId(), npc.dimension);
         }
         ability.setTelegraphInstances(null);
     }

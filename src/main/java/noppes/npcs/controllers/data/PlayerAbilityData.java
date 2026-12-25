@@ -161,7 +161,7 @@ public class PlayerAbilityData extends AbstractDataAbilities implements IPlayerA
         List<TelegraphInstance> telegraphs = ability.getTelegraphInstances();
         for (TelegraphInstance telegraph : telegraphs) {
             if (player instanceof EntityPlayerMP) {
-                TelegraphRemovePacket.sendToTracking(telegraph.getInstanceId(), player);
+                TelegraphRemovePacket.sendToDimension(telegraph.getInstanceId(), player.dimension);
             }
         }
         ability.setTelegraphInstances(null);

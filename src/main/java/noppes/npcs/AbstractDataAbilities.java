@@ -10,7 +10,9 @@ import kamkeel.npcs.controllers.data.ability.ConcurrentSlot;
 import kamkeel.npcs.controllers.data.ability.data.entry.AbilityToggleEntry;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphInstance;
 import kamkeel.npcs.network.packets.data.telegraph.TelegraphLockPacket;
+import kamkeel.npcs.network.packets.data.telegraph.TelegraphSpawnPacket;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.DamageSource;
 import noppes.npcs.controllers.AnimationController;
 import noppes.npcs.scripted.event.AbilityEvent;
@@ -775,6 +777,11 @@ public abstract class AbstractDataAbilities {
         EntityLivingBase target = getTarget();
         AbilityPhase oldPhase = currentAbility.getPhase();
 
+        // Counted here as each client counts it, for a player who comes into sight later
+        for (TelegraphInstance telegraph : currentAbility.getTelegraphInstances()) {
+            telegraph.setRemainingTicks(telegraph.getRemainingTicks() - 1);
+        }
+
         // Tick advances time and possibly changes phase
         boolean phaseChanged = currentAbility.tick();
 
@@ -951,6 +958,18 @@ public abstract class AbstractDataAbilities {
 
         // Tick concurrent slots independently
         tickConcurrentSlots();
+    }
+
+    /**
+     * Shows a player who comes into sight the telegraphs that are still up.
+     */
+    public void showTelegraphsTo(EntityPlayerMP player) {
+        if (currentAbility == null || !currentAbility.isExecuting()) return;
+        for (TelegraphInstance telegraph : currentAbility.getTelegraphInstances()) {
+            if (telegraph.getRemainingTicks() > 0) {
+                TelegraphSpawnPacket.send(telegraph, player);
+            }
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════════

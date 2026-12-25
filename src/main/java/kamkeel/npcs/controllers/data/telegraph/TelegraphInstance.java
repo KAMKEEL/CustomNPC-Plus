@@ -58,6 +58,7 @@ public class TelegraphInstance {
 
     // State
     private boolean isWarning = false;
+    private boolean casterSeen = false;
 
     // Server-side tracking (for removal)
     private transient World world;
@@ -117,6 +118,15 @@ public class TelegraphInstance {
         this.prevYaw = this.yaw;
 
         remainingTicks--;
+
+        // Gone with its caster: a player who sees the caster again is shown it anew
+        if (casterEntityId >= 0 && world != null) {
+            boolean loaded = world.getEntityByID(casterEntityId) != null;
+            if (casterSeen && !loaded) {
+                return false;
+            }
+            casterSeen = loaded;
+        }
 
         // Update position if following an entity
         if (entityIdToFollow >= 0 && world != null) {

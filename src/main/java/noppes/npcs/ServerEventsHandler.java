@@ -561,6 +561,11 @@ public class ServerEventsHandler {
         if (!(event.target instanceof EntityPlayerMP || event.target instanceof EntityNPCInterface))
             return;
 
+        AbstractDataAbilities abilities = event.target instanceof EntityNPCInterface
+            ? ((EntityNPCInterface) event.target).abilities
+            : PlayerData.get((EntityPlayer) event.target).abilityData;
+        abilities.showTelegraphsTo((EntityPlayerMP) event.entityPlayer);
+
         AnimationData animationData = AnimationData.getData(event.target);
         if (animationData != null && animationData.isClientAnimating()) {
             AnimationData playerAnimData = AnimationData.getData(event.entityPlayer);
