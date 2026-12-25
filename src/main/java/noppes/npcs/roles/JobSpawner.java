@@ -201,12 +201,11 @@ public class JobSpawner extends JobInterface {
     }
 
     public void checkSpawns() {
-        Iterator<EntityLivingBase> iterator = spawned.iterator();
-        while (iterator.hasNext()) {
-            EntityLivingBase spawn = iterator.next();
+        // A copy, as the target hook of a summon may summon more
+        for (EntityLivingBase spawn : new ArrayList<EntityLivingBase>(spawned)) {
             if (shouldDelete(spawn)) {
                 spawn.isDead = true;
-                iterator.remove();
+                spawned.remove(spawn);
             } else {
                 checkTarget(spawn);
             }
@@ -315,7 +314,7 @@ public class JobSpawner extends JobInterface {
 
     public void aiStartExecuting() {
         number = 0;
-        for (EntityLivingBase entity : spawned) {
+        for (EntityLivingBase entity : new ArrayList<EntityLivingBase>(spawned)) {
             int i = entity.getEntityData().getInteger("NpcSpawnerNr");
             if (i > number)
                 number = i;
