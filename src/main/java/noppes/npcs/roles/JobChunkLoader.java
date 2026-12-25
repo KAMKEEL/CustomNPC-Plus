@@ -83,6 +83,12 @@ public class JobChunkLoader extends JobInterface {
         playerLastSeen = 0;
     }
 
+    @Override
     public void delete() {
+        // The client's copy has the same id, and the tickets are the server's.
+        if (npc.isRemote())
+            return;
+        ChunkController.Instance.deleteNPC(npc);
+        chunks.clear();
     }
 }
