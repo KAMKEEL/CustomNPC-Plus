@@ -97,6 +97,9 @@ public class NoppesUtilPlayer {
 
         ContainerNPCFollowerHire container = (ContainerNPCFollowerHire) con;
         RoleFollower role = (RoleFollower) npc.roleInterface;
+        // Somebody else may have hired it since this window opened.
+        if (role.hasOwner() && role.getOwner() != player)
+            return;
         followerBuy(role, container.currencyMatrix, player, npc);
     }
 
@@ -109,6 +112,8 @@ public class NoppesUtilPlayer {
 
         ContainerNPCFollower container = (ContainerNPCFollower) con;
         RoleFollower role = (RoleFollower) npc.roleInterface;
+        if (role.getOwner() != player)
+            return;
         followerBuy(role, container.currencyMatrix, player, npc);
     }
 
