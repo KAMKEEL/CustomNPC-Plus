@@ -23,6 +23,24 @@ public class MethodBlock {
     public static final Pattern PARAMETER_PATTERN = Pattern.compile(
         "([a-zA-Z_][a-zA-Z0-9_<>\\[\\]]*(?:\\.{3})?)\\s+([a-zA-Z_][a-zA-Z0-9_]*)");
 
+    /** The third number of an excluded range: a comment, or a text (string, template, regular expression). */
+    public static final int TEXT = 0;
+    public static final int COMMENT = 1;
+
+    // Read in one pass, so that a comment mark in a text is text, and a quote in a comment is comment.
+    // A slash opens a regular expression only behind what a value can follow; else it divides.
+    private static final Pattern TEXT_OR_COMMENT = Pattern.compile("(?=[/#\"'`])(?:"
+        + "(/\\*[\\s\\S]*?(?:\\*/|\\z)|//.*|#.*)"
+        + "|\"[^\"\\\\\\n]*+(?:\\\\[\\s\\S][^\"\\\\\\n]*+)*+\""
+        + "|'[^'\\\\\\n]*+(?:\\\\[\\s\\S][^'\\\\\\n]*+)*+'"
+        + "|`(?:[^`\\\\$]++|\\\\[\\s\\S]|\\$\\{[^}]*+\\}|\\$)*+`"
+        + "|/(?<=(?:^|[(,=:\\[!&|?{};+\\-*%~^<>]|\\b(?:return|typeof|case|in|of|else|do))\\s{0,40}/)"
+        + "(?<!(?:\\+\\+|--)\\s{0,40}/)"
+        + "(?:[^/\\\\\\[\\n]|\\\\.|\\[(?:[^\\]\\\\\\n]|\\\\.)*+\\])++/\\p{L}*+)");
+
+    // The code a template computes between ${ and }
+    private static final Pattern TEMPLATE_CODE = Pattern.compile("\\\\[\\s\\S]|\\$\\{([^}]*+)\\}");
+
     public int startOffset;
     public int endOffset;
     public String text;
@@ -155,42 +173,29 @@ public class MethodBlock {
     // Find ranges of text to skip (strings and comments). Returns merged, sorted ranges.
     public static List<int[]> getExcludedRanges(String text) {
         List<int[]> ranges = new ArrayList<>();
+        addExcludedRanges(text, 0, text.length(), false, ranges);
+        return ranges;
+    }
 
-        // Find all strings and char literals (simple heuristic)
-        Pattern stringPattern = Pattern.compile("([\"'])(?:(?=(\\\\?))\\2.)*?\\1");
-        Matcher stringMatcher = stringPattern.matcher(text);
-        while (stringMatcher.find()) {
-            ranges.add(new int[]{stringMatcher.start(), stringMatcher.end()});
-        }
-
-        // Find all comments (block and line comments)
-        Pattern commentPattern = Pattern.compile("/\\*[\\s\\S]*?(?:\\*/|$)|//.*");
-        Matcher commentMatcher = commentPattern.matcher(text);
-        while (commentMatcher.find()) {
-            ranges.add(new int[]{commentMatcher.start(), commentMatcher.end()});
-        }
-
-        if (ranges.isEmpty())
-            return ranges;
-
-        // Sort ranges by start position
-        ranges.sort((a, b) -> Integer.compare(a[0], b[0]));
-
-        // Merge overlapping/adjacent ranges for faster scanning
-        List<int[]> merged = new ArrayList<>();
-        int[] current = ranges.get(0);
-        for (int i = 1; i < ranges.size(); i++) {
-            int[] next = ranges.get(i);
-            if (next[0] <= current[1]) {
-                // overlap or adjacent
-                current[1] = Math.max(current[1], next[1]);
-            } else {
-                merged.add(current);
-                current = next;
+    /**
+     * Add each text and comment between two offsets, in order, as {start, end, TEXT or COMMENT}.
+     * The code in a template is not excluded, unless whole templates are asked for.
+     */
+    static void addExcludedRanges(String text, int from, int to, boolean wholeTemplates, List<int[]> ranges) {
+        Matcher m = TEXT_OR_COMMENT.matcher(text).region(from, to);
+        while (m.find()) {
+            int start = m.start();
+            if (text.charAt(start) == '`' && !wholeTemplates) {
+                Matcher code = TEMPLATE_CODE.matcher(text).region(m.start(), m.end());
+                while (code.find()) {
+                    if (code.start(1) < 0) continue; // An escaped character
+                    ranges.add(new int[]{start, code.start(1), TEXT});
+                    addExcludedRanges(text, code.start(1), code.end(1), false, ranges);
+                    start = code.end(1);
+                }
             }
+            ranges.add(new int[]{start, m.end(), m.start(1) < 0 ? TEXT : COMMENT});
         }
-        merged.add(current);
-        return merged;
     }
 
     // Check if a position is within an excluded range

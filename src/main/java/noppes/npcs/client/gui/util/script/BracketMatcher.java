@@ -3,12 +3,32 @@ package noppes.npcs.client.gui.util.script;
 import noppes.npcs.client.gui.util.script.JavaTextContainer.LineData;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * Handles bracket matching, brace span computation, and indent guide generation.
  */
 public class BracketMatcher {
+
+    // The last text and its code: the editor asks for the same text in every frame
+    private static String lastText;
+    private static String lastCode;
+
+    /**
+     * The text with each letter of a string or a comment replaced, so that only brackets in code are left.
+     */
+    private static String codeOf(String text) {
+        if (!text.equals(lastText)) {
+            char[] code = text.toCharArray();
+            for (int[] range : MethodBlock.getExcludedRanges(text)) {
+                Arrays.fill(code, range[0], range[1], '_');
+            }
+            lastCode = new String(code);
+            lastText = text;
+        }
+        return lastCode;
+    }
 
     /**
      * Find matching bracket at cursor position.
@@ -17,6 +37,7 @@ public class BracketMatcher {
      */
     public static int[] findBracketSpanAt(String text, int pos) {
         if (text == null || text.isEmpty()) return null;
+        text = codeOf(text);
 
         // Try at current position
         if (pos >= 0 && pos < text.length()) {
@@ -64,64 +85,12 @@ public class BracketMatcher {
     public static List<Integer> findUnmatchedBracePositions(String text) {
         List<Integer> unmatched = new ArrayList<>();
         if (text == null || text.isEmpty()) return unmatched;
+        text = codeOf(text);
 
         List<int[]> stack = new ArrayList<>(); // {char, pos}
 
-        boolean inLineComment = false;
-        boolean inBlockComment = false;
-        boolean inString = false;
-        boolean escape = false;
-        char stringDelimiter = 0;
-
         for (int pos = 0; pos < text.length(); pos++) {
             char c = text.charAt(pos);
-            char next = pos + 1 < text.length() ? text.charAt(pos + 1) : 0;
-
-            if (inString) {
-                if (escape) {
-                    escape = false;
-                } else if (c == '\\') {
-                    escape = true;
-                } else if (c == stringDelimiter) {
-                    inString = false;
-                } else if (c == '\n') {
-                    inString = false;
-                }
-                continue;
-            }
-
-            if (inBlockComment) {
-                if (c == '*' && next == '/') {
-                    inBlockComment = false;
-                    pos++;
-                }
-                continue;
-            }
-
-            if (inLineComment) {
-                if (c == '\n') {
-                    inLineComment = false;
-                }
-                continue;
-            }
-
-            if (c == '/' && next == '/') {
-                inLineComment = true;
-                pos++;
-                continue;
-            }
-            if (c == '/' && next == '*') {
-                inBlockComment = true;
-                pos++;
-                continue;
-            }
-
-            if (c == '"' || c == '\'') {
-                inString = true;
-                stringDelimiter = c;
-                escape = false;
-                continue;
-            }
 
             if (c == '{' || c == '[' || c == '(') {
                 stack.add(new int[]{c, pos});
@@ -193,16 +162,11 @@ public class BracketMatcher {
         List<int[]> spans = new ArrayList<>();
         if (text == null || text.isEmpty() || lines == null || lines.isEmpty())
             return spans;
+        text = codeOf(text);
 
         int lineIdx = 0;
         int lineEnd = lines.get(0).end;
         List<Integer> openStack = new ArrayList<>();
-
-        boolean inLineComment = false;
-        boolean inBlockComment = false;
-        boolean inString = false;
-        boolean escape = false;
-        char stringDelimiter = 0;
 
         for (int pos = 0; pos < text.length(); pos++) {
             // Advance line index
@@ -212,58 +176,6 @@ public class BracketMatcher {
             }
 
             char c = text.charAt(pos);
-            char next = pos + 1 < text.length() ? text.charAt(pos + 1) : 0;
-
-            // String handling
-            if (inString) {
-                if (escape) {
-                    escape = false;
-                } else if (c == '\\') {
-                    escape = true;
-                } else if (c == stringDelimiter) {
-                    inString = false;
-                } else if (c == '\n') {
-                    inString = false;
-                } // Unterminated string
-                continue;
-            }
-
-            // Block comment handling
-            if (inBlockComment) {
-                if (c == '*' && next == '/') {
-                    inBlockComment = false;
-                    pos++;
-                }
-                continue;
-            }
-
-            // Line comment handling
-            if (inLineComment) {
-                if (c == '\n') {
-                    inLineComment = false;
-                }
-                continue;
-            }
-
-            // Start of comments
-            if (c == '/' && next == '/') {
-                inLineComment = true;
-                pos++;
-                continue;
-            }
-            if (c == '/' && next == '*') {
-                inBlockComment = true;
-                pos++;
-                continue;
-            }
-
-            // Start of string
-            if (c == '"' || c == '\'') {
-                inString = true;
-                stringDelimiter = c;
-                escape = false;
-                continue;
-            }
 
             // Brace matching
             if (c == '{') {

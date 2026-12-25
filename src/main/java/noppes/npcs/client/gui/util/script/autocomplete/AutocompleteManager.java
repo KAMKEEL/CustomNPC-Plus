@@ -1015,6 +1015,9 @@ public class AutocompleteManager {
         char stringChar = 0;
 
         for (int i = closePos; i >= 0; i--) {
+            // Before the quotes: one in a comment opens no string
+            if (document != null && document.isExcluded(i)) continue;
+
             char c = text.charAt(i);
 
             // Handle strings (backward), respecting escapes
@@ -1034,8 +1037,6 @@ public class AutocompleteManager {
             }
 
             if (inString) continue;
-
-            if (document != null && document.isExcluded(i)) continue;
 
             if (c == closeChar) depth++;
             else if (c == openChar) {

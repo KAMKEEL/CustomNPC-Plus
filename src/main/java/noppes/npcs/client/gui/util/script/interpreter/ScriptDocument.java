@@ -25,6 +25,7 @@ import noppes.npcs.client.gui.util.script.interpreter.type.*;
 import noppes.npcs.client.gui.util.script.interpreter.type.synthetic.SyntheticField;
 import noppes.npcs.client.gui.util.script.interpreter.type.synthetic.SyntheticMethod;
 import noppes.npcs.client.gui.util.script.interpreter.type.synthetic.SyntheticType;
+import noppes.npcs.client.gui.util.script.MethodBlock;
 import noppes.npcs.client.gui.util.script.ScopeInfo;
 import noppes.npcs.constants.ScriptContext;
 import noppes.npcs.controllers.data.DataScript;
@@ -60,8 +61,6 @@ public class ScriptDocument {
     private static final Pattern WORD_PATTERN = Pattern.compile("[\\p{L}\\p{N}_-]+|\\n|$");
 
     // Literals
-    private static final Pattern STRING_PATTERN = Pattern.compile("([\"'])(?:(?=(\\\\?))\\2.)*?\\1");
-    private static final Pattern COMMENT_PATTERN = Pattern.compile("/\\*[\\s\\S]*?(?:\\*/|$)|//.*|#.*");
     private static final Pattern NUMBER_PATTERN = Pattern.compile(
             "\\b-?(?:0[xX][\\dA-Fa-f]+|0[bB][01]+|0[oO][0-7]+|\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?(?:[fFbBdDlLsS])?|NaN|null|Infinity|true|false)\\b");
 
@@ -462,46 +461,9 @@ public class ScriptDocument {
     // ==================== PHASE 1: EXCLUDED RANGES ====================
 
     private void findExcludedRanges() {
-        // Find strings
-        Matcher m = STRING_PATTERN.matcher(text);
-        while (m.find()) {
-            excludedRanges.add(new int[]{m.start(), m.end()});
-        }
-
-        // Find comments
-        m = COMMENT_PATTERN.matcher(text);
-        while (m.find()) {
-            excludedRanges.add(new int[]{m.start(), m.end()});
-        }
-
-        // Sort and merge overlapping ranges
-        excludedRanges.sort(Comparator.comparingInt(a -> a[0]));
-        mergeOverlappingRanges();
+        excludedRanges.addAll(MethodBlock.getExcludedRanges(text));
     }
 
-    private void mergeOverlappingRanges() {
-        if (excludedRanges.size() < 2)
-            return;
-
-        List<int[]> merged = new ArrayList<>();
-        int[] current = excludedRanges.get(0);
-
-        for (int i = 1; i < excludedRanges.size(); i++) {
-            int[] next = excludedRanges.get(i);
-            if (next[0] <= current[1]) {
-                current[1] = Math.max(current[1], next[1]);
-            } else {
-                merged.add(current);
-                current = next;
-            }
-        }
-        merged.add(current);
-
-        excludedRanges.clear();
-        excludedRanges.addAll(merged);
-    }
-
-    
     public boolean isExcluded(int position) {
         for (int[] range : excludedRanges) {
             if (position >= range[0] && position < range[1]) {
@@ -566,11 +528,9 @@ public class ScriptDocument {
      * Used to skip comment text when scanning for identifiers.
      */
     private boolean isInCommentRange(int position) {
-        // Check if position is in a comment by checking against COMMENT_PATTERN
-        Matcher m = COMMENT_PATTERN.matcher(text);
-        while (m.find()) {
-            if (position >= m.start() && position < m.end()) {
-                return true;
+        for (int[] range : excludedRanges) {
+            if (position >= range[0] && position < range[1]) {
+                return range[2] == MethodBlock.COMMENT;
             }
         }
         return false;
@@ -4594,7 +4554,10 @@ public class ScriptDocument {
         List<ScriptLine.Mark> marks = new ArrayList<>();
 
         // Strings first to protect their content
-        addPatternMarks(marks, STRING_PATTERN, TokenType.STRING);
+        for (int[] range : excludedRanges) {
+            if (range[2] == MethodBlock.TEXT)
+                marks.add(new ScriptLine.Mark(range[0], range[1], TokenType.STRING, null));
+        }
         
         // JSDoc comments with fragmented marking (avoids conflicts with @tags and {Type})
         markJSDocElements(marks);
@@ -5956,27 +5919,13 @@ public class ScriptDocument {
      */
     private void markJSDocElements(List<ScriptLine.Mark> marks) {
         // Find all JSDoc comments (/** ... */)
-        Pattern jsDocPattern = Pattern.compile("/\\*\\*([\\s\\S]*?)\\*/");
-        Matcher jsDocMatcher = jsDocPattern.matcher(text);
-        
-        while (jsDocMatcher.find()) {
-            int commentStart = jsDocMatcher.start();
-            int commentEnd = jsDocMatcher.end();
-            
-            // Skip if this JSDoc is inside a string
-            boolean insideString = false;
-            for (ScriptLine.Mark mark : marks) {
-                if (mark.type == TokenType.STRING && 
-                    commentStart >= mark.start && commentEnd <= mark.end) {
-                    insideString = true;
-                    break;
-                }
-            }
-            if (insideString) {
+        for (int[] comment : excludedRanges) {
+            if (comment[2] != MethodBlock.COMMENT || !text.startsWith("/**", comment[0])) {
                 continue;
             }
-            
-            String commentContent = jsDocMatcher.group(0);
+            int commentStart = comment[0];
+            int commentEnd = comment[1];
+            String commentContent = text.substring(commentStart, commentEnd);
 
             // Find the method that this JSDoc belongs to, for parameter validation
             MethodInfo associatedMethod = findMethodAfterPosition(commentEnd);
@@ -6151,18 +6100,13 @@ public class ScriptDocument {
      */
     private void markNonJSDocComments(List<ScriptLine.Mark> marks) {
         // Match: /* ... */ (but not /**), // ..., # ...
-        Matcher m = COMMENT_PATTERN.matcher(text);
-        while (m.find()) {
-            int start = m.start();
-            int end = m.end();
-            String comment = m.group();
-            
+        for (int[] range : excludedRanges) {
             // Skip JSDoc comments (/** style) - they're handled separately
-            if (comment.startsWith("/**")) {
+            if (range[2] != MethodBlock.COMMENT || text.startsWith("/**", range[0])) {
                 continue;
             }
             
-            marks.add(new ScriptLine.Mark(start, end, TokenType.COMMENT, null));
+            marks.add(new ScriptLine.Mark(range[0], range[1], TokenType.COMMENT, null));
         }
     }
 
