@@ -10,6 +10,7 @@ import kamkeel.npcs.network.PacketChannel;
 import kamkeel.npcs.network.PacketHandler;
 import kamkeel.npcs.network.enums.EnumDataPacket;
 import kamkeel.npcs.util.ByteBufUtils;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 
@@ -56,6 +57,13 @@ public final class TelegraphUpdatePacket extends AbstractPacket {
                 instance.readNBT(nbt);
             }
         }
+    }
+
+    /**
+     * Send the update to all players tracking the caster.
+     */
+    public static void sendToTracking(TelegraphInstance instance, Entity caster) {
+        PacketHandler.Instance.sendTracking(new TelegraphUpdatePacket(instance), caster);
     }
 
     /**

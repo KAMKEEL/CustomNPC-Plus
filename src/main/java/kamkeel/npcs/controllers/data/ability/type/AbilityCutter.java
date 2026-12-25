@@ -11,6 +11,7 @@ import kamkeel.npcs.controllers.data.ability.gui.AbilityFieldDefs;
 import kamkeel.npcs.controllers.data.telegraph.Telegraph;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphInstance;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphType;
+import kamkeel.npcs.network.packets.data.telegraph.TelegraphUpdatePacket;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
@@ -133,7 +134,7 @@ public class AbilityCutter extends Ability implements IAbilityCutter {
             return null;
         }
 
-        Telegraph telegraph = Telegraph.cone(getTelegraphLength(), getTelegraphAngle(), getTelegraphInnerRadius());
+        Telegraph telegraph = shapeOfSweep();
         int windUp = getWindUpTicks();
         int totalDuration = windUp + getActiveDurationTicks();
         telegraph.setDurationTicks(totalDuration);
@@ -148,7 +149,11 @@ public class AbilityCutter extends Ability implements IAbilityCutter {
         instance.setCasterEntityId(caster.getEntityId());
         instance.setEntityIdToFollow(caster.getEntityId());
 
-        if (target != null && !isRotationLockedDuringWindup()) {
+        // The swing aims at the target, even where its caster may not turn
+        if (windUp <= 0) {
+            // With no windup the swing is already on its way
+            instance.setYaw(yawOfSweep(caster, target));
+        } else if (target != null) {
             instance.setTargetEntityId(target.getEntityId());
         } else {
             // No target to track yaw from — track the caster's rotation instead
@@ -157,6 +162,43 @@ public class AbilityCutter extends Ability implements IAbilityCutter {
         }
 
         return instance;
+    }
+
+    /**
+     * The cone a swipe or a short spin passes over, or the whole circle a longer spin does.
+     */
+    private Telegraph shapeOfSweep() {
+        float covered = arcAngle;
+        if (sweepMode == SweepMode.SPIN) {
+            // A spin starts at one edge of the arc and goes on past the other
+            covered = Math.max(arcAngle, 2.0f * (sweepSpeed * spinDurationTicks - arcAngle * 0.5f));
+        }
+        if (covered < 360.0f) {
+            return Telegraph.cone(range, covered, innerRadius);
+        }
+        return innerRadius > 0 ? Telegraph.ring(range, innerRadius) : Telegraph.circle(range);
+    }
+
+    /**
+     * The swing keeps the way it begins with and goes with its caster, so the telegraph does too.
+     */
+    @Override
+    public boolean commitTelegraph(TelegraphInstance telegraph, EntityLivingBase caster, EntityLivingBase target) {
+        telegraph.setTargetEntityId(-1);
+        telegraph.setTrackFollowedEntityYaw(false);
+        telegraph.setX(caster.posX);
+        telegraph.setY(findGroundLevel(caster.worldObj, caster.posX, caster.posY, caster.posZ));
+        telegraph.setZ(caster.posZ);
+        telegraph.setYaw(yawOfSweep(caster, target));
+        telegraph.setRemainingTicks(getActiveDurationTicks());
+        TelegraphUpdatePacket.sendToTracking(telegraph, caster);
+        return false;
+    }
+
+    private static float yawOfSweep(EntityLivingBase caster, EntityLivingBase target) {
+        double dx = target == null ? 0 : target.posX - caster.posX;
+        double dz = target == null ? 0 : target.posZ - caster.posZ;
+        return dx * dx + dz * dz > 0.0001 ? (float) Math.toDegrees(Math.atan2(-dx, dz)) : caster.rotationYaw;
     }
 
     @Override
@@ -188,17 +230,7 @@ public class AbilityCutter extends Ability implements IAbilityCutter {
         // Compute sweep direction from caster/target at execution time.
         // Server-side telegraph instances are not ticked, so their yaw is stale
         // from windup start — use the caster's current rotation instead.
-        if (target != null) {
-            double dx = target.posX - caster.posX;
-            double dz = target.posZ - caster.posZ;
-            if (dx * dx + dz * dz > 0.0001) {
-                sweepBaseYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-            } else {
-                sweepBaseYaw = caster.rotationYaw;
-            }
-        } else {
-            sweepBaseYaw = caster.rotationYaw;
-        }
+        sweepBaseYaw = yawOfSweep(caster, target);
     }
 
     @Override
