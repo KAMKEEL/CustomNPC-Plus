@@ -127,7 +127,7 @@ public class CombatHandler {
         if (target instanceof EntityPlayer && (((EntityPlayer) target).capabilities.disableDamage || DBCAddon.instance.isKO(npc, (EntityPlayer) target)))
             return false;
 
-        return npc.isInRange(target, npc.stats.aggroRange);
+        return npc.isInRange(target, npc.stats.usedAggroRange());
     }
 
     public float calculateThreatLevel(EntityLivingBase entity) {

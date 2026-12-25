@@ -3,6 +3,7 @@ package noppes.npcs.roles;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import noppes.npcs.DataStats;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.entity.EntityNPCInterface;
 
@@ -38,7 +39,7 @@ public class JobHealer extends JobInterface {
         if (healTicks < speed * 10)
             return false;
 
-        for (Object plObj : npc.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, npc.boundingBox.expand(range, range / 2.0, range))) {
+        for (Object plObj : npc.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, npc.boundingBox.expand(Math.min(range, DataStats.MOST_REACH), Math.min(range / 2.0, DataStats.MOST_REACH), Math.min(range, DataStats.MOST_REACH)))) {
             EntityLivingBase entity = (EntityLivingBase) plObj;
 
             if (entity instanceof EntityPlayer) {

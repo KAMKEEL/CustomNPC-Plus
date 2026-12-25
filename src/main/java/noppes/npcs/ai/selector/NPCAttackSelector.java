@@ -29,7 +29,7 @@ public class NPCAttackSelector implements IEntitySelector {
      */
     @Override
     public boolean isEntityApplicable(Entity entity) {
-        if (!entity.isEntityAlive() || entity == npc || npc.getDistanceToEntity(entity) > npc.stats.aggroRange || !(entity instanceof EntityLivingBase) || ((EntityLivingBase) entity).getHealth() < 1)
+        if (!entity.isEntityAlive() || entity == npc || npc.getDistanceToEntity(entity) > npc.stats.usedAggroRange() || !(entity instanceof EntityLivingBase) || ((EntityLivingBase) entity).getHealth() < 1)
             return false;
         if (this.npc.ais.directLOS && !this.npc.getEntitySenses().canSee(entity))
             return false;
@@ -39,7 +39,7 @@ public class NPCAttackSelector implements IEntitySelector {
 
         //prevent the npc from going on an endless killing spree
         if (!npc.isFollower() && npc.ais.returnToStart) {
-            int allowedDistance = npc.stats.aggroRange * 2;
+            int allowedDistance = npc.stats.usedAggroRange() * 2;
             if (npc.ais.movingType == EnumMovingType.Wandering)
                 allowedDistance += npc.ais.walkingRange;
             double distance = entity.getDistanceSq(npc.getStartXPos(), npc.getStartYPos(), npc.getStartZPos());

@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import noppes.npcs.DataStats;
 import noppes.npcs.CustomItems;
 import noppes.npcs.CustomNpcs;
 import noppes.npcs.client.controllers.MusicController;
@@ -104,7 +105,7 @@ public class JobBard extends JobInterface {
                 if (!this.play()) return;
             }
         } else if (hasOffRange) {
-            List<EntityPlayer> list = npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(maxRange, maxRange, maxRange));
+            List<EntityPlayer> list = npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(Math.min(maxRange, DataStats.MOST_REACH), Math.min(maxRange, DataStats.MOST_REACH), Math.min(maxRange, DataStats.MOST_REACH)));
             if (!list.contains(CustomNpcs.proxy.getPlayer()))
                 MusicController.Instance.stopMusic();
         }
@@ -115,7 +116,7 @@ public class JobBard extends JobInterface {
     }
 
     private boolean play() {
-        List<EntityPlayer> list = npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(minRange, minRange, minRange));
+        List<EntityPlayer> list = npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(Math.min(minRange, DataStats.MOST_REACH), Math.min(minRange, DataStats.MOST_REACH), Math.min(minRange, DataStats.MOST_REACH)));
         if (!list.contains(CustomNpcs.proxy.getPlayer()))
             return false;
 

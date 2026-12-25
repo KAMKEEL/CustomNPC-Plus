@@ -16,6 +16,8 @@ public class DataStats {
     public int attackSpeed = 20, swingWarmUp = 0, attackRange = 2, knockback = 0;
     public int minDelay = 20, maxDelay = 40, rangedRange = 15, fireRate = 5, burstCount = 1, shotCount = 1, accuracy = 60;
     public int aggroRange = 16;
+    /** How far a range of an NPC is searched, in blocks, whatever a script or a file says. */
+    public static final int MOST_REACH = 256;
 
     public EnumPotionType potionType = EnumPotionType.None;
     public int potionDuration = 5; //20 = 1 second
@@ -238,5 +240,10 @@ public class DataStats {
     public void setMaxHealth(double maxHealth) {
         this.maxHealth = Math.floor(maxHealth);
         npc.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(maxHealth);
+    }
+
+    /** The aggro range as it is used. A huge one would search every chunk of the world. */
+    public int usedAggroRange() {
+        return Math.min(MOST_REACH, aggroRange);
     }
 }

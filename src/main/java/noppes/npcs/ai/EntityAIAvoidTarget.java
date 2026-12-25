@@ -40,7 +40,7 @@ public class EntityAIAvoidTarget extends EntityAIBase {
 
     public EntityAIAvoidTarget(EntityNPCInterface par1EntityNPC) {
         this.theEntity = par1EntityNPC;
-        this.distanceFromEntity = this.theEntity.stats.aggroRange;
+        this.distanceFromEntity = this.theEntity.stats.usedAggroRange();
         this.health = this.theEntity.getHealth();
         this.entityPathNavigate = par1EntityNPC.getNavigator();
         this.setMutexBits(AiMutex.PASSIVE + AiMutex.LOOK);

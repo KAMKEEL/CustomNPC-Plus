@@ -97,7 +97,7 @@ public class EntityAIReturn extends EntityAIBase {
     }
 
     private boolean isTooFar() {
-        int allowedDistance = npc.stats.aggroRange * 2;
+        int allowedDistance = npc.stats.usedAggroRange() * 2;
         if (npc.ais.movingType == EnumMovingType.Wandering)
             allowedDistance += npc.ais.walkingRange;
         return npc.getDistanceSq(endPosX, endPosY, endPosZ) > allowedDistance * allowedDistance;

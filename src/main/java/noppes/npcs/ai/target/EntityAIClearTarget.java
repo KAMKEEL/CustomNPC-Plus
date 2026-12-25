@@ -19,7 +19,7 @@ public class EntityAIClearTarget extends EntityAITarget {
         if (target == null)
             return false;
 
-        if (npc.getOwner() != null && !npc.isInRange(npc.getOwner(), npc.stats.aggroRange * 2)) {
+        if (npc.getOwner() != null && !npc.isInRange(npc.getOwner(), npc.stats.usedAggroRange() * 2)) {
             return true;
         }
 

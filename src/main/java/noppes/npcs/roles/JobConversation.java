@@ -3,6 +3,7 @@ package noppes.npcs.roles;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import noppes.npcs.DataStats;
 import noppes.npcs.controllers.PlayerQuestController;
 import noppes.npcs.controllers.QuestController;
 import noppes.npcs.controllers.data.Availability;
@@ -122,7 +123,7 @@ public class JobConversation extends JobInterface {
         if (nextLine != null)
             ticks = nextLine.delay;
         else if (hasQuest()) {
-            List<EntityPlayer> inRange = npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(range, range, range));
+            List<EntityPlayer> inRange = npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(Math.min(range, DataStats.MOST_REACH), Math.min(range, DataStats.MOST_REACH), Math.min(range, DataStats.MOST_REACH)));
 
             for (EntityPlayer player : inRange) {
                 if (availability.isAvailable(player))
@@ -140,7 +141,7 @@ public class JobConversation extends JobInterface {
             if (startedTicks-- > 0)
                 return false;
             startedTicks = 10;
-            if (npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(range, range, range)).isEmpty()) {
+            if (npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(Math.min(range, DataStats.MOST_REACH), Math.min(range, DataStats.MOST_REACH), Math.min(range, DataStats.MOST_REACH))).isEmpty()) {
                 return false;
             }
         }
@@ -193,7 +194,7 @@ public class JobConversation extends JobInterface {
     }
 
     private void say(ConversationLine line) {
-        List<EntityPlayer> inRange = npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(range, range, range));
+        List<EntityPlayer> inRange = npc.worldObj.getEntitiesWithinAABB(EntityPlayer.class, npc.boundingBox.expand(Math.min(range, DataStats.MOST_REACH), Math.min(range, DataStats.MOST_REACH), Math.min(range, DataStats.MOST_REACH)));
 
         EntityNPCInterface npc = npcs.get(line.npc.toLowerCase());
         if (npc == null)

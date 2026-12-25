@@ -4,6 +4,7 @@ import net.minecraft.command.IEntitySelector;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
+import noppes.npcs.DataStats;
 import noppes.npcs.ai.selector.NPCInteractSelector;
 import noppes.npcs.config.ConfigMain;
 import noppes.npcs.constants.AiMutex;
@@ -64,7 +65,7 @@ public class EntityAIWander extends EntityAIBase {
     }
 
     private EntityNPCInterface getNearbyNPC() {
-        List<EntityNPCInterface> list = entity.worldObj.getEntitiesWithinAABBExcludingEntity(entity, entity.boundingBox.expand(entity.ais.walkingRange, entity.ais.walkingRange > 7 ? 7 : entity.ais.walkingRange, entity.ais.walkingRange), selector);
+        List<EntityNPCInterface> list = entity.worldObj.getEntitiesWithinAABBExcludingEntity(entity, entity.boundingBox.expand(Math.min(entity.ais.walkingRange, DataStats.MOST_REACH), Math.min(entity.ais.walkingRange, 7), Math.min(entity.ais.walkingRange, DataStats.MOST_REACH)), selector);
         Iterator<EntityNPCInterface> ita = list.iterator();
         while (ita.hasNext()) {
             EntityNPCInterface npc = ita.next();
