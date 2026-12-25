@@ -256,6 +256,15 @@ public class ProfileController implements IProfileHandler {
         }
     }
 
+    /**
+     * A window still open over outgoing data, such as a bank's, would keep its stacks after the
+     * data is replaced, and taking them out then would copy them.
+     */
+    private static void closeWindow(EntityPlayer player) {
+        if (player instanceof EntityPlayerMP && player.openContainer != player.inventoryContainer)
+            ((EntityPlayerMP) player).closeScreen();
+    }
+
     public boolean rollbackProfile(String username, File backupFile) {
         UUID uuid = getUUIDFromUsername(username);
         if (uuid == null)
@@ -273,6 +282,7 @@ public class ProfileController implements IProfileHandler {
             EntityPlayer player = NoppesUtilServer.getPlayerByName(username);
             Profile newProfile;
             if (player != null) {
+                closeWindow(player);
                 newProfile = new Profile(player, compound);
                 activeProfiles.put(uuid, newProfile);
                 loadSlotData(player);
@@ -532,10 +542,7 @@ public class ProfileController implements IProfileHandler {
             if (EventHooks.onProfileChange(handler, scriptPlayer, profile, newSlotId, prevSlot, false))
                 return ProfileOperation.error(MSG_CANCELLED);
 
-            // A window still open over the outgoing slot, such as a bank's, would keep its stacks
-            // after the slot is saved, and taking them out then would copy them.
-            if (profile.player instanceof EntityPlayerMP && profile.player.openContainer != profile.player.inventoryContainer)
-                ((EntityPlayerMP) profile.player).closeScreen();
+            closeWindow(profile.player);
 
             // Persist the outgoing slot using its original id. Previously we relied on
             // profile.currentSlotId inside saveSlotData, but scripts firing during the
