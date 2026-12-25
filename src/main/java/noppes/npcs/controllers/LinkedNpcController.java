@@ -51,6 +51,7 @@ public class LinkedNpcController {
                         ;
                         LinkedData linked = new LinkedData();
                         linked.setNBT(compound);
+                        cleanTags(linked.data);
                         list.add(linked);
                     } catch (Exception e) {
                         LogWriter.error("Error loading: " + file.getAbsolutePath(), e);
@@ -151,6 +152,13 @@ public class LinkedNpcController {
         compound.removeTag("SpawnerToken");
         if (compound.hasKey("TransformJob"))
             compound.getCompoundTag("TransformJob").removeTag("SpawnerToken");
+        // The home and the route of the night form belong to each NPC as those of the day do
+        if (compound.hasKey("TransformAI")) {
+            NBTTagCompound ai = compound.getCompoundTag("TransformAI");
+            ai.removeTag("StartPosNew");
+            ai.removeTag("StartPos");
+            ai.removeTag("MovingPathNew");
+        }
     }
 
     public LinkedData getData(String name) {
