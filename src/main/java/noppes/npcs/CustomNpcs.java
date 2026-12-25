@@ -11,6 +11,7 @@ import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
+import cpw.mods.fml.common.event.FMLServerStoppingEvent;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -49,6 +50,7 @@ import net.minecraft.block.BlockVine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.ForgeChunkManager;
 import net.minecraftforge.common.MinecraftForge;
@@ -94,6 +96,7 @@ import noppes.npcs.entity.EntityChairMount;
 import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.EntityMagicProjectile;
 import noppes.npcs.entity.EntityNPCGolem;
+import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.entity.EntityNpcCrystal;
 import noppes.npcs.entity.EntityNpcDragon;
 import noppes.npcs.entity.EntityNpcPony;
@@ -425,6 +428,20 @@ public class CustomNpcs {
         CustomNpcsPermissions.Instance.init();
     }
 
+
+    /**
+     * No player logs out at a server stop, and each is saved with what they ride. An NPC mount
+     * would leave the world with its rider.
+     */
+    @EventHandler
+    public void stopping(FMLServerStoppingEvent event) {
+        for (Object each : MinecraftServer.getServer().getConfigurationManager().playerEntityList) {
+            EntityPlayer player = (EntityPlayer) each;
+            if (player.ridingEntity instanceof EntityNPCInterface) {
+                player.mountEntity(null);
+            }
+        }
+    }
 
     @EventHandler
     public void stopped(FMLServerStoppedEvent event) {
