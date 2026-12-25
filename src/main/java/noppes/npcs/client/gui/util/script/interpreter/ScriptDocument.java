@@ -4240,7 +4240,7 @@ public class ScriptDocument {
             // Check if this line is a comment
             if (line.startsWith("//") || line.startsWith("#")) {
                 // Prepend to doc (we're going backwards)
-                String commentText = line.substring(2).trim();
+                String commentText = line.substring(line.startsWith("#") ? 1 : 2).trim();
                 if (doc.length() > 0) {
                     doc.insert(0, "\n");
                 }
