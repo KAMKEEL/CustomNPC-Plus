@@ -35,6 +35,8 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         LAUNCHED    // Moves forward, deals damage/knockback on contact
     }
 
+    private static final double FLIGHT_SNAP = 8.0;     // Blocks off at which a launched panel jumps back
+    private static final double FLIGHT_SHARE = 0.25;   // Share of that way it is led back a tick
     private static final float HELD_DISTANCE = 1.5f; // Blocks a held panel stands before its caster
 
     // ==================== PANEL-SPECIFIC PROPERTIES ====================
@@ -42,6 +44,9 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
     protected PanelMode mode = PanelMode.PLACED;
     protected float panelYaw = 0.0f; // Rotation of the panel face (degrees)
     protected float prevPanelYaw = 0.0f; // Previous tick yaw for smooth interpolation
+
+    // What the client's own flight of a launched panel is still off from the server's
+    private double flightOffX, flightOffY, flightOffZ;
 
     // ==================== CHARGING (panel-specific targets) ====================
     protected float targetPanelWidth;
@@ -216,6 +221,15 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         if (worldObj != null && worldObj.isRemote && mode == PanelMode.HELD && getOwnerEntity() != null) {
             return;
         }
+        // A launched panel flies by its motion here too, so it is led back to the server's
+        // place over the ticks to the next update; set there at once it would jump each time.
+        if (worldObj != null && worldObj.isRemote && mode == PanelMode.LAUNCHED && ticksExisted > 0
+            && getDistanceSq(x, y, z) < FLIGHT_SNAP * FLIGHT_SNAP) {
+            flightOffX = x - posX;
+            flightOffY = y - posY;
+            flightOffZ = z - posZ;
+            return;
+        }
         // Bypass vanilla's lerp + push-out-of-blocks logic which causes
         // large-BB entities (PLACED/LAUNCHED panels) to shift into the sky.
         this.setPosition(x, y, z);
@@ -224,9 +238,12 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
 
     private void updateLaunched() {
         // Move forward on both sides for smooth client rendering
-        this.posX += motionX;
-        this.posY += motionY;
-        this.posZ += motionZ;
+        this.posX += motionX + flightOffX * FLIGHT_SHARE;
+        this.posY += motionY + flightOffY * FLIGHT_SHARE;
+        this.posZ += motionZ + flightOffZ * FLIGHT_SHARE;
+        flightOffX -= flightOffX * FLIGHT_SHARE;
+        flightOffY -= flightOffY * FLIGHT_SHARE;
+        flightOffZ -= flightOffZ * FLIGHT_SHARE;
         this.setPosition(posX, posY, posZ);
 
         // Damage and knockback are server-only
