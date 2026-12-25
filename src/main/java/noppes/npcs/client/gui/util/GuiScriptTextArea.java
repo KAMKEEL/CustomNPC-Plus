@@ -329,16 +329,17 @@ public class GuiScriptTextArea extends GuiNpcTextField {
         goToLineDialog.setCallback(new GoToLineDialog.GoToLineCallback() {
             @Override
             public int getLineCount() {
-                return container != null ? container.linesCount : 0;
+                int count = 1;
+                for (int i = 0; i < GuiScriptTextArea.this.text.length(); i++) {
+                    if (GuiScriptTextArea.this.text.charAt(i) == '\n') count++;
+                }
+                return count;
             }
 
             @Override
             public int getColumnCount(int lineIndex) {
-                if (container == null || container.lines == null || lineIndex < 0 || lineIndex >= container.lines.size()) {
-                    return 0;
-                }
-                LineData ld = container.lines.get(lineIndex);
-                return ld.end - ld.start;
+                int start = getStartOfLogicalLine(lineIndex);
+                return start < 0 ? 0 : getLogicalLineEnd(start) - start;
             }
 
             @Override
@@ -347,26 +348,23 @@ public class GuiScriptTextArea extends GuiNpcTextField {
                     return;
 
                 // Convert 1-indexed line to 0-indexed
-                int lineIdx = line - 1;
-                if (lineIdx < 0 || lineIdx >= container.lines.size())
+                int lineStart = getStartOfLogicalLine(line - 1);
+                if (lineStart < 0)
                     return;
 
-                LineData ld = container.lines.get(lineIdx);
-                int lineLength = ld.end - ld.start;
-
-                // Convert 1-indexed column to 0-indexed, clamp to line length
-                // lineLength - 1 because the line's end is the start of the next line
-                int col = Math.max(0, Math.min(column - 1, lineLength - 1));
-                int position = ld.start + col;
+                // Convert 1-indexed column to 0-indexed, clamp to the line without its newline
+                int lineEnd = GuiScriptTextArea.this.text.indexOf('\n', lineStart);
+                int lineLength = (lineEnd == -1 ? GuiScriptTextArea.this.text.length() : lineEnd) - lineStart;
+                int col = Math.max(0, Math.min(column - 1, lineLength));
 
                 // Set cursor position
-                selection.reset(position);
+                selection.reset(lineStart + col);
 
                 // Scroll to make the line visible
                 int visible = GuiScriptTextArea.this.height / (container != null ? container.lineHeight : 12);
                 int effectiveVisible = Math.max(1, visible - bottomPaddingLines);
                 int maxScroll = Math.max(0, getPaddedLineCount() - visible);
-                scroll.scrollToLine(lineIdx, effectiveVisible, maxScroll);
+                scroll.scrollToLine(getCursorLineIndex(), effectiveVisible, maxScroll);
             }
 
             @Override
@@ -838,25 +836,25 @@ public class GuiScriptTextArea extends GuiNpcTextField {
         // Strings start drawing vertically this much into the line.
         int stringYOffset = 2;
         
-        // Render LINE GUTTER numbers
+        // Render LINE GUTTER numbers; a wrapped part has the number of the line it belongs to
+        int lineNumber = 0;
+        for (int i = 0; i < Math.min(renderStart, list.size()); i++) {
+            if (getLogicalLineStart(list.get(i).start) == list.get(i).start) lineNumber++;
+        }
+        int cursorLineStart = getLogicalLineStart(selection.getCursorPosition());
         for (int i = renderStart; i <= renderEnd; i++) {
+            int lineStart = list.get(i).start;
+            if (getLogicalLineStart(lineStart) != lineStart) continue;
+            lineNumber++;
             int posY = y + (i - scroll.getScrolledLine()) * container.lineHeight + stringYOffset;
-            String lineNum = "" + (i + 1);
+            String lineNum = "" + lineNumber;
             int lineNumWidth = ClientProxy.Font.width(lineNum);
             int lineNumX = x + LINE_NUMBER_GUTTER_WIDTH - lineNumWidth - 5 - GutterIconRenderer.ICON_GUTTER_WIDTH; // right-align before icon space
             int lineNumY = posY + 1;
             // Highlight current line number
             int lineNumColor = ScriptColorScheme.getBackgroundStyle().getLineNumberColor();
-            if (active && isEnabled()) {
-                for (int li = 0; li < list.size(); li++) {
-                    LineData ld = list.get(li);
-                    if (selection.getCursorPosition() >= ld.start && selection.getCursorPosition() < ld.end || (li == list.size() - 1 && selection.getCursorPosition() == text.length())) {
-                        if (li == i) {
-                            lineNumColor = ScriptColorScheme.getBackgroundStyle().getLineNumberActiveColor();
-                            break;
-                        }
-                    }
-                }
+            if (active && isEnabled() && lineStart == cursorLineStart) {
+                lineNumColor = ScriptColorScheme.getBackgroundStyle().getLineNumberActiveColor();
             }
             ClientProxy.Font.drawString(lineNum, lineNumX, lineNumY, lineNumColor);
         }
@@ -2994,6 +2992,16 @@ public class GuiScriptTextArea extends GuiNpcTextField {
     private int getLogicalLineStart(int pos) {
         int safePos = Math.max(0, Math.min(pos, text.length()));
         return text.lastIndexOf('\n', safePos - 1) + 1;
+    }
+
+    // Start of a logical line counted from 0, or -1 where there is none
+    private int getStartOfLogicalLine(int lineIndex) {
+        int start = lineIndex < 0 ? -1 : 0;
+        for (int i = 0; i < lineIndex; i++) {
+            start = text.indexOf('\n', start) + 1;
+            if (start == 0) return -1;
+        }
+        return start;
     }
 
     // End of the logical line starting at lineStart, including its newline
