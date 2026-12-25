@@ -592,7 +592,9 @@ public class ScriptPlayer<T extends EntityPlayerMP> extends ScriptLivingBase<T> 
         Item item = (Item) Item.itemRegistry.getObject(id);
         if (item == null)
             return false;
-        return player.inventory.addItemStackToInventory(new ItemStack(item, amount, damage));
+        boolean given = player.inventory.addItemStackToInventory(new ItemStack(item, amount, damage));
+        this.updatePlayerInventory();
+        return given;
     }
 
     /**
@@ -620,6 +622,7 @@ public class ScriptPlayer<T extends EntityPlayerMP> extends ScriptLivingBase<T> 
     public void clearInventory() {
         for (int i = 0; i < player.inventory.mainInventory.length; i++) player.inventory.mainInventory[i] = null;
         for (int i = 0; i < player.inventory.armorInventory.length; i++) player.inventory.armorInventory[i] = null;
+        this.updatePlayerInventory();
     }
 
     public void setRotation(float rotationYaw) {
