@@ -124,8 +124,9 @@ public class DataAI {
             flyHeightLimit = compound.getInteger("FlyHeightLimit");
 
         startPos = compound.getIntArray("StartPosNew");
-        if (startPos == null || startPos.length != 3) {
-            startPos = new int[]{
+        if (startPos.length != 3) {
+            // A summon loads the NPC before it places it, so getStartPos takes the position later.
+            startPos = !compound.hasKey("Pos") ? null : new int[]{
                 MathHelper.floor_double(npc.posX),
                 MathHelper.floor_double(npc.posY),
                 MathHelper.floor_double(npc.posZ)};
@@ -184,8 +185,8 @@ public class DataAI {
     }
 
     public List<int[]> getMovingPath() {
-        if (movingPath.isEmpty() && startPos != null)
-            movingPath.add(startPos);
+        if (movingPath.isEmpty())
+            movingPath.add(npc.getStartPos());
         return movingPath;
     }
 
