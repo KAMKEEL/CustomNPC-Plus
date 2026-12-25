@@ -33,20 +33,21 @@ public class DataTransform {
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
         compound.setBoolean("TransformIsActive", isActive);
         writeOptions(compound);
+        // Copies, as a clone and a linked NPC take the NPC's own home and route out of what is written
         if (hasDisplay)
-            compound.setTag("TransformDisplay", display);
+            compound.setTag("TransformDisplay", display.copy());
         if (hasAi)
-            compound.setTag("TransformAI", ai);
+            compound.setTag("TransformAI", ai.copy());
         if (hasAdvanced)
-            compound.setTag("TransformAdvanced", advanced);
+            compound.setTag("TransformAdvanced", advanced.copy());
         if (hasInv)
-            compound.setTag("TransformInv", inv);
+            compound.setTag("TransformInv", inv.copy());
         if (hasStats)
-            compound.setTag("TransformStats", stats);
+            compound.setTag("TransformStats", stats.copy());
         if (hasRole)
-            compound.setTag("TransformRole", role);
+            compound.setTag("TransformRole", role.copy());
         if (hasJob)
-            compound.setTag("TransformJob", job);
+            compound.setTag("TransformJob", job.copy());
 
         return compound;
     }
