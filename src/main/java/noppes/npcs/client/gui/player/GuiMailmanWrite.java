@@ -348,6 +348,8 @@ public class GuiMailmanWrite extends GuiContainerNPCInterface implements ITextfi
             error.label = StatCollector.translateToLocal("mailbox.errorUsername");
         if (i == 1)
             error.label = StatCollector.translateToLocal("mailbox.errorSubject");
+        if (i == 2)
+            error.label = StatCollector.translateToLocal("mailbox.errorFull");
     }
 
     @Override

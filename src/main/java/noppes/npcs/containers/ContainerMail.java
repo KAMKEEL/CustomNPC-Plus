@@ -12,7 +12,8 @@ import java.util.Iterator;
 public class ContainerMail extends ContainerNpcInterface {
     public static PlayerMail staticmail = new PlayerMail();
     public PlayerMail mail = new PlayerMail();
-    private boolean canEdit, canSend;
+    private boolean canEdit;
+    public final boolean canSend;
 
 
     public ContainerMail(EntityPlayer player, boolean canEdit, boolean canSend) {

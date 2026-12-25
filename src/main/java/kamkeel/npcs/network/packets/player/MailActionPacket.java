@@ -153,6 +153,8 @@ public class MailActionPacket extends AbstractPacket {
 
     public static class MailSendPacket extends LargeAbstractPacket {
         public static final String packetName = "Player|MailSend";
+        /** Players write no more to a box that holds this many. Quests and dialogs still do. */
+        private static final int MOST_LETTERS = 100;
         private String username;
         private NBTTagCompound mailContent;
 
@@ -178,7 +180,8 @@ public class MailActionPacket extends AbstractPacket {
             if (!(player instanceof EntityPlayerMP))
                 return;
             EntityPlayerMP playerMP = (EntityPlayerMP) player;
-            if (!(playerMP.openContainer instanceof ContainerMail))
+            // A letter opened to be read sends nothing: only a postman's window does.
+            if (!(playerMP.openContainer instanceof ContainerMail) || !((ContainerMail) playerMP.openContainer).canSend)
                 return;
 
             String mailReceiver = PlayerDataController.Instance.hasPlayer(ByteBufUtils.readString(data));
@@ -203,6 +206,10 @@ public class MailActionPacket extends AbstractPacket {
 
             if (mail.subject.isEmpty()) {
                 NoppesUtilServer.sendGuiError(playerMP, 1);
+                return;
+            }
+            if (PlayerDataController.Instance.getDataFromUsername(mailReceiver).mailData.playermail.size() >= MOST_LETTERS) {
+                NoppesUtilServer.sendGuiError(playerMP, 2);
                 return;
             }
             PlayerDataController.Instance.addPlayerMessage(mailReceiver, mail);
