@@ -59,6 +59,11 @@ public class ClientEventHandler {
     public static final ResourceLocation fem = new ResourceLocation("jinryuufamilyc:fem.png");
 
     public static float partialRenderTick;
+    /** Longer than this, in sixtieths of a second, is a pause and not a frame. */
+    private static final float LONGEST_FRAME = 5f;
+    /** How many sixtieths of a second the frame being drawn took. An animation moves by this much. */
+    public static float frameSixtieths = 1f;
+    private static long frameDrawnAt;
     public static RendererLivingEntity renderer;
 
     public static boolean renderingEntityInGUI;
@@ -169,9 +174,19 @@ public class ClientEventHandler {
             ClientEventHandler.renderingNpc = (EntityNPCInterface) event.entity;
         }
         ClientEventHandler.renderer = event.renderer;
-        ClientEventHandler.partialRenderTick = Minecraft.getMinecraft().timer.renderPartialTicks;
+        ClientEventHandler.drawingFrame(Minecraft.getMinecraft().timer.renderPartialTicks);
 
         this.setOriginalPlayerParts(event.entity);
+    }
+
+    /** Names the frame being drawn by its partial tick, and measures it the first time it is named. */
+    public static void drawingFrame(float partialTick) {
+        if (partialTick == partialRenderTick)
+            return;
+        long now = System.nanoTime();
+        frameSixtieths = frameDrawnAt == 0 ? 1f : Math.min(LONGEST_FRAME, (now - frameDrawnAt) * 60f / 1_000_000_000f);
+        frameDrawnAt = now;
+        partialRenderTick = partialTick;
     }
 
     @SubscribeEvent

@@ -171,24 +171,9 @@ public class FramePart implements IFramePart {
             this.prevRotations[2] = this.rotation[2] * pi;
         } else if (this.partialRotationTick != ClientEventHandler.partialRenderTick) {
             this.partialRotationTick = ClientEventHandler.partialRenderTick;
-            if (this.smooth == 0) {
-                this.prevRotations[0] = (this.rotation[0] * pi - this.prevRotations[0]) * Math.abs(this.speed) / 10f + this.prevRotations[0];
-                this.prevRotations[1] = (this.rotation[1] * pi - this.prevRotations[1]) * Math.abs(this.speed) / 10f + this.prevRotations[1];
-                this.prevRotations[2] = (this.rotation[2] * pi - this.prevRotations[2]) * Math.abs(this.speed) / 10f + this.prevRotations[2];
-            } else {
-                int directionX = Float.compare(this.rotation[0] * pi, this.prevRotations[0]);
-                this.prevRotations[0] += directionX * this.speed / 10f;
-                this.prevRotations[0] = directionX == 1 ?
-                    Math.min(this.rotation[0] * pi, this.prevRotations[0]) : Math.max(this.rotation[0] * pi, this.prevRotations[0]);
-                int directionY = Float.compare(this.rotation[1] * pi, this.prevRotations[1]);
-                this.prevRotations[1] += directionY * this.speed / 10f;
-                this.prevRotations[1] = directionY == 1 ?
-                    Math.min(this.rotation[1] * pi, this.prevRotations[1]) : Math.max(this.rotation[1] * pi, this.prevRotations[1]);
-                int directionZ = Float.compare(this.rotation[2] * pi, this.prevRotations[2]);
-                this.prevRotations[2] += directionZ * this.speed / 10f;
-                this.prevRotations[2] = directionZ == 1 ?
-                    Math.min(this.rotation[2] * pi, this.prevRotations[2]) : Math.max(this.rotation[2] * pi, this.prevRotations[2]);
-            }
+            this.prevRotations[0] = this.interpolate(this.rotation[0] * pi, this.prevRotations[0]);
+            this.prevRotations[1] = this.interpolate(this.rotation[1] * pi, this.prevRotations[1]);
+            this.prevRotations[2] = this.interpolate(this.rotation[2] * pi, this.prevRotations[2]);
         }
     }
 
@@ -203,25 +188,33 @@ public class FramePart implements IFramePart {
             this.prevPivots[2] = this.pivot[2];
         } else if (this.partialPivotTick != ClientEventHandler.partialRenderTick) {
             this.partialPivotTick = ClientEventHandler.partialRenderTick;
-            if (this.smooth == 0) {
-                this.prevPivots[0] = (this.pivot[0] - this.prevPivots[0]) * Math.abs(this.speed) / 10f + this.prevPivots[0];
-                this.prevPivots[1] = (this.pivot[1] - this.prevPivots[1]) * Math.abs(this.speed) / 10f + this.prevPivots[1];
-                this.prevPivots[2] = (this.pivot[2] - this.prevPivots[2]) * Math.abs(this.speed) / 10f + this.prevPivots[2];
-            } else {
-                int directionX = Float.compare(this.pivot[0], this.prevPivots[0]);
-                this.prevPivots[0] += directionX * this.speed / 10f;
-                this.prevPivots[0] = directionX == 1 ?
-                    Math.min(this.pivot[0], this.prevPivots[0]) : Math.max(this.pivot[0], this.prevPivots[0]);
-                int directionY = Float.compare(this.pivot[1], this.prevPivots[1]);
-                this.prevPivots[1] += directionY * this.speed / 10f;
-                this.prevPivots[1] = directionY == 1 ?
-                    Math.min(this.pivot[1], this.prevPivots[1]) : Math.max(this.pivot[1], this.prevPivots[1]);
-                int directionZ = Float.compare(this.pivot[2], this.prevPivots[2]);
-                this.prevPivots[2] += directionZ * this.speed / 10f;
-                this.prevPivots[2] = directionZ == 1 ?
-                    Math.min(this.pivot[2], this.prevPivots[2]) : Math.max(this.pivot[2], this.prevPivots[2]);
-            }
+            this.prevPivots[0] = this.interpolate(this.pivot[0], this.prevPivots[0]);
+            this.prevPivots[1] = this.interpolate(this.pivot[1], this.prevPivots[1]);
+            this.prevPivots[2] = this.interpolate(this.pivot[2], this.prevPivots[2]);
         }
+    }
+
+    /**
+     * Where a value on its way to the goal is after this frame. It moves by the time the frame took,
+     * so the pace is the same at any frame rate: that of 60 frames a second.
+     */
+    @SideOnly(Side.CLIENT)
+    private float interpolate(float goal, float current) {
+        float frames = ClientEventHandler.frameSixtieths;
+        if (this.smooth != 0) {
+            int direction = Float.compare(goal, current);
+            float moved = current + direction * this.speed / 10f * frames;
+            return direction == 1 ? Math.min(goal, moved) : Math.max(goal, moved);
+        }
+        float share = Math.abs(this.speed) / 10f;
+        if (share >= 2f)
+            return goal; // It would swing past the goal by as much again, or further, without end
+        if (frames == 1f)
+            return (goal - current) * Math.abs(this.speed) / 10f + current;
+        // Above 1 each sixtieth of a second swings to the other side of the goal, and a bit nearer
+        double left = share <= 1f ? Math.pow(1f - share, frames)
+            : Math.pow(share - 1f, frames) * Math.cos(Math.PI * frames);
+        return (float) (goal - (goal - current) * left);
     }
 
     @SideOnly(Side.CLIENT)

@@ -34,7 +34,7 @@ public abstract class MixinItemRenderer {
             if (playerRenderer instanceof RendererLivingEntity) {
                 ClientEventHandler.renderer = (RendererLivingEntity) playerRenderer;
             }
-            ClientEventHandler.partialRenderTick = Minecraft.getMinecraft().timer.renderPartialTicks;
+            ClientEventHandler.drawingFrame(Minecraft.getMinecraft().timer.renderPartialTicks);
             ClientEventHandler.partialHandTicks = p_78440_1_;
 
             ClientEventHandler.renderingNpc = null;
