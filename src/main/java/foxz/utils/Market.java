@@ -133,7 +133,8 @@ public class Market {
     }
 
     private static File getFile(String name) {
-        String filename = key(name);
+        // An editor types the name, and one such as ../players/x would be a file outside this folder.
+        String filename = key(name).replaceAll("(?<![^/\\\\])\\.\\.(?=[/\\\\])", "_");
         if (ConfigMain.MarketDatFormat) {
             filename += ".dat";
         } else {
