@@ -58,6 +58,9 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
     /** What the air leaves of a body's sideways speed each tick. */
     private static final double AIR_DRAG = 0.91;
 
+    /** What the ground leaves of it on the tick a player's client takes off from it. */
+    private static final double GROUND_DRAG = 0.91 * 0.6;
+
     // Runtime state
     private transient double targetX, targetY, targetZ;
     private transient double startY;       // Y position at launch for rise detection
@@ -297,11 +300,6 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
     }
 
     /**
-     * Calculate ballistic arc and launch caster toward target.
-     * leapHeight = exact peak height in blocks above launch point.
-     * leapSpeed = velocity multiplier (faster motion, same height).
-     */
-    /**
      * How many ticks a body with that upward speed takes to come down to that height from here.
      */
     private int ticksUntilDown(double vy, double height) {
@@ -317,9 +315,11 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
 
     /**
      * The first tick's speed that covers the distance in that many ticks, as the air takes 9% each tick.
+     *
+     * @param firstKept what is left of the speed after the first tick, less where that one leaves the ground
      */
-    private static double speedToCover(double distance, int ticks) {
-        return distance * (1.0 - AIR_DRAG) / (1.0 - Math.pow(AIR_DRAG, ticks));
+    private static double speedToCover(double distance, int ticks, double firstKept) {
+        return distance / (1.0 + firstKept * (1.0 - Math.pow(AIR_DRAG, ticks - 1)) / (1.0 - AIR_DRAG));
     }
 
     /**
@@ -332,7 +332,7 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
         double speed = 0;
         if (distance > 0.001) {
             double now = Math.sqrt(caster.motionX * caster.motionX + caster.motionZ * caster.motionZ);
-            double needed = speedToCover(distance, ticksUntilDown(caster.motionY, targetY - caster.posY));
+            double needed = speedToCover(distance, ticksUntilDown(caster.motionY, targetY - caster.posY), AIR_DRAG);
             speed = Math.min(distance, Math.max(now, needed)) / distance;
         }
         caster.motionX = dx * speed;
@@ -340,6 +340,11 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
         caster.velocityChanged = true;
     }
 
+    /**
+     * Calculate ballistic arc and launch caster toward target.
+     * leapHeight = exact peak height in blocks above launch point.
+     * leapSpeed = velocity multiplier (faster motion, same height).
+     */
     private void launchTowardTarget(EntityLivingBase caster) {
         double dx = targetX - caster.posX;
         double dy = targetY - caster.posY;
@@ -394,8 +399,9 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
 
         // An NPC is steered onto its mark as it flies, so its speed only sets how soon it is above it.
         // Nothing steers a player, who flies for as long as the arc takes to come down.
-        double vHorizontal = speedToCover(horizontalDist,
-            isPlayerCaster(caster) ? ticksUntilDown(vy, dy) : flightTicks);
+        double vHorizontal = isPlayerCaster(caster)
+            ? speedToCover(horizontalDist, ticksUntilDown(vy, dy), caster.onGround ? GROUND_DRAG : AIR_DRAG)
+            : speedToCover(horizontalDist, flightTicks, AIR_DRAG);
 
         // Normalize horizontal direction and apply velocity
         double dirX = dx / horizontalDist;
