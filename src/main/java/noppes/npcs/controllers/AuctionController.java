@@ -895,6 +895,11 @@ public class AuctionController implements IAuctionHandler {
                 return "Item data is missing.";
             }
 
+            // What a dead body is given is gone at the respawn
+            if (!player.isEntityAlive()) {
+                return "You are dead, so the claim is kept.";
+            }
+
             // Check inventory space before adding (addItemStackToInventory mutates even on partial add)
             if (!canFitInInventory(player, claim.item)) {
                 return "Not enough inventory space to claim this item.";
@@ -971,6 +976,11 @@ public class AuctionController implements IAuctionHandler {
         AuctionEvent.ClaimEvent itemClaimEvent = new AuctionEvent.ClaimEvent(iItemClaimer, claim);
         if (EventHooks.onAuctionClaim(itemClaimHandler, itemClaimEvent)) {
             return "Claim was prevented.";
+        }
+
+        // What a dead body is given is gone at the respawn
+        if (!player.isEntityAlive()) {
+            return "You are dead, so the claim is kept.";
         }
 
         // Check inventory space before adding (addItemStackToInventory mutates even on partial add)
