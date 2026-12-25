@@ -109,7 +109,9 @@ public class FormatHelper {
         ">>>=",      // unsigned right shift assign
         "===", "!==", // JS strict equality
         "<<=", ">>=", // shift assign
+        "**=",        // JS power assign
         ">>>",        // unsigned right shift
+        "**", "??",   // JS power, JS null fallback
         "+=", "-=", "*=", "/=", "%=", // compound assign
         "&=", "|=", "^=",             // bitwise compound assign
         "&&", "||",   // logical
@@ -258,15 +260,20 @@ public class FormatHelper {
         StringBuilder result = new StringBuilder();
 
         List<String> lambdaIndentStack = new ArrayList<>();
+        boolean inComment = false;
 
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
 
-            if (!lambdaIndentStack.isEmpty()) {
+            if (!inComment && !lambdaIndentStack.isEmpty()) {
                 line = fixLambdaBlockIndent(line, lambdaIndentStack);
             }
 
-            line = formatLine(line);
+            boolean startsInComment = inComment;
+            inComment = endsInOpenComment(line, startsInComment);
+            if (!startsInComment) {
+                line = formatLine(line);
+            }
 
             if (settings.trimTrailingWhitespace) {
                 line = trimTrailing(line);
@@ -696,6 +703,21 @@ public class FormatHelper {
     }
 
     /**
+     * Whether a block comment is still open after this line.
+     */
+    private boolean endsInOpenComment(String line, boolean startsInComment) {
+        if (startsInComment) {
+            int close = line.indexOf("*/");
+            if (close < 0) return true;
+            line = line.substring(close + 2);
+        }
+        List<int[]> regions = findPreserveRegions(line);
+        if (regions.isEmpty()) return false;
+        int[] last = regions.get(regions.size() - 1);
+        return line.startsWith("/*", last[0]) && line.indexOf("*/", last[0] + 2) < 0;
+    }
+
+    /**
      * Find end of string/char literal.
      */
     private int findStringEnd(String content, int start, char quote) {
@@ -814,8 +836,17 @@ public class FormatHelper {
                     }
                 }
                 while (i < len && (Character.isDigit(code.charAt(i)) || code.charAt(i) == '.')) i++;
-                // Handle suffixes like L, f, d
-                if (i < len && "LlFfDd".indexOf(code.charAt(i)) >= 0) i++;
+                // Handle exponents like e5, E-7
+                if (i < len && (code.charAt(i) == 'e' || code.charAt(i) == 'E')) {
+                    int digits = i + 1;
+                    if (digits < len && (code.charAt(digits) == '+' || code.charAt(digits) == '-')) digits++;
+                    if (digits < len && Character.isDigit(code.charAt(digits))) {
+                        i = digits;
+                        while (i < len && Character.isDigit(code.charAt(i))) i++;
+                    }
+                }
+                // Handle suffixes like L, f, d, and n of a JS BigInt
+                if (i < len && "LlFfDdn".indexOf(code.charAt(i)) >= 0) i++;
                 tokens.add(new Token(TokenType.NUMBER, code.substring(start, i), start));
                 continue;
             }
@@ -1682,11 +1713,14 @@ public class FormatHelper {
 
         String[] lines = joined.split("\n", -1);
         StringBuilder result = new StringBuilder();
+        boolean inComment = false;
 
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
+            boolean startsInComment = inComment;
+            inComment = endsInOpenComment(line, startsInComment);
 
-            if (getVisualLength(line) <= width) {
+            if (getVisualLength(line) <= width || startsInComment && !line.trim().startsWith("*")) {
                 result.append(line);
             } else {
                 // Determine if this is a comment line
@@ -1721,12 +1755,16 @@ public class FormatHelper {
     private String joinContinuationLines(String text) {
         String[] lines = text.split("\n", -1);
         List<String> out = new ArrayList<>();
+        boolean inComment = false;
 
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
             String trimmed = line.trim();
+            boolean startsInComment = inComment;
+            inComment = endsInOpenComment(line, startsInComment);
 
-            if (trimmed.isEmpty()
+            if (startsInComment
+                    || trimmed.isEmpty()
                     || trimmed.startsWith("//")
                     || trimmed.startsWith("/*")
                     || trimmed.startsWith("*")) {
@@ -1875,6 +1913,10 @@ public class FormatHelper {
 
         String indent = extractIndent(line);
         String content = line.substring(indent.length()).trim();
+
+        // Code after the comment must not be wrapped as comment text
+        int end = content.indexOf("*/");
+        if (end >= 0 && end < content.length() - 2) return line;
 
         // Determine prefix for wrapped lines
         String prefix;
@@ -2432,7 +2474,8 @@ public class FormatHelper {
                 if ((c == '+' || c == '-') && i > 0 && i < content.length() - 1) {
                     char next = content.charAt(i + 1);
                     if (prev != '(' && prev != '[' && prev != ',' && prev != '=' &&
-                        next != '+' && next != '-' && next != '=' && next != '>') {
+                        next != '+' && next != '-' && next != '=' && next != '>' &&
+                        (next == ' ' || !settings.spaceAroundArithmetic)) {
                         points.add(new BreakPoint(i + 1, 3 + depth));
                     }
                 }
@@ -2451,7 +2494,8 @@ public class FormatHelper {
                     && content.charAt(i + 1) != '&' && content.charAt(i + 1) != '=') {
                     points.add(new BreakPoint(i + 1, 3 + depth));
                 }
-                if (c == '?' && depth == 0 && i > 0 && i < content.length() - 1) {
+                if (c == '?' && depth == 0 && i > 0 && i < content.length() - 1
+                    && prev != '?' && content.charAt(i + 1) != '?') {
                     points.add(new BreakPoint(i, 2));
                 }
                 if (c == ':' && depth == 0 && i > 0 && i < content.length() - 1) {
@@ -2470,8 +2514,9 @@ public class FormatHelper {
                 }
             }
 
-            if (settings.wrapBeforeDot && c == '.') {
-                // Before dot (for method chaining)
+            if (settings.wrapBeforeDot && c == '.' && prev != '.' && prev != '?'
+                && !(i + 1 < content.length() && Character.isDigit(content.charAt(i + 1)))) {
+                // Before dot (for method chaining), never inside 2.5, ... or ?.
                 points.add(new BreakPoint(i, 2 + depth));
             }
 
