@@ -759,7 +759,9 @@ public abstract class AbstractDataAbilities {
                         return;
                     }
                 }
-                if (startChainEntry(chainTarget)) {
+                ChainedAbility chain = currentChain;
+                // A step with no windup acts at once, and may end or interrupt its chain
+                if (startChainEntry(chainTarget) && currentChain == chain) {
                     fireChainNextEvent(currentChain, chainEntryIndex, chainTarget);
                     launchConsecutiveConcurrentEntries(chainTarget);
                 }
@@ -1203,7 +1205,8 @@ public abstract class AbstractDataAbilities {
 
         // AFTER semantics: no delay before first entry (delay applies after each entry completes)
         boolean started = startChainEntry(target);
-        if (started) {
+        // A step with no windup acts at once, and may end or interrupt its chain
+        if (started && currentChain == chain) {
             fireChainStartEvent(currentChain, 0, target);
             launchConsecutiveConcurrentEntries(target);
         }
@@ -1312,8 +1315,9 @@ public abstract class AbstractDataAbilities {
     protected void launchConsecutiveConcurrentEntries(EntityLivingBase target) {
         if (currentChain == null) return;
 
-        List<ChainedAbilityEntry> entries = currentChain.getEntries();
-        while (chainEntryIndex + 1 < entries.size()) {
+        ChainedAbility chain = currentChain;
+        List<ChainedAbilityEntry> entries = chain.getEntries();
+        while (currentChain == chain && chainEntryIndex + 1 < entries.size()) {
             ChainedAbilityEntry nextEntry = entries.get(chainEntryIndex + 1);
             Ability resolved = nextEntry.resolve();
             if (resolved == null || !resolved.isConcurrentCapable()
