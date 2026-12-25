@@ -1077,11 +1077,10 @@ public class EventHooks {
         ForgeDataScript handler = ScriptController.Instance.forgeScripts;
         if (handler.isEnabled()) {
             String eventName = getForgeEventName(event);
+            handler.callScript(eventName, event);
             if (event.isCancelable()) {
                 ev.setCanceled(event.isCanceled());
             }
-
-            handler.callScript(eventName, event);
             NpcAPI.EVENT_BUS.post(ev);
             if (event.isCancelable()) {
                 event.setCanceled(ev.isCanceled());
