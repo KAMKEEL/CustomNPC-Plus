@@ -78,6 +78,9 @@ public class SearchReplaceBar {
     private List<int[]> matches = new ArrayList<>();
     private int currentMatchIndex = -1;
     private List<Integer> excludedMatches = new ArrayList<>();
+    // The text and the search the matches were found with
+    private String matchedText = "";
+    private String matchedSearch = "";
 
     // ==================== HOVER STATE ====================
     private boolean hoverClose = false;
@@ -1187,6 +1190,7 @@ public class SearchReplaceBar {
      * Update matches based on current search text and options
      */
     public void updateMatches() {
+        List<Integer> excludedStarts = moveExclusions(callback != null ? callback.getText() : null);
         matches.clear();
         excludedMatches.clear();
 
@@ -1216,6 +1220,7 @@ public class SearchReplaceBar {
             Matcher matcher = pattern.matcher(sourceText);
 
             while (matcher.find()) {
+                if (excludedStarts.contains(matcher.start())) excludedMatches.add(matches.size());
                 matches.add(new int[]{matcher.start(), matcher.end()});
             }
         } catch (Exception ignored) {
@@ -1229,6 +1234,34 @@ public class SearchReplaceBar {
 
         currentMatchIndex = ValueUtil.clamp(currentMatchIndex, 0, matches.size() - 1);
         callback.onMatchesUpdated();
+    }
+
+    /**
+     * Where the excluded matches start in the new text: those before and behind the change stay excluded.
+     * Another search starts with none.
+     */
+    private List<Integer> moveExclusions(String newText) {
+        List<Integer> starts = new ArrayList<>();
+        String oldText = matchedText;
+        String oldSearch = matchedSearch;
+        matchedText = newText != null ? newText : "";
+        matchedSearch = matchCase + " " + wholeWord + " " + searchText;
+        if (excludedMatches.isEmpty() || !matchedSearch.equals(oldSearch)) return starts;
+
+        int moved = matchedText.length() - oldText.length();
+        int shorter = Math.min(matchedText.length(), oldText.length());
+        int before = 0;
+        while (before < shorter && matchedText.charAt(before) == oldText.charAt(before)) before++;
+        int behind = oldText.length();
+        while (behind > before && behind + moved > before
+                && oldText.charAt(behind - 1) == matchedText.charAt(behind + moved - 1)) behind--;
+
+        for (int index : excludedMatches) {
+            int[] match = matches.get(index);
+            if (match[1] <= before) starts.add(match[0]);
+            else if (match[0] >= behind) starts.add(match[0] + moved);
+        }
+        return starts;
     }
 
     /**
@@ -1331,11 +1364,13 @@ public class SearchReplaceBar {
         StringBuilder result = new StringBuilder();
         int lastEnd = 0;
 
+        List<Integer> excludedStarts = new ArrayList<>();
         for (int i = 0; i < matches.size(); i++) {
+            int[] match = matches.get(i);
             if (excludedMatches.contains(i)) {
+                excludedStarts.add(result.length() + match[0] - lastEnd);
                 continue;
             }
-            int[] match = matches.get(i);
             result.append(sourceText, lastEnd, match[0]);
             result.append(replaceText);
             lastEnd = match[1];
@@ -1344,6 +1379,10 @@ public class SearchReplaceBar {
 
         callback.setText(result.toString());
         updateMatches();
+        excludedMatches.clear();
+        for (int i = 0; i < matches.size(); i++) {
+            if (excludedStarts.contains(matches.get(i)[0])) excludedMatches.add(i);
+        }
     }
 
     /**
