@@ -55,10 +55,12 @@ public class Bank {
     }
 
     public int getMaxSlots() {
-        for (int i = 0; i < maxSlots; i++) {
+        // Every open counts the tabs, and the client draws each: a full window of them is the most.
+        int most = Math.min(maxSlots, 54);
+        for (int i = 0; i < most; i++) {
             if (currencyInventory.getStackInSlot(i) == null && i > startSlots - 1)
                 return i;
         }
-        return maxSlots;
+        return most;
     }
 }
