@@ -19,6 +19,7 @@ import javax.script.ScriptContext;
 import javax.script.ScriptEngine;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.io.Writer;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -221,6 +222,10 @@ public class ScriptContainer implements IScriptUnit {
         }
 
         synchronized (lock) {
+            // A hook may cause itself again, and goes on after that with its own.
+            ScriptContainer outer = Current;
+            Writer outerWriter = engine.getContext().getWriter();
+            Writer outerErrors = engine.getContext().getErrorWriter();
             Current = this;
             CurrentType = type;
 
@@ -297,7 +302,9 @@ public class ScriptContainer implements IScriptUnit {
             } finally {
                 appendConsole(sw.getBuffer().toString().trim());
                 pw.close();
-                Current = null;
+                engine.getContext().setWriter(outerWriter);
+                engine.getContext().setErrorWriter(outerErrors);
+                Current = outer;
             }
         }
     }
