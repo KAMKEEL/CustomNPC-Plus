@@ -3459,7 +3459,7 @@ public class GuiScriptTextArea extends GuiNpcTextField {
                 int cursorPos = selection.getCursorPosition();
                 
                 // Check if we should merge with the previous undo entry
-                boolean shouldMerge = 
+                boolean shouldMerge = redoList.isEmpty() &&  // Typing after an undo starts a new step
                     (now - lastTypingTime < 2000) &&  // Within 2 seconds
                     Math.abs(cursorPos - lastTypingPos) <= 1; // Contiguous edit
                 
