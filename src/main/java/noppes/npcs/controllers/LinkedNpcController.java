@@ -127,6 +127,9 @@ public class LinkedNpcController {
             if (npc.posX == 0 && npc.posY == 0 && npc.posZ == 0)
                 return;
             npc.linkedLast = data.time;
+            // Day goes over day and night over night, whichever form the two are in
+            boolean worn = npc.transform.isActive;
+            npc.transform.transform(data.data.getBoolean("TransformIsActive"));
             List<int[]> points = npc.ais.getMovingPath();
 
             NBTTagCompound compound = NBTTags.NBTMerge(readNpcData(npc), data.data);
@@ -142,6 +145,7 @@ public class LinkedNpcController {
             npc.transform.readToNBT(compound);
             npc.abilities.readFromNBT(compound);
             npc.ais.setMovingPath(points);
+            npc.transform.transform(worn);
             npc.updateClient = true;
         }
     }
@@ -159,6 +163,19 @@ public class LinkedNpcController {
             ai.removeTag("StartPos");
             ai.removeTag("MovingPathNew");
         }
+        // Taken at night, these hold the day's role and job, whose settings are never given by day
+        if (compound.getBoolean("TransformIsActive")) {
+            keepOnly(compound, "TransformRole", "Role");
+            keepOnly(compound, "TransformJob", "NpcJob");
+        }
+    }
+
+    private void keepOnly(NBTTagCompound compound, String form, String kind) {
+        if (!compound.hasKey(form))
+            return;
+        NBTTagCompound kept = new NBTTagCompound();
+        kept.setInteger(kind, compound.getCompoundTag(form).getInteger(kind));
+        compound.setTag(form, kept);
     }
 
     public LinkedData getData(String name) {
