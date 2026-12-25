@@ -633,8 +633,10 @@ public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
         int optionId = -1;
         if (dialog.showWheel)
             optionId = selected;
-        else if (!options.isEmpty())
-            optionId = options.get(selected);
+        else if (!options.isEmpty()) {
+            // A key may have moved past either end since the last frame put it back in range
+            optionId = options.get(Math.max(0, Math.min(selected, options.size() - 1)));
+        }
         PacketClient.sendClient(new DialogSelectPacket(dialog.id, optionId));
         if (dialog == null || !dialog.hasOtherOptions() || options.isEmpty()) {
             closed();
