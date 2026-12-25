@@ -669,6 +669,7 @@ public class GuiNpcManageAuction extends GuiContainerNPCInterface2 implements IG
                 listings.add(AuctionListing.fromNBT(list.getCompoundTagAt(i)));
             }
             manageContainer.setListingsPage(listings);
+            clearPending();
             refreshSelectedListing(listings);
             updatePageButtons();
         }
@@ -693,6 +694,7 @@ public class GuiNpcManageAuction extends GuiContainerNPCInterface2 implements IG
             }
 
             manageContainer.setClaimsAndListingsPage(claims, listings);
+            clearPending();
             updatePageButtons();
         }
 
