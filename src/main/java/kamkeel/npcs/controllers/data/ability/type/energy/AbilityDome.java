@@ -7,6 +7,7 @@ import kamkeel.npcs.controllers.data.ability.enums.LockMode;
 import kamkeel.npcs.controllers.data.ability.enums.TargetingMode;
 import kamkeel.npcs.controllers.data.ability.data.energy.EnergyBarrierData;
 import kamkeel.npcs.controllers.data.ability.data.energy.EnergyDisplayData;
+import kamkeel.npcs.controllers.data.telegraph.TelegraphInstance;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphType;
 import kamkeel.npcs.entity.EntityEnergyBarrier;
 import kamkeel.npcs.entity.EntityEnergyDome;
@@ -72,6 +73,22 @@ public class AbilityDome extends AbilityBarrier {
     @Override
     public TargetingMode[] getAllowedTargetingModes() {
         return new TargetingMode[]{TargetingMode.SELF};
+    }
+
+    /**
+     * A dome that does not follow its caster stands where the windup began, at its offset.
+     */
+    @Override
+    public TelegraphInstance createTelegraph(EntityLivingBase caster, EntityLivingBase target) {
+        TelegraphInstance instance = super.createTelegraph(caster, target);
+        if (instance == null || followCaster) return instance;
+
+        double x = caster.posX + offsetX;
+        double z = caster.posZ + offsetZ;
+        TelegraphInstance placed = new TelegraphInstance(instance.getTelegraph(), x,
+            findGroundLevel(caster.worldObj, x, caster.posY, z), z, instance.getYaw());
+        placed.setCasterEntityId(caster.getEntityId());
+        return placed;
     }
 
     @Override

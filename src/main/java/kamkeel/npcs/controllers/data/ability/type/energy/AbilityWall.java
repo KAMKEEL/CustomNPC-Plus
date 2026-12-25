@@ -8,6 +8,8 @@ import kamkeel.npcs.controllers.data.ability.enums.TargetingMode;
 import kamkeel.npcs.controllers.data.ability.data.energy.EnergyBarrierData;
 import kamkeel.npcs.controllers.data.ability.data.energy.EnergyDisplayData;
 import kamkeel.npcs.controllers.data.ability.data.energy.EnergyPanelData;
+import kamkeel.npcs.controllers.data.telegraph.Telegraph;
+import kamkeel.npcs.controllers.data.telegraph.TelegraphInstance;
 import kamkeel.npcs.controllers.data.telegraph.TelegraphType;
 import kamkeel.npcs.entity.EntityEnergyBarrier;
 import kamkeel.npcs.entity.EntityEnergyPanel;
@@ -24,6 +26,9 @@ import java.util.List;
  * Optional launching mode fires the wall forward with damage/knockback.
  */
 public class AbilityWall extends AbilityBarrier {
+
+    /** How deep the mark under a wall is, in blocks. */
+    private static final float WALL_MARK_DEPTH = 1.0f;
 
     private final EnergyPanelData panelData;
 
@@ -60,10 +65,32 @@ public class AbilityWall extends AbilityBarrier {
 
     // ==================== ABSTRACT IMPLEMENTATIONS ====================
 
+    /**
+     * A line across the way, under the wall, which stands there from the first tick of the windup.
+     */
     @Override
-    protected EntityEnergyBarrier createBarrierEntity(EntityLivingBase caster, EntityLivingBase target) {
-        // Place wall between caster and target
-        double placeX, placeY, placeZ;
+    public TelegraphInstance createTelegraph(EntityLivingBase caster, EntityLivingBase target) {
+        TelegraphInstance shown = super.createTelegraph(caster, target);
+        if (shown == null) return null;
+
+        Telegraph look = shown.getTelegraph();
+        look.setLength(WALL_MARK_DEPTH);
+        look.setWidth(panelData.panelWidth);
+        double[] place = placeOf(caster, target);
+        double yawRad = Math.toRadians(place[2]);
+        double x = place[0] + Math.sin(yawRad) * WALL_MARK_DEPTH * 0.5;
+        double z = place[1] - Math.cos(yawRad) * WALL_MARK_DEPTH * 0.5;
+        TelegraphInstance instance = new TelegraphInstance(look, x,
+            findGroundLevel(caster.worldObj, x, caster.posY, z), z, (float) place[2]);
+        instance.setCasterEntityId(caster.getEntityId());
+        return instance;
+    }
+
+    /**
+     * Where the wall stands and faces: x, z and yaw.
+     */
+    private double[] placeOf(EntityLivingBase caster, EntityLivingBase target) {
+        double placeX, placeZ;
         float yaw;
 
         if (target != null) {
@@ -75,28 +102,29 @@ public class AbilityWall extends AbilityBarrier {
                 // Target at same position — fall through to look-direction placement
                 float yawRad = (float) Math.toRadians(caster.rotationYaw);
                 placeX = caster.posX + (-Math.sin(yawRad) * 3.0);
-                placeY = caster.posY;
                 placeZ = caster.posZ + (Math.cos(yawRad) * 3.0);
                 yaw = caster.rotationYaw;
             } else {
                 double placeDist = Math.min(dist * 0.5, 5.0);
                 placeX = caster.posX + (dx / dist) * placeDist;
-                placeY = caster.posY;
                 placeZ = caster.posZ + (dz / dist) * placeDist;
                 yaw = (float) (Math.atan2(-dx, dz) * 180.0 / Math.PI);
             }
         } else {
             float yawRad = (float) Math.toRadians(caster.rotationYaw);
             placeX = caster.posX + (-Math.sin(yawRad) * 3.0);
-            placeY = caster.posY;
             placeZ = caster.posZ + (Math.cos(yawRad) * 3.0);
             yaw = caster.rotationYaw;
         }
+        return new double[]{placeX + offsetX, placeZ + offsetZ, yaw};
+    }
 
-        placeX += offsetX;
+    @Override
+    protected EntityEnergyBarrier createBarrierEntity(EntityLivingBase caster, EntityLivingBase target) {
+        // Place wall between caster and target
+        double[] place = placeOf(caster, target);
         // The panel is centred on its position, so lift it to stand on the ground
-        placeY += offsetY + panelData.panelHeight * 0.5f;
-        placeZ += offsetZ;
+        double placeY = caster.posY + offsetY + panelData.panelHeight * 0.5f;
 
         EntityEnergyPanel.PanelMode mode = panelData.launching
             ? EntityEnergyPanel.PanelMode.LAUNCHED
@@ -107,7 +135,7 @@ public class AbilityWall extends AbilityBarrier {
 
         EntityEnergyPanel panel = new EntityEnergyPanel(
             caster.worldObj, caster,
-            placeX, placeY, placeZ, yaw, mode,
+            place[0], placeY, place[1], (float) place[2], mode,
             displayData.copy(), lightningData.copy(), barrierData.copy(), data
         );
         panel.setSourceAbility(this);
