@@ -32,13 +32,7 @@ public class RenderEnergyPanel extends RenderEnergyBarrier {
         float healthPercent = panel.getHealthPercent();
 
         // Interpolate panel yaw for smooth rotation between ticks
-        float prevYaw = panel.getPrevPanelYaw();
-        float currentYaw = panel.getPanelYaw();
-        float yawDelta = currentYaw - prevYaw;
-        // Wrap angle delta to -180..180 for shortest rotation path
-        while (yawDelta > 180.0f) yawDelta -= 360.0f;
-        while (yawDelta < -180.0f) yawDelta += 360.0f;
-        float renderYaw = prevYaw + yawDelta * partialTicks;
+        float renderYaw = panel.getInterpolatedPanelYaw(partialTicks);
 
         setupRenderState();
 

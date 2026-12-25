@@ -15,6 +15,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import noppes.npcs.NpcDamageSource;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -33,6 +34,8 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         HELD,       // Follows caster, rotates with caster look
         LAUNCHED    // Moves forward, deals damage/knockback on contact
     }
+
+    private static final float HELD_DISTANCE = 1.5f; // Blocks a held panel stands before its caster
 
     // ==================== PANEL-SPECIFIC PROPERTIES ====================
     protected EnergyPanelData panelData = new EnergyPanelData();
@@ -168,7 +171,7 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         this.panelYaw = owner.rotationYaw;
 
         // Follow owner position
-        float frontDist = 1.5f;
+        float frontDist = HELD_DISTANCE;
         float yawRad = (float) Math.toRadians(panelYaw);
         double newX = owner.posX + (-Math.sin(yawRad) * frontDist) + panelData.offsetX;
         double newY = owner.posY - owner.yOffset + panelData.heightOffset + (owner.height * 0.5f);
@@ -181,7 +184,28 @@ public class EntityEnergyPanel extends EntityEnergyBarrier {
         this.prevPosX = owner.prevPosX + (-Math.sin(prevYawRad) * frontDist) + panelData.offsetX;
         this.prevPosY = owner.prevPosY - owner.yOffset + panelData.heightOffset + (owner.height * 0.5f);
         this.prevPosZ = owner.prevPosZ + (Math.cos(prevYawRad) * frontDist) + panelData.offsetZ;
-        anchorTo(owner, posX, posY, posZ);
+        // Without the way ahead, which each frame takes along the turn it draws
+        anchorTo(owner, owner.posX + panelData.offsetX, posY, owner.posZ + panelData.offsetZ);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public Vec3 getAnchoredPosition(float partialTicks) {
+        Vec3 at = super.getAnchoredPosition(partialTicks);
+        if (at == null) return null;
+        double turn = Math.toRadians(getInterpolatedPanelYaw(partialTicks));
+        return at.addVector(-Math.sin(turn) * HELD_DISTANCE, 0, Math.cos(turn) * HELD_DISTANCE);
+    }
+
+    /**
+     * The way its face is drawn this frame. While held it is its caster's own turn, so for the
+     * player who holds it the view of this very frame.
+     */
+    @SideOnly(Side.CLIENT)
+    public float getInterpolatedPanelYaw(float partialTicks) {
+        Entity owner = mode == PanelMode.HELD ? getOwnerEntity() : null;
+        return owner == null || previewMode ? interpolateYaw(prevPanelYaw, panelYaw, partialTicks)
+            : interpolateYaw(owner.prevRotationYaw, owner.rotationYaw, partialTicks);
     }
 
     @Override
