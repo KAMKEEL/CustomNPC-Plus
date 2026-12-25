@@ -1547,11 +1547,14 @@ public class GuiScriptTextArea extends GuiNpcTextField {
                     }
                 }
                 if (firstLine != null && lastLine != null) {
-                    String selectedText = text.substring(firstLine.start, lastLine.end);
+                    // Whole lines, not the pieces they are wrapped into. The last line of the text
+                    // has no line break to keep the copy apart.
+                    int insertAt = getLogicalLineEnd(getLogicalLineStart(lastLine.start));
+                    String selectedText = text.substring(getLogicalLineStart(firstLine.start), insertAt);
+                    String insertText = selectedText.endsWith("\n") ? selectedText : "\n" + selectedText;
                     int savedStart = selection.getStartSelection();
                     int savedEnd = selection.getEndSelection();
-                    int insertAt = lastLine.end;
-                    setText(text.substring(0, insertAt) + selectedText + text.substring(insertAt));
+                    setText(text.substring(0, insertAt) + insertText + text.substring(insertAt));
                     selection.setStartSelection(savedStart);
                     selection.setEndSelection(savedEnd);
                     selection.setCursorPositionDirect(savedEnd);
