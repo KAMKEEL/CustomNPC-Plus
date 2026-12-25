@@ -754,16 +754,10 @@ public class AutocompleteManager {
             endPos++;
         }
         
-        // Also consume following parentheses and their content if present
-        if (endPos < text.length() && text.charAt(endPos) == '(') {
-            int parenDepth = 1;
-            endPos++; // Skip opening paren
-            while (endPos < text.length() && parenDepth > 0) {
-                char c = text.charAt(endPos);
-                if (c == '(') parenDepth++;
-                else if (c == ')') parenDepth--;
-                endPos++;
-            }
+        // Use the parentheses already there, and keep the arguments in them
+        if (insertText.endsWith("()") && endPos < text.length() && text.charAt(endPos) == '(') {
+            insertText = insertText.substring(0, insertText.length() - 1);
+            endPos++;
         }
         
         // IMPORTANT: Do the text replacement FIRST, then add import
