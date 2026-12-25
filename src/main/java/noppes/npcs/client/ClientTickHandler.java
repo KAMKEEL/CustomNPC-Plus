@@ -16,6 +16,7 @@ import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ContainerPlayer;
+import net.minecraft.network.play.client.C0BPacketEntityAction;
 import net.minecraft.world.World;
 import noppes.npcs.client.controllers.MusicController;
 import noppes.npcs.client.controllers.ScriptSoundController;
@@ -41,6 +42,9 @@ public class ClientTickHandler {
     private int prevHeight = 0;
     private boolean otherContainer = false;
     private boolean wasMovementSuppressed = false;
+    private boolean wasOnMount = false;
+    /** The sprint the server was last told of, by the game on foot and by us in the saddle. */
+    private boolean toldSprinting = false;
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onClientTick(TickEvent.ClientTickEvent event) {
@@ -105,6 +109,7 @@ public class ClientTickHandler {
             }
         }
         if (event.phase == Phase.END) {
+            tellMountedSprint(mc);
             if (mc.thePlayer != null) {
                 // Re-enforce ability locks AFTER entity update.
                 // EntityPlayerSP.onLivingUpdate() calls updatePlayerMoveState() which
@@ -199,6 +204,33 @@ public class ClientTickHandler {
         if (mc.theWorld.getTotalWorldTime() % 20 == 0) { // Update every second
             updateCompassMarks();
         }
+    }
+
+    /**
+     * Tells the server when a player on an NPC mount starts or stops sprinting. The game tells it
+     * only on foot (EntityClientPlayerMP.onUpdate), and the mount's speed is worked out there.
+     * The first tick after getting off is told too, as the game missed what changed in the saddle.
+     */
+    private void tellMountedSprint(Minecraft mc) {
+        if (mc.thePlayer == null) {
+            wasOnMount = false;
+            toldSprinting = false;
+            return;
+        }
+        RoleMount mount = null;
+        if (mc.thePlayer.ridingEntity instanceof EntityNPCInterface) {
+            EntityNPCInterface npc = (EntityNPCInterface) mc.thePlayer.ridingEntity;
+            if (npc.advanced.role == EnumRoleType.Mount && npc.roleInterface instanceof RoleMount) {
+                mount = (RoleMount) npc.roleInterface;
+            }
+        }
+        boolean sprinting = mc.thePlayer.isSprinting() && (mount == null || mount.isSprintAllowed());
+        if (sprinting != toldSprinting && (mount != null || wasOnMount)) {
+            // 4 starts a sprint and 5 stops it.
+            mc.thePlayer.sendQueue.addToSendQueue(new C0BPacketEntityAction(mc.thePlayer, sprinting ? 4 : 5));
+        }
+        toldSprinting = sprinting;
+        wasOnMount = mount != null;
     }
 
     /**
