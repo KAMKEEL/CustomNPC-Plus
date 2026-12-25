@@ -277,7 +277,7 @@ public class NPCSpawning {
             return false;
         }
 
-        int attempts = Math.max(1, data.attemptsPerCycle);
+        int attempts = Math.min(SpawnData.MOST_ATTEMPTS, Math.max(1, data.attemptsPerCycle));
         for (int attempt = 0; attempt < attempts; attempt++) {
             int attemptX = x;
             int attemptZ = z;

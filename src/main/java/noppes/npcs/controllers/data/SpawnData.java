@@ -42,6 +42,8 @@ public class SpawnData extends WeightedRandom.Item implements INaturalSpawn {
     public int maxAlive = 0;
     public int cooldownTicks = 0;
     public int attemptsPerCycle = 1;
+    /** The most attempts one entry makes in a cycle, whatever the file says. */
+    public static final int MOST_ATTEMPTS = 100;
     public int playerMinDistance = 24;
     public int despawnMode = DESPAWN_FORCE_NATURAL;
 

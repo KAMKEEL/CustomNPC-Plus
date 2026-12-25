@@ -87,7 +87,7 @@ public class SubGuiSpawningOptions extends SubGuiInterface implements ITextfield
         sw.addTextField(new GuiNpcTextField(18, this, controlX, y, 60, 20, "" + data.attemptsPerCycle));
         sw.addLabel(new GuiNpcLabel(18, "spawning.attemptsPerCycle", labelX, y + 5));
         sw.getTextField(18).integersOnly = true;
-        sw.getTextField(18).setMinMaxDefault(1, Integer.MAX_VALUE, 1);
+        sw.getTextField(18).setMinMaxDefault(1, SpawnData.MOST_ATTEMPTS, 1);
         sw.getTextField(18).setHoverText("tooltip.naturalspawns.options.attemptsPerCycle");
         y += 22;
 
