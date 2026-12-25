@@ -73,7 +73,7 @@ public class CommentHandler {
     }
 
     /**
-     * Toggle comments on all lines in a selection
+     * Toggle comments on all logical lines in a selection, not on their wrapped visual pieces
      */
     public static SelectionToggleResult toggleCommentSelection(
         String text,
@@ -82,26 +82,13 @@ public class CommentHandler {
         int endSelection) {
 
         StringBuilder newText = new StringBuilder(text.length() + 100);
-        int prevEnd = 0;
         int newStart = -1;
         int newEnd = -1;
         int newIndex = 0;
 
-        for (LineData line : lines) {
-            int safeLineStart = Math.max(0, Math.min(line.start, text.length()));
-            int safeLineEnd = Math.max(0, Math.min(line.end, text.length()));
-
-            // Handle gap between lines (shouldn't happen normally)
-            if (safeLineStart > prevEnd) {
-                if (newStart == -1 && startSelection >= prevEnd && startSelection <= safeLineStart) {
-                    newStart = newIndex + (startSelection - prevEnd);
-                }
-                if (newEnd == -1 && endSelection >= prevEnd && endSelection <= safeLineStart) {
-                    newEnd = newIndex + (endSelection - prevEnd);
-                }
-                newText.append(text, prevEnd, safeLineStart);
-                newIndex += safeLineStart - prevEnd;
-            }
+        for (int safeLineStart = 0, safeLineEnd; safeLineStart < text.length(); safeLineStart = safeLineEnd) {
+            int newline = text.indexOf('\n', safeLineStart);
+            safeLineEnd = newline == -1 ? text.length() : newline + 1;
 
             // Check if this line is in selection
             if (safeLineEnd > startSelection && safeLineStart < endSelection) {
@@ -144,19 +131,6 @@ public class CommentHandler {
                 newText.append(text, safeLineStart, safeLineEnd);
                 newIndex += safeLineEnd - safeLineStart;
             }
-            prevEnd = safeLineEnd;
-        }
-
-        // Handle remaining text after last line
-        if (prevEnd < text.length()) {
-            if (newStart == -1 && startSelection >= prevEnd && startSelection <= text.length()) {
-                newStart = newIndex + (startSelection - prevEnd);
-            }
-            if (newEnd == -1 && endSelection >= prevEnd && endSelection <= text.length()) {
-                newEnd = newIndex + (endSelection - prevEnd);
-            }
-            newText.append(text, prevEnd, text.length());
-            newIndex += text.length() - prevEnd;
         }
 
         // Fallback for positions not found
