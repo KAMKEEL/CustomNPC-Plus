@@ -454,7 +454,7 @@ public class RenameRefactorHandler {
             callback.setTextWithoutUndo(text);
             // Keep originalWord as the last non-empty word so length calculations remain correct
             // and place the caret at the primary position for editing.
-            setSelection(newPrimaryStart, newPrimaryStart);
+            setSelection(primaryOccurrenceStart, primaryOccurrenceStart);
             return;
         }
 
@@ -465,21 +465,7 @@ public class RenameRefactorHandler {
         // Update tracking for current word (only when non-empty)
         originalWord = currentWord;
 
-        // Recalculate occurrences based on the new word
-        findOccurrences(newText, currentWord);
-
-        // Update primary occurrence tracking
-        if (!allOccurrences.isEmpty()) {
-            for (int[] occ : allOccurrences) {
-                if (Math.abs(occ[0] - newPrimaryStart) < 2) {
-                    setSelection(occ[0], occ[1]);
-                    break;
-                }
-            }
-        } else if (currentWord.isEmpty()) {
-            // Keep tracking the position even when empty
-            setSelection(newPrimaryStart, newPrimaryStart);
-        }
+        setSelection(newPrimaryStart, newPrimaryStart + currentWord.length());
     }
 
     private void setSelection(int start, int end) {
@@ -501,7 +487,8 @@ public class RenameRefactorHandler {
     }
 
     /**
-     * Apply rename to all occurrences in text
+     * Apply rename to all occurrences in text and move them to where they are after it.
+     * They are not searched again: another name that equals the half-typed one is not renamed.
      */
     private String applyRename(String text, String newName) {
         if (allOccurrences.isEmpty())
@@ -513,10 +500,12 @@ public class RenameRefactorHandler {
         // Sort occurrences by position
         List<int[]> sorted = new ArrayList<>(allOccurrences);
         sorted.sort((a, b) -> Integer.compare(a[0], b[0]));
+        allOccurrences.clear();
 
         for (int[] occ : sorted) {
             if (occ[0] >= lastEnd && occ[1] <= text.length()) {
                 result.append(text, lastEnd, occ[0]);
+                allOccurrences.add(new int[]{result.length(), result.length() + newName.length()});
                 result.append(newName);  // Append newName, even if empty (which deletes the occurrence)
                 lastEnd = occ[1];
             }
