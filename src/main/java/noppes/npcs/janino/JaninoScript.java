@@ -26,6 +26,8 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public abstract class JaninoScript<T> implements IScriptUnit {
 
@@ -135,7 +137,7 @@ public abstract class JaninoScript<T> implements IScriptUnit {
         try {
             builder.setDefaultImports(cachedImports = collectImportsForCode(code));
             this.scriptBody = builder.build();
-            scriptBody.setScript(code);
+            scriptBody.setScript(importsFirst(code));
         } catch (InternalCompilerException e) {
             appendConsole("Compilation error: " + e.getMessage());
             Throwable cause = e;
@@ -146,6 +148,26 @@ public abstract class JaninoScript<T> implements IScriptUnit {
             appendConsole("Error: " + e.getMessage());
             hookResolver.clearResolutionCaches();
         }
+    }
+
+    /** An import, or a comment or a text, in which the word is none */
+    private static final Pattern IMPORT = Pattern.compile("(?s)/\\*.*?\\*/|//[^\\n]*"
+            + "|\"[^\"\\\\\\n]*+(?:\\\\.[^\"\\\\\\n]*+)*+\"|'[^'\\\\\\n]*+(?:\\\\.[^'\\\\\\n]*+)*+'"
+            + "|(\\bimport\\s[\\w.$* \\t]+;)");
+
+    /**
+     * Puts the imports of the script and of each loaded one before the first line, the only place
+     * where Janino takes them. No line moves, so an error names its own line.
+     */
+    private static String importsFirst(String code) {
+        Set<String> imports = new LinkedHashSet<>();
+        StringBuffer rest = new StringBuffer();
+        Matcher found = IMPORT.matcher(code);
+        while (found.find()) {
+            if (found.group(1) != null) imports.add(found.group(1));
+            found.appendReplacement(rest, found.group(1) == null ? Matcher.quoteReplacement(found.group()) : "");
+        }
+        return String.join("", imports) + found.appendTail(rest);
     }
 
     public void compileScript() {
