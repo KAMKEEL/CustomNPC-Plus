@@ -2358,8 +2358,9 @@ public class GuiScriptTextArea extends GuiNpcTextField {
                 int actualIndent = IndentHelper.getLineIndent(curr.text);
                 int expectedIndent = IndentHelper.getExpectedIndent(curr, container.lines);
 
-                // Trigger smart merge only when caret is at or before the expected indent.
-                if (col <= expectedIndent) {
+                // Trigger smart merge only when caret is at or before the expected indent,
+                // and no text of the line stands before it.
+                if (col <= expectedIndent && col <= actualIndent) {
                     boolean lineHasContent = curr.text.trim().length() > 0;
                     int newlinePos = curr.start - 1;  // index of newline before this line
 
