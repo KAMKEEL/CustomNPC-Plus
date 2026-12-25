@@ -16,6 +16,9 @@ import java.util.UUID;
  */
 public class TelegraphInstance {
 
+    /** How far above the ground a leaping player drops instead of leaping, in blocks. */
+    public static final double DROPS_FROM = 3.0;
+
     // Identity
     private String instanceId;
     private Telegraph telegraph;
@@ -37,6 +40,11 @@ public class TelegraphInstance {
     private int casterEntityId = -1;
     private int targetEntityId = -1;  // For LINE telegraphs: entity to face (yaw tracking)
     private boolean trackFollowedEntityYaw = false; // Track followed entity's rotationYaw when no targetEntity
+
+    // A leap's mark: ahead of the entity it follows, and never further from the caster than its range
+    private float ahead = 0.0f;
+    private float within = 0.0f;
+    private boolean followedAloft = false;
 
     // Path: a line that ends where a block stops what it warns of
     private PathStop pathStop = PathStop.NOTHING;
@@ -114,16 +122,23 @@ public class TelegraphInstance {
         if (entityIdToFollow >= 0 && world != null) {
             Entity entity = world.getEntityByID(entityIdToFollow);
             if (entity != null) {
-                this.x = entity.posX;
-                this.z = entity.posZ;
-                // Find ground level below the entity for proper telegraph placement
                 int searchRange = (telegraph != null) ? telegraph.getGroundSearchRange() : 3;
-                this.y = Ability.findGroundLevel(world, entity.posX, entity.posY, entity.posZ, searchRange);
 
                 // Track followed entity's yaw for directional telegraphs (player casters)
                 if (trackFollowedEntityYaw && targetEntityId < 0) {
                     this.yaw = entity.rotationYaw;
                 }
+                if (ahead > 0) {
+                    followedAloft = entity.posY - entity.yOffset - Ability.findGroundLevel(world, entity.posX, entity.posY,
+                        entity.posZ, searchRange) >= DROPS_FROM;
+                }
+                Entity caster = world.getEntityByID(casterEntityId);
+                double[] mark = markFrom(entity.posX, entity.posZ, yaw,
+                    caster == null ? entity.posX : caster.posX, caster == null ? entity.posZ : caster.posZ);
+                this.x = mark[0];
+                this.z = mark[1];
+                // Find ground level below the mark for proper telegraph placement
+                this.y = Ability.findGroundLevel(world, x, entity.posY, z, searchRange);
             }
         }
 
@@ -151,6 +166,26 @@ public class TelegraphInstance {
         }
 
         return true;
+    }
+
+    /**
+     * Where the mark lies for a followed entity and a caster at these places.
+     *
+     * @return x and z
+     */
+    public double[] markFrom(double followedX, double followedZ, float facing, double casterX, double casterZ) {
+        double yawRad = Math.toRadians(facing);
+        double lead = followedAloft ? 0 : ahead;
+        double markX = followedX - Math.sin(yawRad) * lead;
+        double markZ = followedZ + Math.cos(yawRad) * lead;
+        double dx = markX - casterX;
+        double dz = markZ - casterZ;
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        if (within > 0 && distance > within) {
+            markX = casterX + dx / distance * within;
+            markZ = casterZ + dz / distance * within;
+        }
+        return new double[]{markX, markZ};
     }
 
     /**
@@ -290,6 +325,8 @@ public class TelegraphInstance {
         nbt.setInteger("casterEntityId", casterEntityId);
         nbt.setInteger("targetEntityId", targetEntityId);
         nbt.setBoolean("trackFollowedYaw", trackFollowedEntityYaw);
+        nbt.setFloat("ahead", ahead);
+        nbt.setFloat("within", within);
         nbt.setInteger("pathStop", pathStop.ordinal());
         nbt.setFloat("reachBeyond", reachBeyond);
 
@@ -318,6 +355,8 @@ public class TelegraphInstance {
         this.casterEntityId = nbt.getInteger("casterEntityId");
         this.targetEntityId = nbt.getInteger("targetEntityId");
         this.trackFollowedEntityYaw = nbt.hasKey("trackFollowedYaw") && nbt.getBoolean("trackFollowedYaw");
+        this.ahead = nbt.getFloat("ahead");
+        this.within = nbt.getFloat("within");
         this.pathStop = PathStop.values()[nbt.getInteger("pathStop")];
         this.reachBeyond = nbt.getFloat("reachBeyond");
 
@@ -418,6 +457,21 @@ public class TelegraphInstance {
 
     public void setTrackFollowedEntityYaw(boolean track) {
         this.trackFollowedEntityYaw = track;
+    }
+
+    /**
+     * Lie this far in front of the followed entity, the way it faces. One three blocks up or more
+     * drops straight down instead, as a player's air slam does.
+     */
+    public void setAhead(float ahead) {
+        this.ahead = ahead;
+    }
+
+    /**
+     * Never lie further than this from the caster; 0 for no limit.
+     */
+    public void setWithin(float within) {
+        this.within = within;
     }
 
     public PathStop getPathStop() {

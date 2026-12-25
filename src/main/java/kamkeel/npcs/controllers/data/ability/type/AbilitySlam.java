@@ -191,7 +191,7 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
 
         if (isAirborne) {
             double groundY = findGroundLevel(caster.worldObj, caster.posX, caster.posY, caster.posZ, 64);
-            highEnoughForAirSlam = (caster.posY - groundY) >= 3.0;
+            highEnoughForAirSlam = (caster.posY - groundY) >= TelegraphInstance.DROPS_FROM;
         }
 
         if (isAirborne && highEnoughForAirSlam) {
@@ -751,7 +751,7 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
 
         // Telegraph shows at landing zone
         if (targetingMode == TargetingMode.AOE_SELF) {
-            // AOE_SELF: telegraph at caster position, does NOT follow
+            // AOE_SELF: telegraph at caster position, and it follows a caster that is pushed
             targetX = caster.posX;
             targetY = caster.posY;
             targetZ = caster.posZ;
@@ -782,10 +782,17 @@ public class AbilitySlam extends Ability implements IAbilitySlam {
         TelegraphInstance instance = new TelegraphInstance(telegraph, targetX, groundY, targetZ, caster.rotationYaw);
         instance.setCasterEntityId(caster.getEntityId());
 
-        // NPC AOE_TARGET: telegraph follows target during windup
-        // Player: telegraph stays at caster position (no target to follow)
+        // NPC AOE_TARGET: telegraph follows target during windup, as far as the leap goes
+        // Player: telegraph lies where the look will take the leap
         if (!isPlayerCaster(caster) && targetingMode == TargetingMode.AOE_TARGET && target != null) {
             instance.setEntityIdToFollow(target.getEntityId());
+            instance.setWithin(maxRange);
+        } else {
+            instance.setEntityIdToFollow(caster.getEntityId());
+            if (isPlayerCaster(caster) && targetingMode != TargetingMode.AOE_SELF) {
+                instance.setTrackFollowedEntityYaw(true);
+                instance.setAhead((float) Math.max(4.0, maxRange * 0.5));
+            }
         }
 
         return instance;

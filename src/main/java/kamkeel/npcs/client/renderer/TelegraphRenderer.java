@@ -92,6 +92,12 @@ public class TelegraphRenderer {
                 yaw = followed.prevRotationYaw + partialTicks
                     * MathHelper.wrapAngleTo180_float(followed.rotationYaw - followed.prevRotationYaw);
             }
+            Entity caster = loaded(instance.getCasterEntityId());
+            double[] mark = instance.markFrom(worldX, worldZ, yaw,
+                caster == null ? worldX : caster.lastTickPosX + (caster.posX - caster.lastTickPosX) * partialTicks,
+                caster == null ? worldZ : caster.lastTickPosZ + (caster.posZ - caster.lastTickPosZ) * partialTicks);
+            worldX = mark[0];
+            worldZ = mark[1];
         }
         Entity target = loaded(instance.getTargetEntityId());
         if (target != null) {
