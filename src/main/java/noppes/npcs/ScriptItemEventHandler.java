@@ -2,11 +2,13 @@ package noppes.npcs;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
 import net.minecraft.block.Block;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
@@ -32,9 +34,14 @@ import noppes.npcs.items.ItemNpcTool;
 import noppes.npcs.scripted.NpcAPI;
 import noppes.npcs.scripted.event.ItemEvent;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 public class ScriptItemEventHandler {
+    /** Results taken from an anvil in this tick, told to their scripts once the clicks are over. */
+    private final List<Runnable> anvilResults = new ArrayList<>();
+
     public ScriptItemEventHandler() {
     }
 
@@ -255,13 +262,35 @@ public class ScriptItemEventHandler {
         if (e.right == null)
             return;
 
-        IItemStack out = NpcAPI.Instance().getIItemStack(e.right);
+        // The anvil still holds what went in, so a script that closed its window now would double the item.
+        // A shift-click has moved the result by then and leaves its stack at zero.
+        ItemStack whole = e.right.copy();
+        whole.stackSize = Math.max(1, whole.stackSize);
+        ItemStack left = ItemStack.copyItemStack(e.output);
+        ItemStack right = ItemStack.copyItemStack(e.left);
+        anvilResults.add(() -> tellRepaired(e.entityPlayer, e.right.stackSize > 0 ? e.right : whole, left, right, e.breakChance));
+    }
+
+    private static void tellRepaired(EntityPlayer player, ItemStack result, ItemStack left, ItemStack right, float breakChance) {
+        // Nobody to tell where the player left in the same tick.
+        if (!MinecraftServer.getServer().getConfigurationManager().playerEntityList.contains(player))
+            return;
+
+        IItemStack out = NpcAPI.Instance().getIItemStack(result);
         if (out instanceof IItemCustomizable) {
-            IPlayer ip = NoppesUtilServer.getIPlayer(e.entityPlayer);
-            IItemStack left = NpcAPI.Instance().getIItemStack(e.output);
-            IItemStack right = NpcAPI.Instance().getIItemStack(e.left);
-            EventHooks.onRepairCustomItem((IItemCustomizable) out, ip, left, right, e.breakChance);
+            EventHooks.onRepairCustomItem((IItemCustomizable) out, NoppesUtilServer.getIPlayer(player),
+                NpcAPI.Instance().getIItemStack(left), NpcAPI.Instance().getIItemStack(right), breakChance);
         }
+    }
+
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || anvilResults.isEmpty())
+            return;
+
+        List<Runnable> told = new ArrayList<>(anvilResults);
+        anvilResults.clear();
+        told.forEach(Runnable::run);
     }
 
     @SubscribeEvent
