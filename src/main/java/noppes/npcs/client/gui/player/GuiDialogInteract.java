@@ -36,8 +36,15 @@ import org.lwjgl.opengl.GL12;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
+    /**
+     * A pause in the text. A brace that starts no such marker is text.
+     */
+    private static final Pattern PAUSE = Pattern.compile("\\{(\\d+)}");
+
     private GuiScreen parent;
     private Dialog dialog;
     private int selected = 0;
@@ -284,7 +291,7 @@ public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
 
                                 instantBlockPos = b;
                                 instantLinePos = l;
-                                textPauseTime = Integer.parseInt(strInt);
+                                textPauseTime = pauseTime(strInt);
                                 break blockLoop;
                             }
                         } else {
@@ -329,37 +336,19 @@ public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
                             textPauseTime--;
                         } else if (ConfigClient.DialogSpeed > 10 || gradualTextTime % (11 - ConfigClient.DialogSpeed) == 0) {
                             int addChar = ConfigClient.DialogSpeed > 10 ? ConfigClient.DialogSpeed - 9 : 1;
-                            String addText = line.getFormattedText().substring(gradualText.length(), gradualText.length() + addChar);
-
-                            if (addText.matches("^(\\{(\\d+)})(.*)")) {
-                                StringBuilder numStr = new StringBuilder();
-                                int numLength;
-                                for (numLength = 1; numLength < addText.length(); numLength++) {
-                                    if (addText.charAt(numLength) == '}')
-                                        break;
-
-                                    numStr.append(addText.charAt(numLength));
-                                }
-                                textPauseTime = Integer.parseInt(numStr.toString());
-                                addText = line.getFormattedText().substring(gradualText.length(), gradualText.length() + numLength + 1);
-                            } else if (addText.matches("(.+)\\{(\\d+)(.*)")) {
-                                StringBuilder str = new StringBuilder();
-                                for (char c : addText.toCharArray()) {
-                                    if (c == '{')
-                                        break;
-                                    str.append(c);
-                                }
-
-                                addText = str.toString();
-                            } else if (addText.matches("(\\{(\\d+))$") || addText.equals("{")) {
-                                do {
-                                    if (addText.length() == gradualText.length() + addText.length() + 1)
-                                        break;
-
-                                    addText += line.getFormattedText().substring(gradualText.length() + addText.length(), gradualText.length() + addText.length() + 1);
-                                } while (addText.matches("(.*)(\\{(\\d+))$"));
-
-                                textPauseTime = Integer.parseInt(addText.replace("{", "").replace("}", ""));
+                            String fullText = line.getFormattedText();
+                            int typed = gradualText.length();
+                            Matcher pause = PAUSE.matcher(fullText);
+                            boolean pauseAhead = pause.find(typed);
+                            String addText;
+                            if (pauseAhead && pause.start() == typed) {
+                                addText = pause.group();
+                                textPauseTime = pauseTime(pause.group(1));
+                            } else {
+                                int end = typed + addChar;
+                                if (pauseAhead)
+                                    end = Math.min(end, pause.start());
+                                addText = fullText.substring(typed, end);
                             }
 
                             gradualText += addText;
@@ -400,6 +389,17 @@ public class GuiDialogInteract extends GuiNPCInterface implements IGuiClose {
             }
         }
         GL11.glPopMatrix();
+    }
+
+    /**
+     * The frames a pause lasts. A number too large to hold is the longest pause there is.
+     */
+    private static int pauseTime(String digits) {
+        try {
+            return Integer.parseInt(digits);
+        } catch (NumberFormatException tooLarge) {
+            return Integer.MAX_VALUE;
+        }
     }
 
     private int selectedX = 0;
