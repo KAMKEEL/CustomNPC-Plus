@@ -35,6 +35,9 @@ public class ContainerAnvilRepair extends Container {
     private RecipeAnvil currentRecipe;
     private SlotAnvilOutput resultSlot;
     private boolean resultCanPickup = true;
+    // A script can close the window while a repair is paid
+    private boolean closed;
+    private boolean paying;
 
     public ContainerAnvilRepair(InventoryPlayer playerInv, World world, int x, int y, int z) {
         this.worldObj = world;
@@ -195,6 +198,9 @@ public class ContainerAnvilRepair extends Container {
             }
 
 
+            if (this.closed) {
+                output = null;
+            }
             anvilResult.setInventorySlotContents(0, output);
             this.resultCanPickup = canPickup;
             if (this.resultSlot != null) {
@@ -234,12 +240,17 @@ public class ContainerAnvilRepair extends Container {
     @Override
     public void onContainerClosed(EntityPlayer player) {
         super.onContainerClosed(player);
-        if (!this.worldObj.isRemote) {
-            for (int i = 0; i < this.anvilMatrix.getSizeInventory(); i++) {
-                ItemStack stack = this.anvilMatrix.getStackInSlotOnClosing(i);
-                if (stack != null) {
-                    player.dropPlayerItemWithRandomChoice(stack, false);
-                }
+        this.closed = true;
+        if (!this.worldObj.isRemote && !this.paying) {
+            dropInputs(player);
+        }
+    }
+
+    private void dropInputs(EntityPlayer player) {
+        for (int i = 0; i < this.anvilMatrix.getSizeInventory(); i++) {
+            ItemStack stack = this.anvilMatrix.getStackInSlotOnClosing(i);
+            if (stack != null) {
+                player.dropPlayerItemWithRandomChoice(stack, false);
             }
         }
     }
@@ -343,6 +354,20 @@ public class ContainerAnvilRepair extends Container {
                 container.updateRepairResult();
                 return;
             }
+            container.paying = true;
+            try {
+                pay(player);
+            } finally {
+                container.paying = false;
+                if (container.closed && !player.worldObj.isRemote) {
+                    container.dropInputs(player);
+                }
+            }
+            canPickup = true;
+            super.onPickupFromSlot(player, stack);
+        }
+
+        private void pay(EntityPlayer player) {
             if (!player.capabilities.isCreativeMode) {
                 player.addExperience(-container.repairCost);
             }
@@ -368,8 +393,6 @@ public class ContainerAnvilRepair extends Container {
             }
             container.repairCost = 0;
             container.updateRepairResult();
-            canPickup = true;
-            super.onPickupFromSlot(player, stack);
         }
     }
 }

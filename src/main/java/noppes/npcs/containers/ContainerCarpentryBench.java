@@ -31,6 +31,9 @@ public class ContainerCarpentryBench extends Container {
     private RecipeCarpentry currentRecipe;
     private SlotCarpentryResult resultSlot;
     private boolean resultCanPickup = true;
+    // A script can close the window while a craft is paid
+    private boolean closed;
+    private boolean paying;
 
     public ContainerCarpentryBench(InventoryPlayer par1InventoryPlayer, World par2World, int par3, int par4, int par5) {
         this.worldObj = par2World;
@@ -90,6 +93,9 @@ public class ContainerCarpentryBench extends Container {
                 item = EventHooks.onRecipeScriptPost(player, recipe.getScriptHandler(), recipe, items, item);
             }
 
+            if (this.closed) {
+                item = null;
+            }
             this.craftResult.setInventorySlotContents(0, item);
             this.resultCanPickup = canPickup;
             if (this.resultSlot != null) {
@@ -107,13 +113,18 @@ public class ContainerCarpentryBench extends Container {
     public void onContainerClosed(EntityPlayer par1EntityPlayer) {
         super.onContainerClosed(par1EntityPlayer);
 
-        if (!this.worldObj.isRemote) {
-            for (int var2 = 0; var2 < 16; ++var2) {
-                ItemStack var3 = this.craftMatrix.getStackInSlotOnClosing(var2);
+        this.closed = true;
+        if (!this.worldObj.isRemote && !this.paying) {
+            dropGrid(par1EntityPlayer);
+        }
+    }
 
-                if (var3 != null) {
-                    par1EntityPlayer.dropPlayerItemWithRandomChoice(var3, false);
-                }
+    private void dropGrid(EntityPlayer par1EntityPlayer) {
+        for (int var2 = 0; var2 < 16; ++var2) {
+            ItemStack var3 = this.craftMatrix.getStackInSlotOnClosing(var2);
+
+            if (var3 != null) {
+                par1EntityPlayer.dropPlayerItemWithRandomChoice(var3, false);
             }
         }
     }
@@ -238,7 +249,15 @@ public class ContainerCarpentryBench extends Container {
         public void onPickupFromSlot(EntityPlayer player, ItemStack stack) {
             if (!canPickup)
                 return;
-            super.onPickupFromSlot(player, stack);
+            container.paying = true;
+            try {
+                super.onPickupFromSlot(player, stack);
+            } finally {
+                container.paying = false;
+                if (container.closed && !player.worldObj.isRemote) {
+                    container.dropGrid(player);
+                }
+            }
         }
     }
 }
