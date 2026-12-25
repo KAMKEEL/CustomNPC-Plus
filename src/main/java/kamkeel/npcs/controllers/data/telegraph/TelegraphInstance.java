@@ -48,6 +48,7 @@ public class TelegraphInstance {
 
     // Path: a line that ends where a block stops what it warns of
     private PathStop pathStop = PathStop.NOTHING;
+    private float stride = 0.5f; // Blocks a body goes each tick: what it cannot step onto in one stops it
     private float reachBeyond = 0.0f; // Length kept past the block, for a body that hits ahead of itself
     private float length = -1.0f;
     private float prevLength = -1.0f;
@@ -212,7 +213,8 @@ public class TelegraphInstance {
         double dirX = -Math.sin(yawRad);
         double dirZ = Math.cos(yawRad);
         if (pathStop == PathStop.BODY) {
-            return (float) Ability.openDistance((EntityLivingBase) caster, dirX, dirZ, full - reachBeyond) + reachBeyond;
+            return (float) Ability.openDistance((EntityLivingBase) caster, dirX, dirZ, full - reachBeyond, stride)
+                + reachBeyond;
         }
 
         double pitchRad = Math.toRadians(caster.rotationPitch);
@@ -339,6 +341,7 @@ public class TelegraphInstance {
         nbt.setFloat("within", within);
         nbt.setInteger("pathStop", pathStop.ordinal());
         nbt.setFloat("reachBeyond", reachBeyond);
+        nbt.setFloat("stride", stride);
 
         nbt.setInteger("remainingTicks", remainingTicks);
         nbt.setInteger("totalTicks", totalTicks);
@@ -369,6 +372,7 @@ public class TelegraphInstance {
         this.within = nbt.getFloat("within");
         this.pathStop = PathStop.values()[nbt.getInteger("pathStop")];
         this.reachBeyond = nbt.getFloat("reachBeyond");
+        if (nbt.hasKey("stride")) this.stride = nbt.getFloat("stride");
 
         this.remainingTicks = nbt.getInteger("remainingTicks");
         this.totalTicks = nbt.getInteger("totalTicks");
@@ -496,6 +500,13 @@ public class TelegraphInstance {
     public void setPathStop(PathStop pathStop, float beyond) {
         this.pathStop = pathStop;
         this.reachBeyond = beyond;
+    }
+
+    /**
+     * How far the body goes each tick, where the line is a body's way.
+     */
+    public void setStride(float stride) {
+        this.stride = stride;
     }
 
     public int getRemainingTicks() {

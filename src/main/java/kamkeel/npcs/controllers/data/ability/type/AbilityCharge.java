@@ -254,6 +254,7 @@ public class AbilityCharge extends AbilityMovement implements IAbilityCharge {
         // Telegraph follows caster during windup - allows caster to reposition
         instance.setEntityIdToFollow(caster.getEntityId());
         instance.setPathStop(TelegraphInstance.PathStop.BODY, reach);
+        instance.setStride(chargeSpeed);
 
         // NPC: the charge re-aims at its target every windup tick, so the line does too
         // Player: track their rotation so telegraph follows look direction

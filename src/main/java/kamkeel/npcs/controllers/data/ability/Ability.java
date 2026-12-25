@@ -2663,11 +2663,12 @@ public abstract class Ability implements IAbility, IAbilityAction {
     /**
      * How far a body goes that way, stepping up as it walks, before a block it cannot step onto.
      *
+     * @param speed how far it goes each tick; what it cannot step onto in one tick stops it
      * @return the open distance, at most the one asked for
      */
-    public static double openDistance(EntityLivingBase walker, double dirX, double dirZ, double distance) {
+    public static double openDistance(EntityLivingBase walker, double dirX, double dirZ, double distance, double speed) {
         if (walker.worldObj == null || walker.boundingBox == null) return distance;
-        double stride = 0.5;
+        double stride = Math.max(0.1, speed);
         double stepHeight = Math.max(walker.stepHeight, 0.5);
         AxisAlignedBB box = walker.boundingBox.copy();
         for (double gone = 0; gone < distance; gone += stride) {
