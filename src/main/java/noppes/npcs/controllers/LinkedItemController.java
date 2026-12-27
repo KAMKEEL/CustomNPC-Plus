@@ -149,25 +149,28 @@ public class LinkedItemController implements ILinkedItemHandler {
             if (!file.isFile() || !file.getName().endsWith(".json"))
                 continue;
             try {
-                LinkedItem linkedItem = new LinkedItem();
-                linkedItem.readFromNBT(NBTJsonUtil.LoadFile(file));
-                linkedItem.name = file.getName().substring(0, file.getName().length() - 5);
+                NBTTagCompound compound = NBTJsonUtil.LoadFile(file);
+                String name = file.getName().substring(0, file.getName().length() - 5);
 
-                if (linkedItem.id == -1) {
-                    linkedItem.id = getUnusedId();
+                int originalID = compound.hasKey("Id") ? compound.getInteger("Id") : -1;
+                if (originalID == -1) {
+                    originalID = getUnusedId();
                 }
 
-                int originalID = linkedItem.id;
-                int setID = linkedItem.id;
+                int setID = originalID;
                 while (bootOrder.containsKey(setID) || linkedItems.containsKey(setID)) {
                     if (bootOrder.containsKey(setID))
-                        if (bootOrder.get(setID).equals(linkedItem.name))
+                        if (bootOrder.get(setID).equals(name))
                             break;
 
                     setID++;
                 }
 
-                linkedItem.id = setID;
+                // Before reading: the script goes under this ID, and another item may hold the file's
+                compound.setInteger("Id", setID);
+                LinkedItem linkedItem = new LinkedItem();
+                linkedItem.readFromNBT(compound);
+                linkedItem.name = name;
                 if (originalID != setID) {
                     LogWriter.info("Found Linked Item ID Mismatch: " + linkedItem.name + ", New ID: " + setID);
                     linkedItem.save();

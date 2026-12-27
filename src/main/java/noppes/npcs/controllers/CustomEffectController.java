@@ -352,21 +352,24 @@ public class CustomEffectController implements ICustomEffectHandler {
             if (!file.isFile() || !file.getName().endsWith(".json"))
                 continue;
             try {
-                CustomEffect effect = new CustomEffect();
-                effect.readFromNBT(NBTJsonUtil.LoadFile(file));
-                effect.name = file.getName().substring(0, file.getName().length() - 5);
-                if (effect.id == -1) {
-                    effect.id = getUnusedId();
+                NBTTagCompound compound = NBTJsonUtil.LoadFile(file);
+                String name = file.getName().substring(0, file.getName().length() - 5);
+                int originalID = compound.hasKey("ID") ? compound.getInteger("ID") : -1;
+                if (originalID == -1) {
+                    originalID = getUnusedId();
                 }
-                int originalID = effect.id;
-                int setID = effect.id;
+                int setID = originalID;
                 while (bootOrder.containsKey(setID) || getCustomEffects().containsKey(setID)) {
                     if (bootOrder.containsKey(setID))
-                        if (bootOrder.get(setID).equalsIgnoreCase(effect.name))
+                        if (bootOrder.get(setID).equalsIgnoreCase(name))
                             break;
                     setID++;
                 }
-                effect.id = setID;
+                // Before reading: the script goes under this ID, and another effect may hold the file's
+                compound.setInteger("ID", setID);
+                CustomEffect effect = new CustomEffect();
+                effect.readFromNBT(compound);
+                effect.name = name;
                 if (originalID != setID) {
                     LogWriter.info("Found Custom Effect ID Mismatch: " + effect.name + ", New ID: " + setID);
                     effect.save();
